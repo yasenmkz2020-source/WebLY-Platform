@@ -130,7 +130,7 @@ export default function Dashboard() {
                 <p className="text-slate-500 max-w-sm mb-6">لم تقم بأي نشاط مؤخراً. ابدأ بإنشاء قمع جديد أو حملة تسويقية لتحريك الأمور.</p>
                 <button
                     onClick={() => router.push('/funnels')}
-                    className="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-brand-200 transition-all hover:-translate-y-0.5"
+                    className="bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-sm transition-all hover:-translate-y-0.5"
                 >
                     <Plus size={18} />
                     <span>بدء أول عمل</span>

@@ -265,7 +265,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                 <div className="px-8 py-5 bg-white border-t border-slate-100 flex justify-between items-center z-20">
                     <button
                         onClick={() => step > 1 ? setStep(step - 1) : onClose()}
-                        className="px-6 py-2.5 text-slate-600 hover:text-slate-800 hover:bg-slate-50 rounded-xl font-medium transition-colors flex items-center gap-2"
+                        className="px-6 py-2.5 text-purple-600 hover:text-purple-800 hover:bg-purple-50 rounded-xl font-medium transition-colors flex items-center gap-2"
                     >
                         {step > 1 && <ArrowRight size={18} />}
                         {step === 1 ? 'إلغاء' : 'السابق'}
@@ -278,7 +278,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                             else if (step === 3) handleConfirm();
                         }}
                         disabled={step === 2 && !selectedTemplate || step === 3 && !formData.name}
-                        className="px-8 py-2.5 bg-brand-600 text-white hover:bg-brand-700 rounded-xl font-bold shadow-lg shadow-brand-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed transform hover:-translate-y-0.5 flex items-center gap-2"
+                        className="px-8 py-2.5 bg-purple-600 text-white hover:bg-purple-700 rounded-xl font-bold shadow-lg shadow-purple-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed transform hover:-translate-y-0.5 flex items-center gap-2"
                     >
                         {step === 3 ? 'بدء التعديل' : 'التالي'}
                         {step < 3 && <ArrowLeft size={18} />}
