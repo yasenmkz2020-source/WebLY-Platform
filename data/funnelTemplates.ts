@@ -72,8 +72,8 @@ export const FUNNEL_TEMPLATES: FunnelTemplateConfig[] = [
         name: 'Lead Magnet (E-Book)',
         description: 'صفحة هبوط كلاسيكية لجمع العناوين مقابل دليل مجاني.',
         category: 'audience',
-        previewUrl: '#',
-        thumbnail: 'https://placehold.co/600x400/ffffff/333333?text=Lead+Magnet&font=rubik',
+        previewUrl: 'https://images.unsplash.com/photo-1499750310159-52f0f8372f7a?auto=format&fit=crop&w=1200&q=80',
+        thumbnail: 'https://images.unsplash.com/photo-1499750310159-52f0f8372f7a?auto=format&fit=crop&w=800&q=80',
         schema: createTemplate('tmpl_aud_1', 'Lead Magnet', '#3b82f6', [
             createPage('landing', 'Landing Page', [
                 createSection('section', {}, { backgroundColor: 'white', textAlign: 'center', paddingY: '100px' }, [
@@ -98,8 +98,8 @@ export const FUNNEL_TEMPLATES: FunnelTemplateConfig[] = [
         name: 'Weekly Newsletter',
         description: 'نموذج اشتراك بسيط ونظيف للنشرات البريدية.',
         category: 'audience',
-        previewUrl: '#',
-        thumbnail: 'https://placehold.co/600x400/f8fafc/333333?text=Newsletter&font=rubik',
+        previewUrl: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=80',
+        thumbnail: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80',
         schema: createTemplate('tmpl_aud_2', 'Newsletter', '#0f172a', [
             createPage('landing', 'Landing Page', [
                 createSection('section', {}, { backgroundColor: '#f8fafc', textAlign: 'center', paddingY: '80px' }, [
@@ -120,8 +120,8 @@ export const FUNNEL_TEMPLATES: FunnelTemplateConfig[] = [
         name: 'Product Waitlist',
         description: 'صفحة انتظار لإطلاق منتج جديد.',
         category: 'audience',
-        previewUrl: '#',
-        thumbnail: 'https://placehold.co/600x400/7c3aed/white?text=Waitlist&font=rubik',
+        previewUrl: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80',
+        thumbnail: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80',
         schema: createTemplate('tmpl_aud_3', 'Waitlist', '#7c3aed', [
             createPage('landing', 'Landing Page', [
                 createSection('section', {}, { backgroundColor: 'white', textAlign: 'center', paddingY: '120px' }, [
@@ -146,8 +146,8 @@ export const FUNNEL_TEMPLATES: FunnelTemplateConfig[] = [
         name: 'Design Course',
         description: 'قالب جاهز لبيع الدورات والكورسات.',
         category: 'sales',
-        previewUrl: '#',
-        thumbnail: 'https://placehold.co/600x400/ef4444/white?text=Design+Course&font=rubik',
+        previewUrl: 'https://images.unsplash.com/photo-1556742049-0cfed4f7a07d?auto=format&fit=crop&w=1200&q=80',
+        thumbnail: 'https://images.unsplash.com/photo-1556742049-0cfed4f7a07d?auto=format&fit=crop&w=800&q=80',
         schema: createTemplate('tmpl_sales_1', 'Design Course', '#ef4444', [
             createPage('landing', 'Sales Page', [
                 // Hero with Video
@@ -195,8 +195,8 @@ export const FUNNEL_TEMPLATES: FunnelTemplateConfig[] = [
         name: 'Single Product',
         description: 'بيع منتج واحد بتركيز عالي.',
         category: 'sales',
-        previewUrl: '#',
-        thumbnail: 'https://placehold.co/600x400/ea580c/white?text=Product&font=rubik',
+        previewUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80',
+        thumbnail: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
         schema: createTemplate('tmpl_sales_2', 'Product', '#ea580c', [
             createPage('landing', 'Sales Page', [
                 createSection('section', {}, { backgroundColor: '#fff7ed', paddingY: '60px' }, [
@@ -219,8 +219,8 @@ export const FUNNEL_TEMPLATES: FunnelTemplateConfig[] = [
         name: 'Service Booking',
         description: 'بيع الخدمات والاستشارات.',
         category: 'sales',
-        previewUrl: '#',
-        thumbnail: 'https://placehold.co/600x400/0ea5e9/white?text=Service&font=rubik',
+        previewUrl: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1200&q=80',
+        thumbnail: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=800&q=80',
         schema: createTemplate('tmpl_sales_3', 'Service', '#0ea5e9', [
             createPage('landing', 'Sales Page', [
                 createSection('section', {}, { backgroundColor: 'white', paddingY: '100px', textAlign: 'center' }, [
@@ -243,8 +243,8 @@ export const FUNNEL_TEMPLATES: FunnelTemplateConfig[] = [
         name: 'Live Webinar',
         description: 'صفحة تسجيل في ندوة مباشرة.',
         category: 'webinar',
-        previewUrl: '#',
-        thumbnail: 'https://placehold.co/600x400/dc2626/white?text=Webinar&font=rubik',
+        previewUrl: 'https://images.unsplash.com/photo-1591115765373-5207764f72e7?auto=format&fit=crop&w=1200&q=80',
+        thumbnail: 'https://images.unsplash.com/photo-1591115765373-5207764f72e7?auto=format&fit=crop&w=800&q=80',
         schema: createTemplate('tmpl_web_1', 'Live Webinar', '#dc2626', [
             createPage('landing', 'Registration', [
                 createSection('section', {}, { backgroundColor: '#111827', color: 'white', paddingY: '80px', textAlign: 'center' }, [
@@ -264,8 +264,8 @@ export const FUNNEL_TEMPLATES: FunnelTemplateConfig[] = [
         name: 'Replay Access',
         description: 'مشاهدة تسجيل سابق.',
         category: 'webinar',
-        previewUrl: '#',
-        thumbnail: 'https://placehold.co/600x400/059669/white?text=Replay&font=rubik',
+        previewUrl: 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1200&q=80',
+        thumbnail: 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80',
         schema: createTemplate('tmpl_web_2', 'Replay', '#059669', [
             createPage('landing', 'Replay', [
                 createSection('section', {}, { backgroundColor: 'white', paddingY: '40px', textAlign: 'center' }, [
@@ -284,8 +284,8 @@ export const FUNNEL_TEMPLATES: FunnelTemplateConfig[] = [
         name: 'Automated Webinar',
         description: 'ندوة مجدولة تلقائياً.',
         category: 'webinar',
-        previewUrl: '#',
-        thumbnail: 'https://placehold.co/600x400/2563eb/white?text=AutoWebinar&font=rubik',
+        previewUrl: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=80',
+        thumbnail: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=80',
         schema: createTemplate('tmpl_web_3', 'Auto Webinar', '#2563eb', [
             createPage('landing', 'Registration', [
                 createSection('section', {}, { backgroundColor: '#eff6ff', paddingY: '60px' }, [
@@ -308,8 +308,8 @@ export const FUNNEL_TEMPLATES: FunnelTemplateConfig[] = [
         name: 'Blank Canvas',
         description: 'ابدأ من الصفر.',
         category: 'custom',
-        previewUrl: '#',
-        thumbnail: 'https://placehold.co/600x400/e2e8f0/64748b?text=Blank+Canvas&font=rubik',
+        previewUrl: 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=1200&q=80',
+        thumbnail: 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=800&q=80',
         schema: createTemplate('tmpl_custom', 'Custom Funnel', '#64748b', [
             createPage('landing', 'Page 1', [
                 createSection('section', {}, { paddingY: '40px', backgroundColor: 'white' }, [
