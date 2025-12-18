@@ -68,10 +68,10 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
             <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm transition-opacity" onClick={onClose} />
 
             {/* Modal Content */}
-            <div className="bg-white rounded-2xl w-full max-w-5xl h-[80vh] shadow-2xl relative z-10 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-300">
+            <div className="bg-white rounded-2xl w-full max-w-5xl h-auto max-h-[85vh] shadow-2xl relative z-10 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-300">
 
                 {/* Header */}
-                <div className="px-8 py-5 border-b border-slate-100 flex justify-between items-center bg-white sticky top-0 z-20">
+                <div className="px-6 py-3 border-b border-slate-100 flex justify-between items-center bg-white sticky top-0 z-20">
                     <div>
                         <h3 className="text-xl font-bold text-slate-900">إنشاء قمع جديد</h3>
                         <div className="flex items-center gap-2 mt-1 text-sm text-slate-500">
@@ -88,7 +88,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                 </div>
 
                 {/* Body Content */}
-                <div className="my-6 px-4">
+                <div className="my-2 px-4">
                     <div className="flex items-center justify-between relative max-w-3xl mx-auto">
                         {/* Connecting Lines */}
                         <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-100 -z-10 -translate-y-1/2"></div>
@@ -99,35 +99,35 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
 
                         {/* Step 1: Goal */}
                         <div className="flex flex-col items-center gap-2 bg-white px-2">
-                            <div className={`w-10 h-10 rounded-full flex items-center justify-center border-4 transition-all duration-300 ${step >= 1
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center border-4 transition-all duration-300 ${step >= 1
                                 ? 'bg-purple-600 border-purple-100 text-white shadow-lg shadow-purple-200'
                                 : 'bg-slate-100 border-slate-50 text-slate-400'
                                 } ${step > 1 ? 'bg-purple-100! text-purple-600! border-white!' : ''}`}>
-                                {step > 1 ? <Check size={20} /> : <Target size={18} />}
+                                {step > 1 ? <Check size={16} /> : <Target size={14} />}
                             </div>
-                            <span className={`text-xs font-bold ${step >= 1 ? 'text-purple-700' : 'text-slate-400'}`}>الهدف</span>
+                            <span className={`text-[10px] font-bold ${step >= 1 ? 'text-purple-700' : 'text-slate-400'}`}>الهدف</span>
                         </div>
 
                         {/* Step 2: Template */}
                         <div className="flex flex-col items-center gap-2 bg-white px-2">
-                            <div className={`w-10 h-10 rounded-full flex items-center justify-center border-4 transition-all duration-300 ${step >= 2
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center border-4 transition-all duration-300 ${step >= 2
                                 ? 'bg-purple-600 border-purple-100 text-white shadow-lg shadow-purple-200'
                                 : 'bg-slate-100 border-slate-50 text-slate-400'
                                 } ${step > 2 ? 'bg-purple-100! text-purple-600! border-white!' : ''}`}>
-                                {step > 2 ? <Check size={20} /> : <Layout size={18} />}
+                                {step > 2 ? <Check size={16} /> : <Layout size={14} />}
                             </div>
-                            <span className={`text-xs font-bold ${step >= 2 ? 'text-purple-700' : 'text-slate-400'}`}>القالب</span>
+                            <span className={`text-[10px] font-bold ${step >= 2 ? 'text-purple-700' : 'text-slate-400'}`}>القالب</span>
                         </div>
 
                         {/* Step 3: Details */}
                         <div className="flex flex-col items-center gap-2 bg-white px-2">
-                            <div className={`w-10 h-10 rounded-full flex items-center justify-center border-4 transition-all duration-300 ${step >= 3
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center border-4 transition-all duration-300 ${step >= 3
                                 ? 'bg-purple-600 border-purple-100 text-white shadow-lg shadow-purple-200'
                                 : 'bg-slate-100 border-slate-50 text-slate-400'
                                 }`}>
-                                <FileText size={18} />
+                                <FileText size={14} />
                             </div>
-                            <span className={`text-xs font-bold ${step >= 3 ? 'text-purple-700' : 'text-slate-400'}`}>التفاصيل</span>
+                            <span className={`text-[10px] font-bold ${step >= 3 ? 'text-purple-700' : 'text-slate-400'}`}>التفاصيل</span>
                         </div>
                     </div>
                 </div>
@@ -136,8 +136,8 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
 
                     {/* STEP 1: CHOOSE GOAL */}
                     {step === 1 && (
-                        <div className="max-w-4xl mx-auto py-8 animate-in slide-in-from-right-8 duration-500">
-                            <h2 className="text-2xl font-bold text-center mb-8 text-slate-800">ما هو هدفك الرئيسي؟</h2>
+                        <div className="max-w-4xl mx-auto py-4 animate-in slide-in-from-right-8 duration-500">
+                            <h2 className="text-xl font-bold text-center mb-4 text-slate-800">ما هو هدفك الرئيسي؟</h2>
                             <div className="grid grid-cols-2 gap-3">
                                 {/* Option 1: Audience */}
                                 <button
