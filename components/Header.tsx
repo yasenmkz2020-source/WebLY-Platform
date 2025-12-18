@@ -3,15 +3,14 @@ import React from 'react';
 import { Search, Plus } from 'lucide-react';
 
 interface HeaderProps {
-    onAddFunnel: () => void;
     toggleSidebar?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onAddFunnel }) => {
+export const Header: React.FC<HeaderProps> = () => {
     return (
-        <header className="h-24 pt-8 md:pt-0 md:h-16 bg-white/80 backdrop-blur-md border-b border-white/20 flex items-center justify-between px-4 md:px-8 sticky top-0 z-40 shadow-sm transition-all">
+        <header className="h-24 pt-8 md:pt-0 md:h-16 bg-white/80 backdrop-blur-md border-b border-white/20 flex items-center justify-center px-4 md:px-8 sticky top-0 z-40 shadow-sm transition-all">
 
-            {/* Search */}
+            {/* Search - Centered */}
             <div className="relative w-96">
                 <input
                     type="text"
@@ -21,19 +20,10 @@ export const Header: React.FC<HeaderProps> = ({ onAddFunnel }) => {
                 <Search className="absolute left-3 top-2.5 text-slate-400" size={16} />
             </div>
 
-            {/* Right Actions */}
-            <div className="flex items-center gap-4">
+            {/* Right Actions - Positioned to the left (end in RTL) */}
+            <div className="absolute left-4 md:left-8 flex items-center gap-4">
                 {/* Avatar Placeholder */}
-                <div className="w-8 h-8 rounded-full bg-slate-200 cursor-pointer"></div>
-
-                {/* Create Funnel Button */}
-                <button
-                    onClick={onAddFunnel}
-                    className="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2 rounded-md text-sm font-bold shadow-sm transition-all flex items-center gap-2"
-                >
-                    <Plus size={18} />
-                    <span>إنشاء قمع جديد</span>
-                </button>
+                <div className="w-8 h-8 rounded-full bg-slate-200 cursor-pointer hover:ring-2 hover:ring-brand-200 transition-all"></div>
             </div>
         </header>
     );

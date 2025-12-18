@@ -62,7 +62,6 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({ onLogout, userEmai
 
             <div className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ${sidebarHidden ? 'mr-[80px]' : 'mr-[280px]'}`} >
                 <Header
-                    onAddFunnel={() => setIsCreateModalOpen(true)}
                     toggleSidebar={() => setSidebarHidden(!sidebarHidden)}
                 />
 
