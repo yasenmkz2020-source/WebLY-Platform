@@ -1,12 +1,3 @@
 {
-  "/(platform)/affiliates/page": "app/(platform)/affiliates/page.js",
-  "/(platform)/automation/page": "app/(platform)/automation/page.js",
-  "/(platform)/contacts/[id]/page": "app/(platform)/contacts/[id]/page.js",
-  "/(platform)/contacts/page": "app/(platform)/contacts/page.js",
-  "/(platform)/dashboard/page": "app/(platform)/dashboard/page.js",
-  "/(platform)/funnels/page": "app/(platform)/funnels/page.js",
-  "/(platform)/market/page": "app/(platform)/market/page.js",
-  "/(platform)/sales/page": "app/(platform)/sales/page.js",
-  "/(platform)/settings/page": "app/(platform)/settings/page.js",
-  "/(platform)/upsells/page": "app/(platform)/upsells/page.js"
+  "/(platform)/dashboard/page": "app/(platform)/dashboard/page.js"
 }

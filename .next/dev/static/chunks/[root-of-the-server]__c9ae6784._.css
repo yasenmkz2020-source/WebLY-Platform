@@ -961,10 +961,6 @@
     top: 20%;
   }
 
-  .top-\[120px\] {
-    top: 120px;
-  }
-
   .top-\[220px\] {
     top: 220px;
   }
@@ -1147,14 +1143,6 @@
 
   .left-\[20\%\] {
     left: 20%;
-  }
-
-  .left-\[100px\] {
-    left: 100px;
-  }
-
-  .left-\[480px\] {
-    left: 480px;
   }
 
   .left-\[800px\] {
@@ -1713,6 +1701,10 @@
     height: 60%;
   }
 
+  .h-\[80vh\] {
+    height: 80vh;
+  }
+
   .h-\[150\%\] {
     height: 150%;
   }
@@ -2166,13 +2158,13 @@
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
 
-  .translate-y-8 {
-    --tw-translate-y: calc(var(--spacing) * 8);
+  .translate-y-2 {
+    --tw-translate-y: calc(var(--spacing) * 2);
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
 
-  .translate-y-full {
-    --tw-translate-y: 100%;
+  .translate-y-8 {
+    --tw-translate-y: calc(var(--spacing) * 8);
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
 
@@ -2348,10 +2340,6 @@
 
   .items-stretch {
     align-items: stretch;
-  }
-
-  .justify-around {
-    justify-content: space-around;
   }
 
   .justify-between {
@@ -2704,11 +2692,6 @@
     border-left-width: 0;
   }
 
-  .border-l-2 {
-    border-left-style: var(--tw-border-style);
-    border-left-width: 2px;
-  }
-
   .border-l-4 {
     border-left-style: var(--tw-border-style);
     border-left-width: 4px;
@@ -3032,6 +3015,16 @@
 
   .bg-black {
     background-color: var(--color-black);
+  }
+
+  .bg-black\/0 {
+    background-color: #0000;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-black\/0 {
+      background-color: color-mix(in oklab, var(--color-black) 0%, transparent);
+    }
   }
 
   .bg-black\/5 {
@@ -3466,10 +3459,6 @@
     background-color: var(--color-violet-200);
   }
 
-  .bg-violet-300 {
-    background-color: var(--color-violet-300);
-  }
-
   .bg-violet-400 {
     background-color: var(--color-violet-400);
   }
@@ -3563,16 +3552,6 @@
   @supports (color: color-mix(in lab, red, red)) {
     .bg-white\/60 {
       background-color: color-mix(in oklab, var(--color-white) 60%, transparent);
-    }
-  }
-
-  .bg-white\/70 {
-    background-color: #ffffffb3;
-  }
-
-  @supports (color: color-mix(in lab, red, red)) {
-    .bg-white\/70 {
-      background-color: color-mix(in oklab, var(--color-white) 70%, transparent);
     }
   }
 
@@ -4004,10 +3983,6 @@
 
   .fill-amber-500 {
     fill: var(--color-amber-500);
-  }
-
-  .stroke-\[1\.5\] {
-    stroke-width: 1.5px;
   }
 
   .object-cover {
@@ -5367,6 +5342,13 @@
   }
 
   @media (hover: hover) {
+    .group-hover\:translate-y-0:is(:where(.group):hover *) {
+      --tw-translate-y: calc(var(--spacing) * 0);
+      translate: var(--tw-translate-x) var(--tw-translate-y);
+    }
+  }
+
+  @media (hover: hover) {
     .group-hover\:scale-105:is(:where(.group):hover *) {
       --tw-scale-x: 105%;
       --tw-scale-y: 105%;
@@ -5469,12 +5451,6 @@
   }
 
   @media (hover: hover) {
-    .group-hover\:text-blue-600:is(:where(.group):hover *) {
-      color: var(--color-blue-600);
-    }
-  }
-
-  @media (hover: hover) {
     .group-hover\:text-blue-700:is(:where(.group):hover *) {
       color: var(--color-blue-700);
     }
@@ -5495,12 +5471,6 @@
   @media (hover: hover) {
     .group-hover\:text-purple-600:is(:where(.group):hover *) {
       color: var(--color-purple-600);
-    }
-  }
-
-  @media (hover: hover) {
-    .group-hover\:text-violet-300:is(:where(.group):hover *) {
-      color: var(--color-violet-300);
     }
   }
 
@@ -5531,12 +5501,6 @@
   @media (hover: hover) {
     .group-hover\:underline:is(:where(.group):hover *) {
       text-decoration-line: underline;
-    }
-  }
-
-  @media (hover: hover) {
-    .group-hover\:opacity-40:is(:where(.group):hover *) {
-      opacity: .4;
     }
   }
 
@@ -5951,6 +5915,12 @@
   }
 
   @media (hover: hover) {
+    .hover\:bg-purple-100:hover {
+      background-color: var(--color-purple-100);
+    }
+  }
+
+  @media (hover: hover) {
     .hover\:bg-purple-600:hover {
       background-color: var(--color-purple-600);
     }
@@ -6266,6 +6236,12 @@
   @media (hover: hover) {
     .hover\:text-white:hover {
       color: var(--color-white);
+    }
+  }
+
+  @media (hover: hover) {
+    .hover\:text-yellow-400:hover {
+      color: var(--color-yellow-400);
     }
   }
 

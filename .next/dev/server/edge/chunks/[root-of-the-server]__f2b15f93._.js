@@ -24,26 +24,22 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$esm$2f$server$2f$web$2f$exports$2f$index$2e$js__$5b$middleware$2d$edge$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/esm/server/web/exports/index.js [middleware-edge] (ecmascript)");
 ;
 function middleware(request) {
+    // Basic route protection/redirect logic
     const path = request.nextUrl.pathname;
-    // Redirect root '/' to '/dashboard'
+    // Redirect root to dashboard if needed, or handle auth checks
+    // For this context, we ensure / connects well or redirects.
+    // Assuming the user wants to ensure authenticated users go to dashboard.
+    // Since we don't have real auth logic here (mock), we'll just implement a simple
+    // redirect rule if they hit a specific "login" path or root.
+    // Example: Redirect root '/' to '/dashboard' for platform users
     if (path === '/') {
-        return __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$esm$2f$server$2f$web$2f$exports$2f$index$2e$js__$5b$middleware$2d$edge$5d$__$28$ecmascript$29$__["NextResponse"].redirect(new URL('/dashboard', request.url));
-    }
-    // Redirect base '/platform' to '/dashboard' if it exists or generic platform misses
-    if (path === '/platform') {
         return __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$esm$2f$server$2f$web$2f$exports$2f$index$2e$js__$5b$middleware$2d$edge$5d$__$28$ecmascript$29$__["NextResponse"].redirect(new URL('/dashboard', request.url));
     }
     return __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$esm$2f$server$2f$web$2f$exports$2f$index$2e$js__$5b$middleware$2d$edge$5d$__$28$ecmascript$29$__["NextResponse"].next();
 }
 const config = {
     matcher: [
-        /*
-         * Match all request paths except for the ones starting with:
-         * - api (API routes)
-         * - _next/static (static files)
-         * - _next/image (image optimization files)
-         * - favicon.ico (favicon file)
-         */ '/((?!api|_next/static|_next/image|favicon.ico).*)'
+        '/((?!api|_next/static|_next/image|favicon.ico).*)'
     ]
 };
 }),

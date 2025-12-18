@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from 'react';
-import { Plus, Zap, Mail, Settings, X, Save, Clock, MousePointerClick } from 'lucide-react';
+import { Plus, Zap, Mail, Settings, X, Save, Clock, MousePointerClick, LayoutTemplate } from 'lucide-react';
+import { EmailTemplateGallery } from '@/components/marketing/EmailTemplateGallery';
 
 // Types for our visual builder
 interface NodeData {
@@ -55,6 +56,7 @@ export default function AutomationPage() {
     ]);
 
     const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+    const [showGallery, setShowGallery] = useState(false);
 
     const selectedNode = nodes.find(n => n.id === selectedNodeId);
 
@@ -256,7 +258,16 @@ export default function AutomationPage() {
                                                 className="w-full p-2 border border-slate-200 rounded-lg text-sm text-slate-600 focus:ring-2 focus:ring-purple-500/20"
                                                 placeholder="اكتب المحتوى هنا..."
                                             />
+
                                         </div>
+
+                                        <button
+                                            onClick={() => setShowGallery(true)}
+                                            className="w-full py-2 bg-purple-50 text-purple-600 border border-purple-200 rounded-lg text-sm font-bold hover:bg-purple-100 transition-colors flex items-center justify-center gap-2"
+                                        >
+                                            <LayoutTemplate size={16} />
+                                            اختيار قالب جاهز
+                                        </button>
                                     </>
                                 )}
 
@@ -275,6 +286,16 @@ export default function AutomationPage() {
                     )}
                 </div>
             </div>
+            {/* Email Gallery Modal */}
+            {showGallery && (
+                <EmailTemplateGallery
+                    onClose={() => setShowGallery(false)}
+                    onSelect={(templateId) => {
+                        updateNodeData('content', `Selected Template ID: ${templateId}`);
+                        setShowGallery(false);
+                    }}
+                />
+            )}
         </div>
     );
 }
