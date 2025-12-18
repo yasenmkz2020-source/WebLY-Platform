@@ -7,10 +7,11 @@ interface TemplatePreviewProps {
     url: string;
     image: string;
     title: string;
+    description?: string;
     onSelect: () => void;
 }
 
-export const TemplatePreview: React.FC<TemplatePreviewProps> = ({ isOpen, onClose, url, image, title, onSelect }) => {
+export const TemplatePreview: React.FC<TemplatePreviewProps> = ({ isOpen, onClose, url, image, title, description, onSelect }) => {
     const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
 
     if (!isOpen) return null;
@@ -53,7 +54,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({ isOpen, onClos
                 </div>
 
                 {/* Preview Area */}
-                <div className="w-full flex-1 bg-slate-100 p-8 overflow-hidden flex justify-center items-start">
+                <div className="w-full flex-1 bg-slate-100 p-8 overflow-y-auto flex flex-col justify-start items-center gap-8">
                     <div
                         className={`transition-all duration-500 ease-in-out bg-white shadow-2xl overflow-hidden border-8 border-slate-800 relative
                             ${viewMode === 'mobile' ? 'w-[375px] h-full rounded-[3rem]' : 'w-full h-full rounded-xl border-t-20'}
@@ -70,8 +71,18 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({ isOpen, onClos
                             alt="Template Preview"
                         />
                     </div>
+
+                    {/* Metadata below image */}
+                    <div className="text-center max-w-lg shrink-0 pb-8">
+                        <h3 className="text-xl font-bold text-slate-800 mb-2">{title}</h3>
+                        <p className="text-slate-500 text-sm leading-relaxed">{description}</p>
+                    </div>
                 </div>
+
+                {/* Metadata below image */}
+
             </div>
         </div>
+
     );
 };
