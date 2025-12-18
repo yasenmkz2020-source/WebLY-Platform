@@ -94,7 +94,7 @@ export default function Dashboard() {
                 </div>
 
                 {/* 2. White Stat Card */}
-                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-center h-40 hover:border-brand-200 hover:scale-[1.02] transition-all duration-200 group">
+                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-center h-40 hover:border-brand-200 hover:scale-[1.01] transition-all duration-200 group">
                     <div className="w-10 h-10 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                         <Users size={20} />
                     </div>
@@ -110,7 +110,7 @@ export default function Dashboard() {
                 </div>
 
                 {/* 3. White Stat Card */}
-                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-center h-40 hover:border-brand-200 hover:scale-[1.02] transition-all duration-200 group">
+                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-center h-40 hover:border-brand-200 hover:scale-[1.01] transition-all duration-200 group">
                     <div className="w-10 h-10 rounded-full bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                         <Box size={20} />
                     </div>
@@ -121,61 +121,22 @@ export default function Dashboard() {
             </div>
 
             {/* Conversion Widget */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm mb-8">
-                <div className="flex justify-between items-center mb-4">
-                    <h3 className="font-bold text-slate-800">قمع التحويل</h3>
-                    <span className="text-xs text-slate-400">آخر 30 يوم</span>
+            {/* Empty Activity Feed State */}
+            <div className="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm mb-8 flex flex-col items-center justify-center text-center py-16 hover:border-brand-100 transition-colors">
+                <div className="w-16 h-16 bg-slate-50 text-slate-300 rounded-2xl flex items-center justify-center mb-4">
+                    <Box size={32} />
                 </div>
-
-                <div className="flex flex-col gap-6 pt-2 pb-2">
-                    {/* Visits Bar */}
-                    <div className="group">
-                        <div className="flex justify-between text-sm mb-1">
-                            <span className="font-bold text-slate-700 flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-slate-300"></span>
-                                زيارات
-                            </span>
-                            <span className="font-bold text-slate-800">1,240</span>
-                        </div>
-                        <div className="h-4 w-full bg-slate-50 rounded-full overflow-hidden">
-                            <div className="h-full bg-slate-300 rounded-full" style={{ width: '100%' }}></div>
-                        </div>
-                    </div>
-
-                    {/* Orders Bar */}
-                    <div className="group relative">
-                        {/* Connector generic */}
-                        <div className="absolute -top-4 right-6 w-0.5 h-4 bg-slate-100"></div>
-
-                        <div className="flex justify-between text-sm mb-1">
-                            <span className="font-bold text-violet-600 flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-violet-500"></span>
-                                طلبات
-                            </span>
-                            <span className="font-bold text-slate-800">600 <span className="text-xs text-slate-400 font-normal">(48%)</span></span>
-                        </div>
-                        <div className="h-4 w-full bg-slate-50 rounded-full overflow-hidden">
-                            <div className="h-full bg-violet-500 rounded-full shadow-[0_0_10px_rgba(139,92,246,0.5)]" style={{ width: '48%' }}></div>
-                        </div>
-                    </div>
-
-                    {/* Sales Bar */}
-                    <div className="group relative">
-                        <div className="absolute -top-4 right-6 w-0.5 h-4 bg-slate-100"></div>
-
-                        <div className="flex justify-between text-sm mb-1">
-                            <span className="font-bold text-emerald-600 flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                مبيعات
-                            </span>
-                            <span className="font-bold text-slate-800">120 <span className="text-xs text-slate-400 font-normal">(10%)</span></span>
-                        </div>
-                        <div className="h-4 w-full bg-slate-50 rounded-full overflow-hidden">
-                            <div className="h-full bg-emerald-500 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.5)]" style={{ width: '10%' }}></div>
-                        </div>
-                    </div>
-                </div>
+                <h3 className="text-lg font-bold text-slate-800 mb-2">لا يوجد نشاط حديث</h3>
+                <p className="text-slate-500 max-w-sm mb-6">لم تقم بأي نشاط مؤخراً. ابدأ بإنشاء قمع جديد أو حملة تسويقية لتحريك الأمور.</p>
+                <button
+                    onClick={() => router.push('/funnels')}
+                    className="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-brand-200 transition-all hover:-translate-y-0.5"
+                >
+                    <Plus size={18} />
+                    <span>بدء أول عمل</span>
+                </button>
             </div>
+
 
             {/* Bottom Section */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-20 lg:pb-0">

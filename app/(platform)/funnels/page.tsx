@@ -135,7 +135,15 @@ export default function FunnelsPage() {
                                     </AnimatePresence>
                                 </td>
                                 <td className="p-4 text-center">
-                                    {funnel.status === 'active' && <span className="px-3 py-1 bg-green-50 text-green-600 rounded-full text-xs font-bold border border-green-100">نشط</span>}
+                                    {funnel.status === 'active' &&
+                                        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-green-50 text-green-600 rounded-full text-xs font-bold border border-green-100">
+                                            <span className="relative flex h-2 w-2">
+                                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                                            </span>
+                                            <span>نشط</span>
+                                        </div>
+                                    }
                                     {funnel.status === 'draft' && <span className="px-3 py-1 bg-slate-100 text-slate-500 rounded-full text-xs font-bold border border-slate-200">مسودة</span>}
                                     {funnel.status === 'inactive' && <span className="px-3 py-1 bg-red-50 text-red-500 rounded-full text-xs font-bold border border-red-100">غير نشط</span>}
                                 </td>

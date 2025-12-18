@@ -66,7 +66,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 key={item.href}
                                 href={item.href}
                                 className={`group flex items-center justify-between px-3 py-3.5 rounded-xl transition-all duration-300 hover:-translate-y-0.5 ${isActive
-                                    ? 'bg-purple-50/50 text-purple-600 border-r-4 border-purple-500'
+                                    ? 'bg-purple-50 text-purple-600 border-r-4 border-purple-600'
                                     : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
                                     } ${sidebarHidden ? 'justify-center' : ''}`}
                                 title={sidebarHidden ? item.label : ''}
