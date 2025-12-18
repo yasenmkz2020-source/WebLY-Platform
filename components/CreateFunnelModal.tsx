@@ -17,7 +17,7 @@ interface CreateFunnelModalProps {
 export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, onClose, onSuccess, userSubdomain = 'mysite' }) => {
     const router = useRouter();
     const [step, setStep] = useState(1);
-    const [selectedGoal, setSelectedGoal] = useState<'sales' | 'leads'>('sales');
+    const [selectedGoal, setSelectedGoal] = useState<'sales' | 'leads' | 'thank_you'>('sales');
     const [selectedTemplate, setSelectedTemplate] = useState<FunnelTemplateConfig | null>(null);
     const [previewTemplate, setPreviewTemplate] = useState<FunnelTemplateConfig | null>(null);
     const [formData, setFormData] = useState({
@@ -32,6 +32,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
     const filteredTemplates = FUNNEL_TEMPLATES.filter(t => {
         if (selectedGoal === 'sales') return t.category === 'sales';
         if (selectedGoal === 'leads') return t.category === 'lead_gen' || t.category === 'webinar';
+        if (selectedGoal === 'thank_you') return t.category === 'thank_you';
         return false;
     });
 
@@ -116,18 +117,33 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
 
                                 <button
                                     onClick={() => { setSelectedGoal('leads'); setStep(2); }}
-                                    className="group relative bg-white p-8 rounded-2xl border-2 border-slate-100 hover:border-brand-500 hover:shadow-xl transition-all duration-300 text-right"
+                                    className="group relative bg-white p-6 rounded-2xl border-2 border-slate-100 hover:border-brand-500 hover:shadow-xl transition-all duration-300 text-right"
                                 >
-                                    <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 mb-6 group-hover:scale-110 transition-transform">
-                                        <Users size={32} />
+                                    <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 mb-4 group-hover:scale-110 transition-transform">
+                                        <Users size={28} />
                                     </div>
-                                    <h3 className="text-xl font-bold text-slate-900 mb-2">جمع عملاء (Leads)</h3>
-                                    <p className="text-slate-500 leading-relaxed">
-                                        مثالي للاستشارات، الخدمات، الكورسات وورش العمل.
-                                        يتضمن صفحات هبوط، نماذج تسجيل، وصفحات شكر.
+                                    <h3 className="text-lg font-bold text-slate-900 mb-2">جمع عملاء (Leads)</h3>
+                                    <p className="text-slate-500 text-sm leading-relaxed">
+                                        مثالي للاستشارات، الخدمات، الكورسات. يتضمن صفحات هبوط ونماذج تسجيل.
                                     </p>
                                     <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-brand-600">
-                                        <ArrowLeft size={24} />
+                                        <ArrowLeft size={20} />
+                                    </div>
+                                </button>
+
+                                <button
+                                    onClick={() => { setSelectedGoal('thank_you'); setStep(2); }}
+                                    className="group relative bg-white p-6 rounded-2xl border-2 border-slate-100 hover:border-brand-500 hover:shadow-xl transition-all duration-300 text-right md:col-span-2 lg:col-span-1"
+                                >
+                                    <div className="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600 mb-4 group-hover:scale-110 transition-transform">
+                                        <Check size={28} />
+                                    </div>
+                                    <h3 className="text-lg font-bold text-slate-900 mb-2">صفحات الشكر</h3>
+                                    <p className="text-slate-500 text-sm leading-relaxed">
+                                        قوالب جاهزة لصفحات الشكر وتأكيد الطلبات لزيادة ولاء العملاء.
+                                    </p>
+                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-brand-600">
+                                        <ArrowLeft size={20} />
                                     </div>
                                 </button>
                             </div>

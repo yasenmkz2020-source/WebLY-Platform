@@ -4,7 +4,7 @@ export interface FunnelTemplateConfig {
     id: string;
     name: string;
     description: string;
-    category: 'lead_gen' | 'sales' | 'webinar';
+    category: 'lead_gen' | 'sales' | 'webinar' | 'thank_you';
     previewUrl: string;
     thumbnail: string;
     schema: FunnelData;
@@ -114,6 +114,41 @@ export const FUNNEL_TEMPLATES: FunnelTemplateConfig[] = [
                             subheadline: 'ورشة عمل مجانية تكشف الأسرار السبعة للتسويق الحديث.',
                             buttonText: 'حجز مقعد الآن'
                         }
+                    }
+                ]
+            }
+        ])
+    },
+    {
+        id: 'simple-thank-you',
+        name: 'صفحة شكر أنيقة',
+        description: 'صفحة شكر بسيطة وأنيقة لتأكيد الطلب أو التسجيل مع روابط متابعة.',
+        category: 'thank_you',
+        previewUrl: 'https://example.com/preview/thankyou',
+        thumbnail: 'https://placehold.co/600x400/10b981/white?text=Thank+You+Page',
+        schema: createTemplate('tmpl_thankyou_1', 'صفحة شكر', '#10b981', [
+            {
+                type: 'thankyou',
+                name: 'شكراً لك',
+                sections: [
+                    {
+                        type: 'hero',
+                        style: { backgroundColor: '#10b981', textColor: '#ffffff', paddingY: 'lg', textAlign: 'center' },
+                        content: {
+                            headline: 'شكراً لطلبك!',
+                            subheadline: 'لقد استلمنا طلبك وسنبدأ في تجهيزه فوراً.',
+                        },
+                        blocks: [
+                            { type: 'icon', content: { icon: 'CheckCircle', align: 'center' }, style: { color: '#ffffff', fontSize: '64px', marginBottom: '20px' } }
+                        ]
+                    },
+                    {
+                        type: 'section',
+                        style: { backgroundColor: '#ffffff', textColor: '#333', paddingY: 'md', textAlign: 'center' },
+                        content: {},
+                        blocks: [
+                            { type: 'button', content: { text: 'العودة للرئيسية', url: '/', align: 'center' }, style: { backgroundColor: '#1f2937', color: '#fff' } }
+                        ]
                     }
                 ]
             }

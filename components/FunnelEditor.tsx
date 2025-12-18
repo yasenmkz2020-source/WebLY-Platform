@@ -664,13 +664,10 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
         if (!funnel) return;
         setIsSaving(true);
         try {
-            // Simulate Save
-            await new Promise(r => setTimeout(r, 800));
-
             if (!isAuto) {
-                saveHistorySnapshot(funnel, 'save', 'Yaseen (User)'); // Mock User
+                saveHistorySnapshot(funnel, 'save', 'Yaseen (User)');
                 setSaveTrigger(prev => prev + 1);
-                alert('تم حفظ التغييرات بنجاح');
+                onSave(funnel);
             }
         } catch (e) {
             console.error(e);

@@ -183,5 +183,57 @@ export const funnelService = {
             { id: '#ORD-004', value: 450, status: 'completed', date: '2023-12-08' },
             { id: '#ORD-005', value: 150, status: 'failed', date: '2023-12-10' },
         ]), 600));
+    },
+
+    // --- EDITOR METHODS ---
+
+    getFullFunnel: async (id: string): Promise<FunnelData | null> => {
+        return new Promise(resolve => setTimeout(() => {
+            const metadata = MOCK_FUNNELS.find(f => f.id === id);
+            const pages = MOCK_FUNNEL_DETAILS[id] || [];
+
+            if (!metadata) {
+                resolve(null);
+                return;
+            }
+
+            // Convert Funnel (metadata) + Pages -> FunnelData
+            // Note: FunnelData usually requires more fields than Funnel, 
+            // so we map available ones and fill defaults for others if missing.
+            const funnelData: FunnelData = {
+                id: metadata.id,
+                name: metadata.name,
+                brandColor: '#7c3aed', // Default or from metadata if available
+                template: 'business',
+                productName: 'Example Product',
+                productDescription: '',
+                price: 0,
+                createdAt: metadata.createdAt,
+                pages: pages
+            };
+
+            resolve(funnelData);
+        }, 500));
+    },
+
+    saveFullFunnel: async (data: FunnelData): Promise<void> => {
+        return new Promise(resolve => setTimeout(() => {
+            // 1. Update Metadata
+            MOCK_FUNNELS = MOCK_FUNNELS.map(f => {
+                if (f.id === data.id) {
+                    return {
+                        ...f,
+                        name: data.name,
+                        updatedAt: new Date().toISOString()
+                    };
+                }
+                return f;
+            });
+
+            // 2. Update Pages
+            MOCK_FUNNEL_DETAILS[data.id] = data.pages;
+
+            resolve();
+        }, 800));
     }
 };
