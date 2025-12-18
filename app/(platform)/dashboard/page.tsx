@@ -43,7 +43,7 @@ export default function Dashboard() {
                         <DollarSign size={16} />
                         إجمالي المبيعات
                     </h3>
-                    <div className="text-4xl font-bold mb-2 relative z-10">24,500 <span className="text-2xl font-normal opacity-80">ل.د</span></div>
+                    <div className="text-3xl md:text-4xl font-bold mb-2 relative z-10">24,500 <span className="text-sm md:text-2xl font-normal opacity-80">ل.د</span></div>
                     <div className="inline-block bg-white/20 px-2 py-1 rounded text-xs backdrop-blur-sm w-fit border border-white/20 relative z-10">
                         +12% هذا الشهر
                     </div>
@@ -141,7 +141,7 @@ export default function Dashboard() {
                     <div className="flex justify-between items-center mb-6">
                         <h3 className="font-bold text-slate-800">إجراءات سريعة</h3>
                     </div>
-                    <div className="grid grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         {/* Action 1 */}
                         <button className="flex flex-col items-center gap-2 p-4 rounded-xl border border-slate-100 hover:bg-brand-50 hover:border-brand-200 transition-all group">
                             <div className="w-10 h-10 rounded-full bg-green-50 text-green-600 group-hover:bg-white flex items-center justify-center transition-colors">

@@ -9,7 +9,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ onAddFunnel }) => {
     return (
-        <header className="h-16 bg-white/80 backdrop-blur-md border-b border-white/20 flex items-center justify-between px-8 sticky top-0 z-40 shadow-sm">
+        <header className="h-24 pt-8 md:pt-0 md:h-16 bg-white/80 backdrop-blur-md border-b border-white/20 flex items-center justify-between px-4 md:px-8 sticky top-0 z-40 shadow-sm transition-all">
 
             {/* Search */}
             <div className="relative w-96">

@@ -32,7 +32,7 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
             <div className="flex-1 flex flex-col min-w-0">
                 <Header onAddFunnel={handleAddFunnel} />
 
-                <main className="flex-1 p-8 overflow-y-auto">
+                <main className="flex-1 p-8 overflow-y-auto pb-20 lg:pb-8">
                     {children}
                 </main>
             </div>

@@ -107,19 +107,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* Mobile Bottom Navigation */}
             <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-50 px-4 py-2 flex justify-around items-center text-xs font-bold text-slate-500 pb-safe">
-                <Link href="/dashboard" className={`flex flex-col items-center gap-1 p-2 rounded-lg ${pathname === '/dashboard' ? 'text-purple-600 bg-purple-50' : ''}`}>
+                <Link href="/dashboard" className={`flex flex-col items-center gap-1 p-2 rounded-lg relative ${pathname === '/dashboard' ? 'text-purple-700 bg-purple-100' : ''}`}>
+                    {pathname === '/dashboard' && <span className="absolute top-1 w-1.5 h-1.5 bg-purple-600 rounded-full"></span>}
                     <LayoutGrid size={20} />
                     <span>الرئيسية</span>
                 </Link>
-                <Link href="/funnels" className={`flex flex-col items-center gap-1 p-2 rounded-lg ${pathname.startsWith('/funnels') ? 'text-purple-600 bg-purple-50' : ''}`}>
+                <Link href="/funnels" className={`flex flex-col items-center gap-1 p-2 rounded-lg relative ${pathname.startsWith('/funnels') ? 'text-purple-700 bg-purple-100' : ''}`}>
+                    {pathname.startsWith('/funnels') && <span className="absolute top-1 w-1.5 h-1.5 bg-purple-600 rounded-full"></span>}
                     <Layers size={20} />
                     <span>الأقماع</span>
                 </Link>
-                <Link href="/automation" className={`flex flex-col items-center gap-1 p-2 rounded-lg ${pathname.startsWith('/automation') ? 'text-purple-600 bg-purple-50' : ''}`}>
+                <Link href="/automation" className={`flex flex-col items-center gap-1 p-2 rounded-lg relative ${pathname.startsWith('/automation') ? 'text-purple-700 bg-purple-100' : ''}`}>
+                    {pathname.startsWith('/automation') && <span className="absolute top-1 w-1.5 h-1.5 bg-purple-600 rounded-full"></span>}
                     <Zap size={20} />
                     <span>الآلي</span>
                 </Link>
-                <Link href="/settings" className={`flex flex-col items-center gap-1 p-2 rounded-lg ${pathname.startsWith('/settings') ? 'text-purple-600 bg-purple-50' : ''}`}>
+                <Link href="/settings" className={`flex flex-col items-center gap-1 p-2 rounded-lg relative ${pathname.startsWith('/settings') ? 'text-purple-700 bg-purple-100' : ''}`}>
+                    {pathname.startsWith('/settings') && <span className="absolute top-1 w-1.5 h-1.5 bg-purple-600 rounded-full"></span>}
                     <Settings size={20} />
                     <span>إعدادات</span>
                 </Link>
