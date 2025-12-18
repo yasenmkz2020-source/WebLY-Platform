@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
 import CreateFunnelModal from '@/components/CreateFunnelModal';
+import { OnboardingTour } from '@/components/OnboardingTour';
 import { FunnelData } from '@/types';
 
 export default function PlatformLayout({ children }: { children: React.ReactNode }) {
@@ -43,6 +44,7 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
                 onSave={handleSaveNewFunnel}
                 onSuccess={handleSaveNewFunnel}
             />
+            <OnboardingTour />
         </div>
     );
 }

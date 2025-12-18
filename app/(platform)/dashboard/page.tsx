@@ -7,8 +7,8 @@ export default function Dashboard() {
     return (
         <>
             <div className="flex justify-between items-center mb-8">
-                <h1 className="text-2xl font-bold text-slate-800">لوحة التحكم</h1>
-                <button className="bg-black hover:bg-slate-800 text-white px-5 py-3 md:px-4 md:py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-all shadow-md active:scale-95">
+                <h1 id="tour-dashboard-title" className="text-2xl font-bold text-slate-800">لوحة التحكم</h1>
+                <button id="tour-create-funnel-btn" className="bg-black hover:bg-slate-800 text-white px-5 py-3 md:px-4 md:py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-all shadow-md active:scale-95">
                     <Plus size={18} />
                     <span>إنشاء قمع جديد</span>
                 </button>
@@ -18,7 +18,7 @@ export default function Dashboard() {
             {/* Top Stats Row */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 {/* 1. Purple Main Card (Right Side in RTL) */}
-                <div className="bg-linear-to-br from-brand-600 to-fuchsia-600 rounded-2xl p-6 text-white shadow-xl shadow-brand-500/20 flex flex-col justify-center relative overflow-hidden h-40 group hover:scale-[1.02] transition-transform duration-300">
+                <div id="tour-sales-card" className="bg-linear-to-br from-brand-600 to-fuchsia-600 rounded-2xl p-6 text-white shadow-xl shadow-brand-500/20 flex flex-col justify-center relative overflow-hidden h-40 group hover:scale-[1.02] transition-transform duration-300">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none z-0"></div>
                     <div className="absolute bottom-0 left-0 w-24 h-24 bg-black/10 rounded-full blur-xl -ml-5 -mb-5 pointer-events-none z-0"></div>
 
