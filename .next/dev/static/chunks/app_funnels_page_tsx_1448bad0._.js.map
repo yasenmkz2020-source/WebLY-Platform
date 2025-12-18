@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/Yaseen/Downloads/WebLY/app/funnels/page.tsx"],"sourcesContent":["\"use client\";\r\nimport React from 'react';\r\n\r\nexport default function FunnelsPage() {\r\n    return (\r\n        <div>\r\n            <h1 className=\"text-2xl font-bold text-slate-800 mb-4\">الأقماع (Funnels)</h1>\r\n            <div className=\"bg-white p-8 rounded-lg border border-slate-200 shadow-sm text-center\">\r\n                <p className=\"text-slate-500\">List of funnels will appear here.</p>\r\n            </div>\r\n        </div>\r\n    );\r\n}\r\n"],"names":[],"mappings":";;;;;AAAA;;AAGe,SAAS;IACpB,qBACI,6LAAC;;0BACG,6LAAC;gBAAG,WAAU;0BAAyC;;;;;;0BACvD,6LAAC;gBAAI,WAAU;0BACX,cAAA,6LAAC;oBAAE,WAAU;8BAAiB;;;;;;;;;;;;;;;;;AAI9C;KATwB"}}]
+}

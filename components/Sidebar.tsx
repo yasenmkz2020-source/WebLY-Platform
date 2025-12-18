@@ -1,0 +1,109 @@
+"use client";
+import React from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { LayoutGrid, Layers, GitBranch, Zap, ShoppingBag, DollarSign, Users, Settings, LogOut, ChevronRight } from 'lucide-react';
+
+const navItems = [
+    { icon: LayoutGrid, label: 'لوحة التحكم', href: '/dashboard' },
+    { icon: Layers, label: 'قمع المبيعات', href: '/funnels' },
+    { icon: Zap, label: 'التشغيل الآلي', href: '/automation' },
+    { icon: GitBranch, label: 'قمع الترقيات', href: '/upsells' },
+    { icon: ShoppingBag, label: 'السوق', href: '/market' },
+    { icon: DollarSign, label: 'المبيعات', href: '/sales' },
+    { icon: Users, label: 'العملاء', href: '/contacts' },
+    { icon: Users, label: 'المسوقين', href: '/affiliates' },
+];
+
+interface SidebarProps {
+    activeMenu?: string;
+    setActiveMenu?: (menu: string) => void;
+    sidebarHidden?: boolean;
+    userAvatar?: string;
+    userEmail?: string;
+    onLogout?: () => void;
+    onToggleSidebar?: () => void;
+    onShowFunnelHub?: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({
+    activeMenu,
+    setActiveMenu,
+    sidebarHidden = false,
+    userAvatar,
+    userEmail = 'yasin@example.com',
+    onLogout,
+    onToggleSidebar,
+    onShowFunnelHub,
+}) => {
+    const pathname = usePathname();
+
+    return (
+        <aside className={`${sidebarHidden ? 'w-[80px]' : 'w-72'} backdrop-blur-md bg-white/80 flex flex-col h-screen sticky top-0 text-slate-600 z-50 transition-all duration-500`}>
+
+            {/* User Profile */}
+            <div className={`p-6 border-b border-slate-100/50 ${sidebarHidden ? 'flex justify-center' : ''}`}>
+                <Link href="/dashboard" className="flex flex-col items-center hover:opacity-80 transition-opacity">
+                    <div className={`${sidebarHidden ? 'w-10 h-10 text-sm' : 'w-16 h-16 text-xl'} rounded-2xl bg-linear-to-tr from-purple-100 to-purple-50 text-purple-600 flex items-center justify-center font-bold mb-4 shadow-inner transition-all duration-500`}>
+                        {userAvatar || 'YA'}
+                    </div>
+                    {!sidebarHidden && (
+                        <div className="text-center animate-in fade-in duration-300">
+                            <h3 className="font-bold text-slate-800 text-base truncate w-full" title={userEmail}>{userEmail}</h3>
+                            <span className="text-[10px] bg-purple-100 text-purple-600 px-2 py-0.5 rounded-full mt-1 font-bold inline-block">Plan: Pro</span>
+                        </div>
+                    )}
+                </Link>
+            </div>
+
+            {/* Navigation Links */}
+            <nav className="flex-1 p-3 space-y-2 overflow-y-auto custom-scrollbar">
+                {navItems.map((item) => {
+                    const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+                    return (
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                            className={`group flex items-center justify-between px-3 py-3.5 rounded-xl transition-all duration-300 hover:-translate-y-0.5 ${isActive
+                                ? 'bg-purple-50/50 text-purple-600 border-r-4 border-purple-500'
+                                : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+                                } ${sidebarHidden ? 'justify-center' : ''}`}
+                            title={sidebarHidden ? item.label : ''}
+                        >
+                            <div className="flex items-center gap-3">
+                                <item.icon size={22} strokeWidth={isActive ? 2.5 : 2} className={`transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-105 group-hover:-translate-x-0.5'}`} />
+                                {!sidebarHidden && <span className="text-sm font-medium z-10">{item.label}</span>}
+                            </div>
+                        </Link>
+                    );
+                })}
+            </nav>
+
+            {/* Bottom Actions */}
+            <div className="p-3 border-t border-slate-100/50 space-y-1">
+                <button
+                    onClick={onToggleSidebar}
+                    className={`w-full flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-slate-50 text-slate-500 transition-all ${sidebarHidden ? 'justify-center' : ''}`}
+                >
+                    {sidebarHidden ? <ChevronRight size={22} strokeWidth={1.5} className="rotate-180" /> : <ChevronRight size={22} strokeWidth={1.5} />}
+                    {!sidebarHidden && <span>تصغير القائمة</span>}
+                </button>
+
+                <Link href="/settings" className={`flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-slate-50 text-slate-500 transition-all ${sidebarHidden ? 'justify-center' : ''}`}>
+                    <Settings size={22} strokeWidth={1.5} />
+                    {!sidebarHidden && <span>الإعدادات</span>}
+                </Link>
+
+                <button
+                    onClick={onLogout}
+                    className={`w-full flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-red-50 text-red-500 transition-all ${sidebarHidden ? 'justify-center' : ''}`}
+                >
+                    <LogOut size={22} strokeWidth={1.5} />
+                    {!sidebarHidden && <span>تسجيل خروج</span>}
+                </button>
+            </div>
+        </aside>
+    );
+};
+
+export default Sidebar;

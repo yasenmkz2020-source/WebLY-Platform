@@ -1,0 +1,82 @@
+# AI Funnel Builder Architecture & Documentation
+
+## 1. System Overview
+The AI Funnel Builder is a Single Page Application (SPA) designed to automate the creation of high-converting sales funnels. It leverages Generative AI (Google Gemini 1.5 Flash) to generate copy, strategy, and layout data, which is then rendered by a dynamic React engine.
+
+## 2. Core Components
+
+### Frontend (Client-Side)
+- **Framework**: React 18+
+- **Styling**: Tailwind CSS for utility-first styling.
+- **Animations**: Framer Motion for sophisticated UI transitions.
+- **State Management**: Local React State (Context API recommended for scale).
+- **Visualization**: Recharts for analytics.
+
+### AI Engine (Service Layer)
+- **Model**: Gemini 2.5 Flash (`gemini-2.5-flash`).
+- **Integration**: `@google/genai` SDK.
+- **Pattern**: Strict Schema Generation (JSON mode) ensures the output is always a valid funnel structure.
+
+### Rendering Engine
+- **Block-Based Rendering**: `FunnelRenderer.tsx` iterates through a JSON definition of sections.
+- **Design Tokens**: A theme system (`business`, `fashion`, `tech`) injects CSS variables and Tailwind classes dynamically.
+
+## 3. Data Schema
+
+### Funnel Object
+```json
+{
+  "id": "uuid",
+  "name": "string",
+  "template": "business | fashion | tech",
+  "brandColor": "#hex",
+  "pages": [
+    {
+      "id": "uuid",
+      "type": "landing | checkout | upsell | thankyou",
+      "sections": [
+        {
+          "type": "hero | features | comparison ...",
+          "content": { ... }
+        }
+      ]
+    }
+  ]
+}
+```
+
+## 4. Proposed Database Schema (PostgreSQL/Supabase)
+
+### `users`
+- id (uuid, pk)
+- email
+- subscription_tier (free, pro, enterprise)
+
+### `funnels`
+- id (uuid, pk)
+- user_id (fk)
+- config (jsonb) - Stores the full AI generated structure
+- template (varchar)
+- created_at (timestamp)
+
+### `orders`
+- id (uuid, pk)
+- funnel_id (fk)
+- customer_email
+- total_amount (int)
+- status (pending, paid, failed)
+
+## 5. API Endpoints (Next.js API Routes)
+
+- `POST /api/ai/generate`: Proxies request to Gemini to protect API keys.
+- `GET /api/funnels`: Lists user funnels.
+- `POST /api/funnels`: Saves a new funnel.
+- `POST /api/checkout/session`: Initializes Stripe session.
+
+## 6. Integration Guide
+1. **Stripe**: Hook the `CheckoutForm` component to trigger a backend endpoint that creates a PaymentIntent.
+2. **Analytics**: Implement a tracking pixel component that fires events to `api/analytics/track` on page load and button clicks.
+
+## 7. Deployment
+- **Vercel**: Recommended for zero-config deployment.
+- **Env Vars**: `API_KEY` (Gemini), `STRIPE_SECRET_KEY`.

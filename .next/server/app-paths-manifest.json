@@ -1,0 +1,18 @@
+{
+  "/(auth)/login/page": "app/(auth)/login/page.js",
+  "/(auth)/signup/page": "app/(auth)/signup/page.js",
+  "/(platform)/affiliates/page": "app/(platform)/affiliates/page.js",
+  "/(platform)/automation/[id]/page": "app/(platform)/automation/[id]/page.js",
+  "/(platform)/automation/page": "app/(platform)/automation/page.js",
+  "/(platform)/contacts/[id]/page": "app/(platform)/contacts/[id]/page.js",
+  "/(platform)/contacts/page": "app/(platform)/contacts/page.js",
+  "/(platform)/dashboard/page": "app/(platform)/dashboard/page.js",
+  "/(platform)/funnels/page": "app/(platform)/funnels/page.js",
+  "/(platform)/market/page": "app/(platform)/market/page.js",
+  "/(platform)/sales/page": "app/(platform)/sales/page.js",
+  "/(platform)/settings/page": "app/(platform)/settings/page.js",
+  "/(platform)/upsells/page": "app/(platform)/upsells/page.js",
+  "/(website)/page": "app/(website)/page.js",
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js"
+}

@@ -1,0 +1,3 @@
+{
+  "/(platform)/automation/[id]/page": "app/(platform)/automation/[id]/page.js"
+}

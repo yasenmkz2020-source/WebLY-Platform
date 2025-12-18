@@ -1,0 +1,187 @@
+import { Funnel, CreateFunnelDTO, FunnelStatus } from '../funnelTypes';
+import { FunnelData, FunnelPage, PageType } from '../types';
+
+// Initial Mock Data
+let MOCK_FUNNELS: Funnel[] = [
+    {
+        id: 'f_1',
+        userId: 'u_1',
+        name: 'عرض الجمعة البيضاء',
+        domain: 'yaseen.webly.ly',
+        goal: 'sell',
+        currency: 'LYD',
+        status: 'active',
+        stepsCount: 3,
+        conversions: 154,
+        revenue: 4500,
+        createdAt: '2023-11-20T10:00:00Z',
+        updatedAt: '2023-11-25T14:30:00Z'
+    },
+    {
+        id: 'f_2',
+        userId: 'u_1',
+        name: 'قائمة الواتساب',
+        domain: 'whatsapp.webly.ly',
+        goal: 'build_audience',
+        currency: 'USD',
+        status: 'draft',
+        stepsCount: 1,
+        conversions: 0,
+        revenue: 0,
+        createdAt: '2023-12-01T09:15:00Z',
+        updatedAt: '2023-12-01T09:15:00Z'
+    },
+    {
+        id: 'f_3',
+        userId: 'u_1',
+        name: 'دورة التسويق الرقمي',
+        domain: 'cal.webly.ly',
+        goal: 'webinar',
+        currency: 'LYD',
+        status: 'inactive',
+        stepsCount: 5,
+        conversions: 1200,
+        revenue: 15000,
+        createdAt: '2023-10-15T10:00:00Z',
+        updatedAt: '2023-11-01T11:00:00Z'
+    }
+];
+
+// Mock Detailed Funnel Data (Steps)
+let MOCK_FUNNEL_DETAILS: { [key: string]: FunnelPage[] } = {
+    'f_1': [
+        { id: 'p_1_1', name: 'صفحة الهبوط', type: 'landing', sections: [] },
+        { id: 'p_1_2', name: 'صفحة المنتج', type: 'upsell', sections: [] },
+        { id: 'p_1_3', name: 'شكرًا لك', type: 'thankyou', sections: [] }
+    ]
+};
+
+export const funnelService = {
+    getFunnels: async (): Promise<Funnel[]> => {
+        return new Promise(resolve => setTimeout(() => resolve([...MOCK_FUNNELS]), 600));
+    },
+
+    getFunnel: async (id: string): Promise<Funnel | undefined> => {
+        return new Promise(resolve => setTimeout(() => resolve(MOCK_FUNNELS.find(f => f.id === id)), 400));
+    },
+
+    createFunnel: async (dto: CreateFunnelDTO): Promise<Funnel> => {
+        const newFunnel: Funnel = {
+            id: `f_${Math.floor(Math.random() * 10000)}`,
+            userId: 'u_1',
+            ...dto,
+            status: 'active', // Default status
+            stepsCount: 1, // Start with 1 step
+            conversions: 0,
+            revenue: 0,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+        MOCK_FUNNELS = [newFunnel, ...MOCK_FUNNELS];
+        MOCK_FUNNEL_DETAILS[newFunnel.id] = [{ id: `p_${newFunnel.id}_1`, name: 'Home', type: 'landing', sections: [] }];
+        return new Promise(resolve => setTimeout(() => resolve(newFunnel), 800));
+    },
+
+    updateFunnelStatus: async (id: string, status: FunnelStatus): Promise<void> => {
+        MOCK_FUNNELS = MOCK_FUNNELS.map(f => f.id === id ? { ...f, status } : f);
+        return new Promise(resolve => setTimeout(() => resolve(), 400));
+    },
+
+    updateFunnel: async (id: string, updates: Partial<Funnel>): Promise<void> => {
+        MOCK_FUNNELS = MOCK_FUNNELS.map(f => f.id === id ? { ...f, ...updates } : f);
+        return new Promise(resolve => setTimeout(() => resolve(), 400));
+    },
+
+    duplicateFunnel: async (id: string): Promise<Funnel> => {
+        const original = MOCK_FUNNELS.find(f => f.id === id);
+        if (!original) throw new Error('Funnel not found');
+
+        const newId = `f_${Math.floor(Math.random() * 10000)}`;
+        const newFunnel: Funnel = {
+            ...original,
+            id: newId,
+            name: `${original.name} (copy)`,
+            status: 'draft', // Duplicates start as draft usually
+            conversions: 0,
+            revenue: 0,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+        MOCK_FUNNELS = [newFunnel, ...MOCK_FUNNELS];
+        // Copy pages
+        if (MOCK_FUNNEL_DETAILS[id]) {
+            MOCK_FUNNEL_DETAILS[newId] = JSON.parse(JSON.stringify(MOCK_FUNNEL_DETAILS[id]));
+        }
+        return new Promise(resolve => setTimeout(() => resolve(newFunnel), 600));
+    },
+
+    deleteFunnel: async (id: string): Promise<void> => {
+        MOCK_FUNNELS = MOCK_FUNNELS.filter(f => f.id !== id);
+        delete MOCK_FUNNEL_DETAILS[id];
+        return new Promise(resolve => setTimeout(() => resolve(), 500));
+    },
+
+    // --- NEW METHODS FOR MANAGEMENT HUB ---
+
+    getFunnelPages: async (funnelId: string): Promise<FunnelPage[]> => {
+        return new Promise(resolve => setTimeout(() => {
+            const pages = MOCK_FUNNEL_DETAILS[funnelId] || [];
+            resolve(pages);
+        }, 300));
+    },
+
+    addFunnelPage: async (funnelId: string, type: PageType, name: string): Promise<FunnelPage> => {
+        const newPage: FunnelPage = {
+            id: `p_${Math.random().toString(36).substr(2, 9)}`,
+            type,
+            name,
+            sections: []
+        };
+        if (!MOCK_FUNNEL_DETAILS[funnelId]) MOCK_FUNNEL_DETAILS[funnelId] = [];
+        MOCK_FUNNEL_DETAILS[funnelId].push(newPage);
+        return new Promise(resolve => setTimeout(() => resolve(newPage), 400));
+    },
+
+    reorderPages: async (funnelId: string, pageIds: string[]): Promise<void> => {
+        // Reorder logic
+        const pages = MOCK_FUNNEL_DETAILS[funnelId];
+        if (!pages) return;
+        const newOrder = [];
+        for (const id of pageIds) {
+            const p = pages.find(page => page.id === id);
+            if (p) newOrder.push(p);
+        }
+        MOCK_FUNNEL_DETAILS[funnelId] = newOrder;
+        return new Promise(resolve => setTimeout(() => resolve(), 300));
+    },
+
+    getFunnelStats: async (funnelId: string): Promise<any> => {
+        return new Promise(resolve => setTimeout(() => resolve({
+            visits: Math.floor(Math.random() * 5000) + 100,
+            leads: Math.floor(Math.random() * 500) + 10,
+            sales: Math.floor(Math.random() * 200) + 5,
+            revenue: Math.floor(Math.random() * 50000) + 1000,
+            aov: Math.floor(Math.random() * 150) + 50
+        }), 500));
+    },
+
+    getLeads: async (funnelId: string): Promise<any[]> => {
+        return new Promise(resolve => setTimeout(() => resolve([
+            { name: 'محمد أحمد', email: 'mohammed@example.com', date: '2023-12-01' },
+            { name: 'سارة علي', email: 'sara@example.com', date: '2023-12-05' },
+            { name: 'خالد عمر', email: 'khaled@example.com', date: '2023-12-07' },
+            { name: 'نورة سعيد', email: 'nora@example.com', date: '2023-12-08' },
+            { name: 'فهد عبدالله', email: 'fahad@example.com', date: '2023-12-09' },
+        ]), 600));
+    },
+
+    getSales: async (funnelId: string): Promise<any[]> => {
+        return new Promise(resolve => setTimeout(() => resolve([
+            { id: '#ORD-001', value: 150, status: 'completed', date: '2023-12-01' },
+            { id: '#ORD-002', value: 299, status: 'completed', date: '2023-12-02' },
+            { id: '#ORD-003', value: 99, status: 'pending', date: '2023-12-05' },
+            { id: '#ORD-004', value: 450, status: 'completed', date: '2023-12-08' },
+            { id: '#ORD-005', value: 150, status: 'failed', date: '2023-12-10' },
+        ]), 600));
+    }
+};
