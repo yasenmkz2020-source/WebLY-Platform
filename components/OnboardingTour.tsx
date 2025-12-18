@@ -30,18 +30,31 @@ export const OnboardingTour: React.FC<OnboardingTourProps> = ({ onNavigate }) =>
     const [isVisible, setIsVisible] = useState(false);
     const [windowHeight, setWindowHeight] = useState(0);
 
-    // Initial check
+    // Initial check & Event Listener
     useEffect(() => {
-        const hasCompleted = localStorage.getItem('webly_onboarding_completed');
-        if (!hasCompleted) {
-            // Delay start to allow rendering
-            const timer = setTimeout(() => {
-                setCurrentStep(0);
-                setIsVisible(true);
-            }, 1000);
-            return () => clearTimeout(timer);
-        }
+        const checkStorage = () => {
+            const hasCompleted = localStorage.getItem('webly_onboarding_completed');
+            if (!hasCompleted) {
+                // Delay start to allow rendering
+                const timer = setTimeout(() => {
+                    setCurrentStep(0);
+                    setIsVisible(true);
+                }, 1000);
+                return () => clearTimeout(timer);
+            }
+        };
+
+        checkStorage();
         setWindowHeight(window.innerHeight);
+
+        const handleStartEvent = () => {
+            localStorage.removeItem('webly_onboarding_completed');
+            setCurrentStep(0);
+            setIsVisible(true);
+        };
+
+        window.addEventListener('webly_start_onboarding', handleStartEvent);
+        return () => window.removeEventListener('webly_start_onboarding', handleStartEvent);
     }, []);
 
     // Update position on step change or resize

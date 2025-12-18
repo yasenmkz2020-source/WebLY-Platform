@@ -1,9 +1,11 @@
-
+"use client";
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { FunnelData } from '@/types';
 import { X, Globe, Layout, Type, ArrowRight, ArrowLeft, TrendingUp, Users, MonitorPlay, Check, Eye } from 'lucide-react';
 import { FUNNEL_TEMPLATES, FunnelTemplateConfig } from '@/data/funnelTemplates';
 import { TemplatePreview } from './funnels/TemplatePreview';
+import { funnelService } from '@/services/funnelService';
 
 interface CreateFunnelModalProps {
     isOpen: boolean;
@@ -13,6 +15,7 @@ interface CreateFunnelModalProps {
 }
 
 export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, onClose, onSuccess, userSubdomain = 'mysite' }) => {
+    const router = useRouter();
     const [step, setStep] = useState(1);
     const [selectedGoal, setSelectedGoal] = useState<'sales' | 'leads'>('sales');
     const [selectedTemplate, setSelectedTemplate] = useState<FunnelTemplateConfig | null>(null);
@@ -32,31 +35,39 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
         return false;
     });
 
-    const handleConfirm = () => {
+    const handleConfirm = async () => {
         if (!selectedTemplate) return;
 
-        // Clone the template schema and apply user data
-        const newFunnel: FunnelData = {
-            ...selectedTemplate.schema,
-            id: `funnel_${Date.now()}`,
-            name: formData.name,
-            createdAt: new Date().toISOString(),
-            // In a real app, pages would be deep cloned properly here
-            // domain logic would clearly be handled by backend usually
-            // but here we just mock it for the frontend state
-        };
+        try {
+            // Save using service
+            await funnelService.createFunnel({
+                name: formData.name,
+                domain: `${formData.path}.${userSubdomain}.webly.ly`,
+                goal: selectedGoal,
+                currency: 'USD',
+                initialPages: selectedTemplate.schema.pages || []
+            });
 
-        if (onSuccess) {
-            onSuccess(newFunnel);
+            // Trigger Tour
+            if (typeof window !== 'undefined') {
+                localStorage.removeItem('webly_onboarding_completed');
+                window.dispatchEvent(new Event('webly_start_onboarding'));
+            }
+
+            // Close & Navigate
+            onClose();
+            router.push('/dashboard');
+
+            // Reset Form (delayed)
+            setTimeout(() => {
+                setStep(1);
+                setFormData({ name: '', path: '', domain: 'webly.ly' });
+                setSelectedTemplate(null);
+            }, 500);
+
+        } catch (error) {
+            console.error("Failed to create funnel:", error);
         }
-
-        // Cleanup
-        onClose();
-        setTimeout(() => {
-            setStep(1);
-            setFormData({ name: '', path: '', domain: 'webly.ly' });
-            setSelectedTemplate(null);
-        }, 500);
     };
 
     return (
