@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FunnelData } from '@/types';
-import { X, Search, ChevronRight, Check, TrendingUp, Users, ArrowRight, ArrowLeft, Target, Layout, FileText, Eye, Type, Globe } from 'lucide-react';
+import { X, Search, ChevronRight, Check, TrendingUp, Users, ArrowRight, ArrowLeft, Target, Layout, FileText, Eye, Type, Globe, ShoppingBag, Video, Wrench } from 'lucide-react';
 import { FUNNEL_TEMPLATES, FunnelTemplateConfig } from '@/data/funnelTemplates';
 import { TemplatePreview } from './funnels/TemplatePreview';
 import { funnelService } from '@/services/funnelService';
@@ -18,7 +18,7 @@ interface CreateFunnelModalProps {
 export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, onClose, onSuccess, userSubdomain = 'mysite' }) => {
     const router = useRouter();
     const [step, setStep] = useState(1);
-    const [selectedGoal, setSelectedGoal] = useState<'sales' | 'leads' | 'thank_you'>('sales');
+    const [selectedGoal, setSelectedGoal] = useState<'audience' | 'sales' | 'webinar' | 'custom'>('audience');
     const [selectedTemplate, setSelectedTemplate] = useState<FunnelTemplateConfig | null>(null);
     const [previewTemplate, setPreviewTemplate] = useState<FunnelTemplateConfig | null>(null);
     const [formData, setFormData] = useState({
@@ -30,12 +30,8 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
     if (!isOpen) return null;
 
     // Filter templates based on goal
-    const filteredTemplates = FUNNEL_TEMPLATES.filter(t => {
-        if (selectedGoal === 'sales') return t.category === 'sales';
-        if (selectedGoal === 'leads') return t.category === 'lead_gen' || t.category === 'webinar';
-        if (selectedGoal === 'thank_you') return t.category === 'thank_you';
-        return false;
-    });
+    // Filter templates based on goal
+    const filteredTemplates = FUNNEL_TEMPLATES.filter(t => t.category === selectedGoal);
 
     const handleConfirm = async () => {
         if (!selectedTemplate) return;
@@ -140,54 +136,78 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
 
                     {/* STEP 1: CHOOSE GOAL */}
                     {step === 1 && (
-                        <div className="max-w-3xl mx-auto py-8 animate-in slide-in-from-right-8 duration-500">
+                        <div className="max-w-4xl mx-auto py-8 animate-in slide-in-from-right-8 duration-500">
                             <h2 className="text-2xl font-bold text-center mb-8 text-slate-800">ما هو هدفك الرئيسي؟</h2>
                             <div className="grid md:grid-cols-2 gap-6">
+                                {/* Option 1: Audience */}
                                 <button
-                                    onClick={() => { setSelectedGoal('sales'); setStep(2); }}
-                                    className="group relative bg-white p-8 rounded-2xl border-2 border-slate-100 hover:border-brand-500 hover:shadow-xl transition-all duration-300 text-right"
+                                    onClick={() => { setSelectedGoal('audience'); setStep(2); }}
+                                    className="group relative bg-white p-6 rounded-2xl border-2 border-slate-100 hover:border-blue-500 hover:shadow-xl transition-all duration-300 text-right flex flex-col gap-4"
                                 >
-                                    <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center text-green-600 mb-6 group-hover:scale-110 transition-transform">
-                                        <TrendingUp size={32} />
-                                    </div>
-                                    <h3 className="text-xl font-bold text-slate-900 mb-2">زيادة المبيعات</h3>
-                                    <p className="text-slate-500 leading-relaxed">
-                                        مثالي للمتاجر الإلكترونية، المنتجات الرقمية، والعروض الترويجية.
-                                        يتضمن صفحات بيع، تشيك اوت، وعروض إضافية (Upsells).
-                                    </p>
-                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-brand-600">
-                                        <ArrowLeft size={24} />
-                                    </div>
-                                </button>
-
-                                <button
-                                    onClick={() => { setSelectedGoal('leads'); setStep(2); }}
-                                    className="group relative bg-white p-6 rounded-2xl border-2 border-slate-100 hover:border-brand-500 hover:shadow-xl transition-all duration-300 text-right"
-                                >
-                                    <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 mb-4 group-hover:scale-110 transition-transform">
+                                    <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
                                         <Users size={28} />
                                     </div>
-                                    <h3 className="text-lg font-bold text-slate-900 mb-2">جمع عملاء (Leads)</h3>
-                                    <p className="text-slate-500 text-sm leading-relaxed">
-                                        مثالي للاستشارات، الخدمات، الكورسات. يتضمن صفحات هبوط ونماذج تسجيل.
-                                    </p>
-                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-brand-600">
+                                    <div>
+                                        <h3 className="text-lg font-bold text-slate-900 mb-1">بناء جمهور</h3>
+                                        <p className="text-slate-500 text-sm">جمع عناوين البريد الإلكتروني وبناء قائمتك البريدية</p>
+                                    </div>
+                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-blue-600">
                                         <ArrowLeft size={20} />
                                     </div>
                                 </button>
 
+                                {/* Option 2: Sell */}
                                 <button
-                                    onClick={() => { setSelectedGoal('thank_you'); setStep(2); }}
-                                    className="group relative bg-white p-6 rounded-2xl border-2 border-slate-100 hover:border-brand-500 hover:shadow-xl transition-all duration-300 text-right md:col-span-2 lg:col-span-1"
+                                    onClick={() => { setSelectedGoal('sales'); setStep(2); }}
+                                    className="group relative bg-white p-6 rounded-2xl border-2 border-slate-100 hover:border-emerald-500 hover:shadow-xl transition-all duration-300 text-right flex flex-col gap-4"
                                 >
-                                    <div className="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600 mb-4 group-hover:scale-110 transition-transform">
-                                        <Check size={28} />
+                                    <div className="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
+                                        <ShoppingBag size={28} />
                                     </div>
-                                    <h3 className="text-lg font-bold text-slate-900 mb-2">صفحات الشكر</h3>
-                                    <p className="text-slate-500 text-sm leading-relaxed">
-                                        قوالب جاهزة لصفحات الشكر وتأكيد الطلبات لزيادة ولاء العملاء.
-                                    </p>
-                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-brand-600">
+                                    <div>
+                                        <h3 className="text-lg font-bold text-slate-900 mb-1">بيع منتج أو خدمة</h3>
+                                        <p className="text-slate-500 text-sm">بيع منتج، خدمة، أو كورس تعليمي أونلاين</p>
+                                    </div>
+                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-emerald-600">
+                                        <ArrowLeft size={20} />
+                                    </div>
+                                </button>
+
+                                {/* Option 3: Webinar */}
+                                <button
+                                    onClick={() => { setSelectedGoal('webinar'); setStep(2); }}
+                                    className="group relative bg-white p-6 rounded-2xl border-2 border-slate-100 hover:border-red-500 hover:shadow-xl transition-all duration-300 text-right flex flex-col gap-4"
+                                >
+                                    <div className="w-14 h-14 bg-red-100 rounded-2xl flex items-center justify-center text-red-600 group-hover:scale-110 transition-transform">
+                                        <Video size={28} />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-lg font-bold text-slate-900 mb-1">ويبينار</h3>
+                                        <p className="text-slate-500 text-sm">إدارة ندوات عبر الإنترنت دائمة (Evergreen) لأتمتة عملك</p>
+                                    </div>
+                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-red-600">
+                                        <ArrowLeft size={20} />
+                                    </div>
+                                </button>
+
+                                {/* Option 4: Custom */}
+                                <button
+                                    onClick={() => {
+                                        setSelectedGoal('custom');
+                                        const blank = FUNNEL_TEMPLATES.find(t => t.category === 'custom');
+                                        setSelectedTemplate(blank || null);
+                                        setStep(3);
+                                    }}
+                                    className="group relative bg-white p-6 rounded-2xl border-2 border-slate-100 hover:border-slate-800 hover:shadow-xl transition-all duration-300 text-right flex flex-col gap-4"
+                                >
+                                    <div className="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-600 group-hover:scale-110 transition-transform">
+                                        <Wrench size={28} />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-lg font-bold text-slate-900 mb-1">مخصص</h3>
+                                        <p className="text-slate-500 text-sm">بناء قمع مخصص من الصفر تماماً</p>
+                                    </div>
+                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-slate-600">
                                         <ArrowLeft size={20} />
                                     </div>
                                 </button>
@@ -200,7 +220,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                         <div className="animate-in slide-in-from-right-8 duration-500">
                             <div className="flex items-center justify-between mb-6">
                                 <h2 className="text-xl font-bold text-slate-800">
-                                    اختر القالب المناسب ({selectedGoal === 'sales' ? 'مبيعات' : 'جمع عملاء'})
+                                    اختر القالب المناسب ({selectedGoal === 'audience' ? 'جمهور' : selectedGoal === 'sales' ? 'مبيعات' : 'ويبينار'})
                                 </h2>
                                 <button onClick={() => setStep(1)} className="text-sm font-bold text-slate-500 hover:text-brand-600 flex items-center gap-1">
                                     <ArrowRight size={16} />
