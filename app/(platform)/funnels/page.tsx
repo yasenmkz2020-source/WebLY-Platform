@@ -1,6 +1,9 @@
 "use client";
-import React from 'react';
+import React, { useState } from 'react';
 import { Search, Plus, MoreVertical } from 'lucide-react';
+import { CreateFunnelModal } from '@/components/CreateFunnelModal';
+import { funnelService } from '@/services/funnelService';
+import { useRouter } from 'next/navigation';
 
 const funnels = [
     { id: 1, name: "قائمة الواتساب", domain: "whatsapp.webly.ly", status: "draft", steps: 1, revenue: "USD 0", orders: 0, date: "01/12/2023" },
@@ -9,11 +12,33 @@ const funnels = [
 ];
 
 export default function FunnelsPage() {
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const router = useRouter();
+
+    const handleCreateFunnel = async (funnelData: any) => {
+        setIsCreateModalOpen(false);
+        try {
+            const newFunnel = await funnelService.createFunnel({
+                name: funnelData.name,
+                domain: 'yaseen.webly.ly', // Should be dynamic in real app
+                goal: 'sell',
+                currency: 'LYD',
+                initialPages: funnelData.pages
+            });
+            router.push(`/funnels/${newFunnel.id}/editor`);
+        } catch (error) {
+            console.error("Failed to create funnel", error);
+        }
+    };
+
     return (
         <div>
             <div className="flex justify-between items-center mb-8">
                 <h1 className="text-2xl font-bold text-slate-800">جميع الأقماع</h1>
-                <button className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 font-bold shadow-sm transition-all">
+                <button
+                    onClick={() => setIsCreateModalOpen(true)}
+                    className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 font-bold shadow-sm transition-all"
+                >
                     <Plus size={18} />
                     <span>إنشاء قمع</span>
                 </button>
@@ -77,6 +102,13 @@ export default function FunnelsPage() {
                     </tbody>
                 </table>
             </div>
+
+            <CreateFunnelModal
+                isOpen={isCreateModalOpen}
+                onClose={() => setIsCreateModalOpen(false)}
+                onSuccess={handleCreateFunnel}
+                userSubdomain="yaseen"
+            />
         </div>
     );
 }

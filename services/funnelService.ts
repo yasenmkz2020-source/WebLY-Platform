@@ -71,14 +71,14 @@ export const funnelService = {
             userId: 'u_1',
             ...dto,
             status: 'active', // Default status
-            stepsCount: 1, // Start with 1 step
+            stepsCount: dto.initialPages ? dto.initialPages.length : 1,
             conversions: 0,
             revenue: 0,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
         };
         MOCK_FUNNELS = [newFunnel, ...MOCK_FUNNELS];
-        MOCK_FUNNEL_DETAILS[newFunnel.id] = [{ id: `p_${newFunnel.id}_1`, name: 'Home', type: 'landing', sections: [] }];
+        MOCK_FUNNEL_DETAILS[newFunnel.id] = dto.initialPages || [{ id: `p_${newFunnel.id}_1`, name: 'Home', type: 'landing', sections: [] }];
         return new Promise(resolve => setTimeout(() => resolve(newFunnel), 800));
     },
 

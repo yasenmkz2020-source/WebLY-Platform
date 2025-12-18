@@ -1,18 +1,22 @@
 
 import React, { useState } from 'react';
 import { FunnelData } from '@/types';
-import { X, Globe, Layout, Type } from 'lucide-react';
+import { X, Globe, Layout, Type, ArrowRight, ArrowLeft, TrendingUp, Users, MonitorPlay, Check, Eye } from 'lucide-react';
+import { FUNNEL_TEMPLATES, FunnelTemplateConfig } from '@/data/funnelTemplates';
+import { TemplatePreview } from './funnels/TemplatePreview';
 
 interface CreateFunnelModalProps {
     isOpen: boolean;
     onClose: () => void;
     onSuccess?: (funnel: FunnelData) => void;
-    onSave?: (name: string) => void;
     userSubdomain?: string;
 }
 
-export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, onClose, onSuccess, onSave, userSubdomain = 'mysite' }) => {
+export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, onClose, onSuccess, userSubdomain = 'mysite' }) => {
     const [step, setStep] = useState(1);
+    const [selectedGoal, setSelectedGoal] = useState<'sales' | 'leads'>('sales');
+    const [selectedTemplate, setSelectedTemplate] = useState<FunnelTemplateConfig | null>(null);
+    const [previewTemplate, setPreviewTemplate] = useState<FunnelTemplateConfig | null>(null);
     const [formData, setFormData] = useState({
         name: '',
         path: '',
@@ -21,127 +25,260 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
 
     if (!isOpen) return null;
 
+    // Filter templates based on goal
+    const filteredTemplates = FUNNEL_TEMPLATES.filter(t => {
+        if (selectedGoal === 'sales') return t.category === 'sales';
+        if (selectedGoal === 'leads') return t.category === 'lead_gen' || t.category === 'webinar';
+        return false;
+    });
+
     const handleConfirm = () => {
-        // Mock funnel data to satisfy type safety
-        const mockFunnel: any = {
-            id: `new-${Date.now()}`,
+        if (!selectedTemplate) return;
+
+        // Clone the template schema and apply user data
+        const newFunnel: FunnelData = {
+            ...selectedTemplate.schema,
+            id: `funnel_${Date.now()}`,
             name: formData.name,
             createdAt: new Date().toISOString(),
-            pages: [],
-            domain: `${formData.path || 'funnel'}.${userSubdomain}.${formData.domain}`
+            // In a real app, pages would be deep cloned properly here
+            // domain logic would clearly be handled by backend usually
+            // but here we just mock it for the frontend state
         };
 
         if (onSuccess) {
-            onSuccess(mockFunnel);
-        } else if (onSave) {
-            onSave(formData.name);
+            onSuccess(newFunnel);
         }
+
+        // Cleanup
         onClose();
-        // Reset state
-        setStep(1);
-        setFormData({ name: '', path: '', domain: 'webly.ly' });
+        setTimeout(() => {
+            setStep(1);
+            setFormData({ name: '', path: '', domain: 'webly.ly' });
+            setSelectedTemplate(null);
+        }, 500);
     };
 
     return (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" dir="rtl">
             {/* Backdrop */}
-            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
+            <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm transition-opacity" onClick={onClose} />
 
             {/* Modal Content */}
-            <div className="bg-white rounded-2xl w-full max-w-xl shadow-2xl relative z-10 overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-white rounded-2xl w-full max-w-5xl h-[80vh] shadow-2xl relative z-10 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-300">
 
                 {/* Header */}
-                <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <div className="px-8 py-5 border-b border-slate-100 flex justify-between items-center bg-white sticky top-0 z-20">
                     <div>
                         <h3 className="text-xl font-bold text-slate-900">إنشاء قمع جديد</h3>
-                        <p className="text-slate-500 text-sm mt-1">ابدأ رحلة مبيعاتك الجديدة في ثوانٍ</p>
+                        <div className="flex items-center gap-2 mt-1 text-sm text-slate-500">
+                            <span className={step >= 1 ? "text-brand-600 font-bold" : ""}>1. الهدف</span>
+                            <span className="text-slate-300">/</span>
+                            <span className={step >= 2 ? "text-brand-600 font-bold" : ""}>2. القالب</span>
+                            <span className="text-slate-300">/</span>
+                            <span className={step >= 3 ? "text-brand-600 font-bold" : ""}>3. التفاصيل</span>
+                        </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1 rounded-full hover:bg-slate-100 transition-colors">
+                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-2 rounded-full hover:bg-slate-100 transition-colors">
                         <X size={24} />
                     </button>
                 </div>
 
-                {/* Body */}
-                <div className="p-8 space-y-6 overflow-y-auto">
+                {/* Body Content */}
+                <div className="flex-1 overflow-y-auto bg-slate-50/50 p-8">
 
-                    {/* Input Group: Name */}
-                    <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                            <Type size={16} className="text-brand-500" />
-                            اسم القمع
-                        </label>
-                        <input
-                            type="text"
-                            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-none"
-                            placeholder="مثال: عرض الجمعة البيضاء..."
-                            value={formData.name}
-                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                            autoFocus
-                        />
-                    </div>
+                    {/* STEP 1: CHOOSE GOAL */}
+                    {step === 1 && (
+                        <div className="max-w-3xl mx-auto py-8 animate-in slide-in-from-right-8 duration-500">
+                            <h2 className="text-2xl font-bold text-center mb-8 text-slate-800">ما هو هدفك الرئيسي؟</h2>
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <button
+                                    onClick={() => { setSelectedGoal('sales'); setStep(2); }}
+                                    className="group relative bg-white p-8 rounded-2xl border-2 border-slate-100 hover:border-brand-500 hover:shadow-xl transition-all duration-300 text-right"
+                                >
+                                    <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center text-green-600 mb-6 group-hover:scale-110 transition-transform">
+                                        <TrendingUp size={32} />
+                                    </div>
+                                    <h3 className="text-xl font-bold text-slate-900 mb-2">بيع منتجات</h3>
+                                    <p className="text-slate-500 leading-relaxed">
+                                        مثالي للمتاجر الإلكترونية، المنتجات الرقمية، والعروض الترويجية.
+                                        يتضمن صفحات بيع، تشيك اوت، وعروض إضافية (Upsells).
+                                    </p>
+                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-brand-600">
+                                        <ArrowLeft size={24} />
+                                    </div>
+                                </button>
 
-                    {/* Input Group: Slug/Path */}
-                    <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                            <Globe size={16} className="text-brand-500" />
-                            رابط القمع
-                        </label>
-                        <div className="flex border border-slate-200 rounded-xl overflow-hidden focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/10 transition-all">
-                            <div className="bg-slate-50 px-4 py-3 text-slate-500 text-sm font-medium border-l border-slate-200 dir-ltr flex items-center">
-                                {userSubdomain}.webly.ly/
-                            </div>
-                            <input
-                                type="text"
-                                className="flex-1 px-4 py-3 outline-none text-left dir-ltr"
-                                placeholder="offer-name"
-                                value={formData.path}
-                                onChange={(e) => setFormData({ ...formData, path: e.target.value })}
-                            />
-                        </div>
-                    </div>
-
-                    {/* Template Selection Mockup */}
-                    <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                            <Layout size={16} className="text-brand-500" />
-                            نوع القمع
-                        </label>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="border-2 border-brand-500 bg-brand-50 rounded-xl p-4 cursor-pointer relative">
-                                <span className="absolute top-2 left-2 text-brand-600 bg-white px-2 py-0.5 rounded-full text-xs font-bold shadow-sm">محدد</span>
-                                <div className="h-20 bg-white rounded-lg border border-brand-200 mb-2 flex items-center justify-center">
-                                    <span className="text-4xl">💰</span>
-                                </div>
-                                <p className="text-sm font-bold text-brand-900 text-center">بيع منتج</p>
-                            </div>
-                            <div className="border border-slate-200 hover:border-brand-300 hover:bg-slate-50 rounded-xl p-4 cursor-pointer transition-all">
-                                <div className="h-20 bg-slate-100 rounded-lg border border-slate-200 mb-2 flex items-center justify-center">
-                                    <span className="text-4xl">🎁</span>
-                                </div>
-                                <p className="text-sm font-medium text-slate-600 text-center">جمع بيانات (Lead)</p>
+                                <button
+                                    onClick={() => { setSelectedGoal('leads'); setStep(2); }}
+                                    className="group relative bg-white p-8 rounded-2xl border-2 border-slate-100 hover:border-brand-500 hover:shadow-xl transition-all duration-300 text-right"
+                                >
+                                    <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 mb-6 group-hover:scale-110 transition-transform">
+                                        <Users size={32} />
+                                    </div>
+                                    <h3 className="text-xl font-bold text-slate-900 mb-2">جمع عملاء (Leads)</h3>
+                                    <p className="text-slate-500 leading-relaxed">
+                                        مثالي للاستشارات، الخدمات، الكورسات وورش العمل.
+                                        يتضمن صفحات هبوط، نماذج تسجيل، وصفحات شكر.
+                                    </p>
+                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-brand-600">
+                                        <ArrowLeft size={24} />
+                                    </div>
+                                </button>
                             </div>
                         </div>
-                    </div>
+                    )}
 
+                    {/* STEP 2: SELECT TEMPLATE */}
+                    {step === 2 && (
+                        <div className="animate-in slide-in-from-right-8 duration-500">
+                            <div className="flex items-center justify-between mb-6">
+                                <h2 className="text-xl font-bold text-slate-800">
+                                    اختر القالب المناسب ({selectedGoal === 'sales' ? 'مبيعات' : 'جمع عملاء'})
+                                </h2>
+                                <button onClick={() => setStep(1)} className="text-sm font-bold text-slate-500 hover:text-brand-600 flex items-center gap-1">
+                                    <ArrowRight size={16} />
+                                    تغيير الهدف
+                                </button>
+                            </div>
+
+                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {filteredTemplates.map((template) => (
+                                    <div
+                                        key={template.id}
+                                        className={`group bg-white rounded-xl border-2 overflow-hidden hover:shadow-xl transition-all duration-300 relative ${selectedTemplate?.id === template.id ? 'border-brand-500 ring-4 ring-brand-500/10' : 'border-slate-100 hover:border-brand-200'}`}
+                                    >
+                                        {/* Thumbnail */}
+                                        <div className="aspect-video bg-slate-100 relative overflow-hidden">
+                                            <img src={template.thumbnail} alt={template.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+
+                                            {/* Hover Actions */}
+                                            <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); setPreviewTemplate(template); }}
+                                                    className="bg-white/90 hover:bg-white text-slate-800 px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300"
+                                                >
+                                                    <Eye size={16} />
+                                                    معاينة
+                                                </button>
+                                                <button
+                                                    onClick={() => setSelectedTemplate(template)}
+                                                    className="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-75"
+                                                >
+                                                    <Check size={16} />
+                                                    اختر هذا
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {/* Info */}
+                                        <div className="p-5">
+                                            <h3 className="font-bold text-slate-900 mb-1">{template.name}</h3>
+                                            <p className="text-sm text-slate-500 line-clamp-2">{template.description}</p>
+                                        </div>
+
+                                        {/* Selected Indicator */}
+                                        {selectedTemplate?.id === template.id && (
+                                            <div className="absolute top-2 right-2 bg-brand-500 text-white p-1 rounded-full shadow-lg animate-in zoom-in">
+                                                <Check size={16} strokeWidth={3} />
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* STEP 3: DETAILS */}
+                    {step === 3 && (
+                        <div className="max-w-xl mx-auto py-8 animate-in slide-in-from-right-8 duration-500">
+                            <div className="text-center mb-8">
+                                <div className="w-16 h-16 bg-brand-100 text-brand-600 rounded-2xl mx-auto flex items-center justify-center mb-4">
+                                    <Layout size={32} />
+                                </div>
+                                <h2 className="text-2xl font-bold text-slate-800 mb-2">تسمية القمع الجديد</h2>
+                                <p className="text-slate-500">لقد اخترت قالب "{selectedTemplate?.name}". لنبدأ بإعداد التفاصيل الأساسية.</p>
+                            </div>
+
+                            <div className="space-y-6 bg-white p-8 rounded-2xl border border-slate-100 shadow-sm">
+                                <div>
+                                    <label className="text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                                        <Type size={16} className="text-brand-500" />
+                                        اسم القمع
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-none"
+                                        placeholder="مثال: عرض الصيف 2024"
+                                        value={formData.name}
+                                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                        autoFocus
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                                        <Globe size={16} className="text-brand-500" />
+                                        رابط القمع (Slug)
+                                    </label>
+                                    <div className="flex border border-slate-200 rounded-xl overflow-hidden focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/10 transition-all">
+                                        <div className="bg-slate-50 px-4 py-3 text-slate-500 text-sm font-medium border-l border-slate-200 dir-ltr flex items-center">
+                                            {userSubdomain}.webly.ly/
+                                        </div>
+                                        <input
+                                            type="text"
+                                            className="flex-1 px-4 py-3 outline-none text-left dir-ltr"
+                                            placeholder="offer-name"
+                                            value={formData.path}
+                                            onChange={(e) => setFormData({ ...formData, path: e.target.value })}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* Footer */}
-                <div className="px-8 py-5 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+                <div className="px-8 py-5 bg-white border-t border-slate-100 flex justify-between items-center z-20">
                     <button
-                        onClick={onClose}
-                        className="px-6 py-2.5 text-slate-600 hover:text-slate-800 hover:bg-slate-200/50 rounded-xl font-medium transition-colors"
+                        onClick={() => step > 1 ? setStep(step - 1) : onClose()}
+                        className="px-6 py-2.5 text-slate-600 hover:text-slate-800 hover:bg-slate-50 rounded-xl font-medium transition-colors flex items-center gap-2"
                     >
-                        إلغاء
+                        {step > 1 && <ArrowRight size={18} />}
+                        {step === 1 ? 'إلغاء' : 'السابق'}
                     </button>
+
                     <button
-                        onClick={handleConfirm}
-                        disabled={!formData.name}
-                        className="px-8 py-2.5 bg-brand-600 text-white hover:bg-brand-700 rounded-xl font-bold shadow-lg shadow-brand-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed transform hover:-translate-y-0.5"
+                        onClick={() => {
+                            if (step === 1) setStep(2);
+                            else if (step === 2 && selectedTemplate) setStep(3);
+                            else if (step === 3) handleConfirm();
+                        }}
+                        disabled={step === 2 && !selectedTemplate || step === 3 && !formData.name}
+                        className="px-8 py-2.5 bg-brand-600 text-white hover:bg-brand-700 rounded-xl font-bold shadow-lg shadow-brand-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed transform hover:-translate-y-0.5 flex items-center gap-2"
                     >
-                        حفظ وإنشاء القمع
+                        {step === 3 ? 'بدء التعديل' : 'التالي'}
+                        {step < 3 && <ArrowLeft size={18} />}
                     </button>
                 </div>
+
             </div>
+
+            {/* Template Preview Modal */}
+            {previewTemplate && (
+                <TemplatePreview
+                    isOpen={!!previewTemplate}
+                    onClose={() => setPreviewTemplate(null)}
+                    url={previewTemplate.previewUrl}
+                    title={previewTemplate.name}
+                    onSelect={() => {
+                        setSelectedTemplate(previewTemplate);
+                        setPreviewTemplate(null);
+                        setStep(3);
+                    }}
+                />
+            )}
         </div>
     );
 };

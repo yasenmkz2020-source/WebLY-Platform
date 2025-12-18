@@ -21,4 +21,5 @@ export interface CreateFunnelDTO {
     domain: string;
     goal: string;
     currency: string;
+    initialPages?: any[]; // using any[] to avoid circular dependency or import issues if FunnelPage is not in this file. Ideally should be FunnelPage[]
 }
