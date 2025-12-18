@@ -1,8 +1,9 @@
+
 "use client";
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FunnelData } from '@/types';
-import { X, Globe, Layout, Type, ArrowRight, ArrowLeft, TrendingUp, Users, MonitorPlay, Check, Eye } from 'lucide-react';
+import { X, Search, ChevronRight, Check, TrendingUp, Users, ArrowRight, ArrowLeft, Target, Layout, FileText, Eye, Type, Globe } from 'lucide-react';
 import { FUNNEL_TEMPLATES, FunnelTemplateConfig } from '@/data/funnelTemplates';
 import { TemplatePreview } from './funnels/TemplatePreview';
 import { funnelService } from '@/services/funnelService';
@@ -51,7 +52,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
 
             // Close & Navigate
             onClose();
-            router.push(`/funnels/${newFunnel.id}/editor?new_funnel=true`);
+            router.push(`/ funnels / ${newFunnel.id}/editor?new_funnel=true`);
 
             // Reset Form (delayed)
             setTimeout(() => {
@@ -91,6 +92,50 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                 </div>
 
                 {/* Body Content */}
+                <div className="mb-10 px-4">
+                    <div className="flex items-center justify-between relative max-w-3xl mx-auto">
+                        {/* Connecting Lines */}
+                        <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-100 -z-10 -translate-y-1/2"></div>
+                        <div
+                            className="absolute top-1/2 right-0 h-0.5 bg-purple-600 -z-10 -translate-y-1/2 transition-all duration-500"
+                            style={{ width: step === 1 ? '0%' : step === 2 ? '50%' : '100%' }}
+                        ></div>
+
+                        {/* Step 1: Goal */}
+                        <div className="flex flex-col items-center gap-2 bg-white px-2">
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center border-4 transition-all duration-300 ${step >= 1
+                                ? 'bg-purple-600 border-purple-100 text-white shadow-lg shadow-purple-200'
+                                : 'bg-slate-100 border-slate-50 text-slate-400'
+                                } ${step > 1 ? 'bg-purple-100! text-purple-600! border-white!' : ''}`}>
+                                {step > 1 ? <Check size={20} /> : <Target size={18} />}
+                            </div>
+                            <span className={`text-xs font-bold ${step >= 1 ? 'text-purple-700' : 'text-slate-400'}`}>الهدف</span>
+                        </div>
+
+                        {/* Step 2: Template */}
+                        <div className="flex flex-col items-center gap-2 bg-white px-2">
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center border-4 transition-all duration-300 ${step >= 2
+                                ? 'bg-purple-600 border-purple-100 text-white shadow-lg shadow-purple-200'
+                                : 'bg-slate-100 border-slate-50 text-slate-400'
+                                } ${step > 2 ? 'bg-purple-100! text-purple-600! border-white!' : ''}`}>
+                                {step > 2 ? <Check size={20} /> : <Layout size={18} />}
+                            </div>
+                            <span className={`text-xs font-bold ${step >= 2 ? 'text-purple-700' : 'text-slate-400'}`}>القالب</span>
+                        </div>
+
+                        {/* Step 3: Details */}
+                        <div className="flex flex-col items-center gap-2 bg-white px-2">
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center border-4 transition-all duration-300 ${step >= 3
+                                ? 'bg-purple-600 border-purple-100 text-white shadow-lg shadow-purple-200'
+                                : 'bg-slate-100 border-slate-50 text-slate-400'
+                                }`}>
+                                <FileText size={18} />
+                            </div>
+                            <span className={`text-xs font-bold ${step >= 3 ? 'text-purple-700' : 'text-slate-400'}`}>التفاصيل</span>
+                        </div>
+                    </div>
+                </div>
+
                 <div className="flex-1 overflow-y-auto bg-slate-50/50 p-8">
 
                     {/* STEP 1: CHOOSE GOAL */}

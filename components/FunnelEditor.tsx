@@ -695,7 +695,7 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
 
 
     const renderSidebar = () => (
-        <div className="w-[300px] bg-white border-r border-gray-200 flex flex-col h-full bg-white dark:bg-gray-800 dark:border-gray-700 overflow-hidden shrink-0 z-20">
+        <div className="w-[300px] bg-white border-r border-gray-200 flex flex-col h-full dark:bg-gray-800 dark:border-gray-700 overflow-hidden shrink-0 z-20">
             <div className="flex border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
                 <button
                     onClick={() => setActiveSidebarTab('elements')}
@@ -1383,7 +1383,7 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
                 <div className="flex items-center gap-4">
                     <button onClick={onBack} className="p-2 hover:bg-gray-100 rounded-lg dark:hover:bg-gray-700"><ArrowRightIcon size={20} /></button>
                     <span className="font-bold text-lg hidden sm:block">{funnel?.name}</span>
-                    <div className="h-6 w-[1px] bg-gray-200 mx-2 hidden sm:block"></div>
+                    <div className="h-6 w-px bg-gray-200 mx-2 hidden sm:block"></div>
 
                     {/* FUNNEL STEPS NAVIGATION */}
                     <div className="flex bg-gray-100 dark:bg-gray-700 p-1 rounded-lg overflow-x-auto scrollbar-hide max-w-[400px]">
@@ -1432,7 +1432,7 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
 
             {/* PREVIEW BANNER */}
             {isPreviewMode && (
-                <div className="bg-blue-600 text-white text-center py-1 text-xs font-bold z-[60]">
+                <div className="bg-blue-600 text-white text-center py-1 text-xs font-bold z-60">
                     وضع المعاينة - اضغط على ESC للخروج
                 </div>
             )}
@@ -1464,7 +1464,7 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
                                     <button onClick={() => setViewDevice('desktop')} className={`p-2 rounded-lg ${viewDevice === 'desktop' ? 'bg-gray-100 text-violet-600' : 'text-gray-400 hover:text-gray-600'}`}><Monitor size={20} /></button>
                                     <button onClick={() => setViewDevice('tablet')} className={`p-2 rounded-lg ${viewDevice === 'tablet' ? 'bg-gray-100 text-violet-600' : 'text-gray-400 hover:text-gray-600'}`}><Tablet size={20} /></button>
                                     <button onClick={() => setViewDevice('mobile')} className={`p-2 rounded-lg ${viewDevice === 'mobile' ? 'bg-gray-100 text-violet-600' : 'text-gray-400 hover:text-gray-600'}`}><Smartphone size={20} /></button>
-                                    <div className="w-[1px] h-6 bg-gray-200 mx-2"></div>
+                                    <div className="w-px h-6 bg-gray-200 mx-2"></div>
                                     <div className="text-xs text-gray-400 font-mono">
                                         {viewDevice === 'desktop' ? '1280px' : viewDevice === 'tablet' ? '768px' : '375px'}
                                     </div>
@@ -1849,8 +1849,8 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
                                                         }}
                                                         className={`relative group w-full transition-all
                                                         ${selectedSectionId === section.id
-                                                                ? 'outline outline-2 outline-violet-500 z-10'
-                                                                : 'hover:outline hover:outline-2 hover:outline-violet-200'}
+                                                                ? 'outline-2 outline-violet-500 z-10'
+                                                                : 'hover:outline-2 hover:outline-violet-200'}
                                                     `}
                                                         style={{
                                                             backgroundColor: section.style?.backgroundColor,
@@ -1959,7 +1959,7 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
                                                                     <div className="w-full h-64 bg-gray-100 rounded-xl mb-6 flex items-center justify-center text-gray-400">Image Placeholder</div>
                                                                     <p className="text-lg text-gray-600 leading-loose">السر يكمن في الاستمرارية، وليس في جودة المعدات.</p>
                                                                 </div>
-                                                                <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent z-10 flex items-end justify-center pb-12 pointer-events-none">
+                                                                <div className="absolute inset-0 bg-linear-to-t from-white via-transparent to-transparent z-10 flex items-end justify-center pb-12 pointer-events-none">
                                                                     <div className="bg-white/90 backdrop-blur px-6 py-3 rounded-full shadow-lg border border-gray-100 text-violet-600 font-bold animate-bounce">
                                                                         استمر في القراءة في النسخة الكاملة 👇
                                                                     </div>
@@ -1971,11 +1971,11 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
                                                         {section.type === 'video_testimonials' && (
                                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
                                                                 {[1, 2, 3].map(i => (
-                                                                    <div key={i} className="aspect-[9/16] bg-gray-900 rounded-2xl relative overflow-hidden group cursor-pointer shadow-lg">
+                                                                    <div key={i} className="aspect-9/16 bg-gray-900 rounded-2xl relative overflow-hidden group cursor-pointer shadow-lg">
                                                                         <div className="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-transparent transition-colors">
                                                                             <div className="w-12 h-12 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-white"><Play size={20} fill="currentColor" /></div>
                                                                         </div>
-                                                                        <div className="absolute bottom-0 left-0 w-full p-4 bg-gradient-to-t from-black/80 to-transparent text-white text-right">
+                                                                        <div className="absolute bottom-0 left-0 w-full p-4 bg-linear-to-t from-black/80 to-transparent text-white text-right">
                                                                             <p className="font-bold text-sm">محمد علي</p>
                                                                             <p className="text-xs opacity-80">زاد مبيعاته 300%</p>
                                                                         </div>
@@ -2050,7 +2050,7 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
                                                         {(!section.rows || section.rows.length === 0) && (
                                                             <div className="space-y-2 relative">
                                                                 {section.blocks?.map(block => (
-                                                                    <div key={block.id} className={`relative rounded-sm ${!isPreviewMode ? 'group/block hover:outline hover:outline-2 hover:outline-orange-400' : ''}`}>
+                                                                    <div key={block.id} className={`relative rounded-sm ${!isPreviewMode ? 'group/block hover:outline-2 hover:outline-orange-400' : ''}`}>
                                                                         {!isPreviewMode && (
                                                                             <div className="absolute -top-3 left-0 bg-orange-400 text-white text-[9px] px-1 rounded-t opacity-0 group-hover/block:opacity-100 transition-opacity z-30 pointer-events-none">
                                                                                 {block.type} (Legacy)
