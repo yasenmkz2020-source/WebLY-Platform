@@ -60,7 +60,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
     };
 
     return (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" dir="rtl">
+        <div className="fixed inset-0 z-9999 flex items-center justify-center p-4" dir="rtl">
             {/* Backdrop */}
             <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm transition-opacity" onClick={onClose} />
 
@@ -99,7 +99,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                                     <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center text-green-600 mb-6 group-hover:scale-110 transition-transform">
                                         <TrendingUp size={32} />
                                     </div>
-                                    <h3 className="text-xl font-bold text-slate-900 mb-2">بيع منتجات</h3>
+                                    <h3 className="text-xl font-bold text-slate-900 mb-2">زيادة المبيعات</h3>
                                     <p className="text-slate-500 leading-relaxed">
                                         مثالي للمتاجر الإلكترونية، المنتجات الرقمية، والعروض الترويجية.
                                         يتضمن صفحات بيع، تشيك اوت، وعروض إضافية (Upsells).
@@ -146,7 +146,8 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                                 {filteredTemplates.map((template) => (
                                     <div
                                         key={template.id}
-                                        className={`group bg-white rounded-xl border-2 overflow-hidden hover:shadow-xl transition-all duration-300 relative ${selectedTemplate?.id === template.id ? 'border-brand-500 ring-4 ring-brand-500/10' : 'border-slate-100 hover:border-brand-200'}`}
+                                        onClick={() => setPreviewTemplate(template)}
+                                        className={`group bg-white rounded-xl border-2 overflow-hidden hover:shadow-xl transition-all duration-300 relative cursor-pointer ${selectedTemplate?.id === template.id ? 'border-brand-500 ring-4 ring-brand-500/10' : 'border-slate-100 hover:border-brand-200'}`}
                                     >
                                         {/* Thumbnail */}
                                         <div className="aspect-video bg-slate-100 relative overflow-hidden">
