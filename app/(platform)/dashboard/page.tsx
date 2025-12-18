@@ -1,6 +1,6 @@
 "use client";
 import React from 'react';
-import { Plus, Users, DollarSign, Box, Clock, Rocket } from 'lucide-react';
+import { Plus, Users, DollarSign, Box, Clock, Rocket, ChevronDown, HelpCircle, PlayCircle } from 'lucide-react';
 import { AreaChart, Area, ResponsiveContainer, RadialBarChart, RadialBar, PolarAngleAxis } from 'recharts';
 import { useSearchParams, useRouter } from 'next/navigation';
 import confetti from 'canvas-confetti';
@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 export default function Dashboard() {
     const searchParams = useSearchParams();
     const router = useRouter();
+    const [isStatusOpen, setIsStatusOpen] = React.useState(false);
 
     React.useEffect(() => {
         if (searchParams.get('new_funnel') === 'true') {
@@ -59,10 +60,42 @@ export default function Dashboard() {
         <>
             <div className="flex justify-between items-center mb-8">
                 <h1 id="tour-dashboard-title" className="text-2xl font-bold text-slate-800">لوحة التحكم</h1>
-                <button id="tour-create-funnel-btn" className="bg-black hover:bg-slate-800 text-white px-5 py-3 md:px-4 md:py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-all shadow-md active:scale-95">
-                    <Plus size={18} />
-                    <span>إنشاء قمع جديد</span>
-                </button>
+
+                {/* System Status Center */}
+                <div className="relative">
+                    <button
+                        onClick={() => setIsStatusOpen(!isStatusOpen)}
+                        className="bg-slate-100 hover:bg-slate-200/80 backdrop-blur-sm text-slate-600 px-4 py-2 rounded-full text-xs font-medium flex items-center gap-2 transition-all border border-slate-200"
+                    >
+                        <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                        </span>
+                        <span>جميع الأنظمة تعمل</span>
+                        <ChevronDown size={14} className={`transition-transform duration-200 ${isStatusOpen ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    {isStatusOpen && (
+                        <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2">
+                            <div className="p-1">
+                                <button className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 rounded-lg flex items-center gap-2 transition-colors">
+                                    <HelpCircle size={16} className="text-slate-400" />
+                                    مركز المساعدة
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        window.dispatchEvent(new Event('webly_start_onboarding'));
+                                        setIsStatusOpen(false);
+                                    }}
+                                    className="w-full text-right px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 rounded-lg flex items-center gap-2 transition-colors"
+                                >
+                                    <PlayCircle size={16} className="text-slate-400" />
+                                    دليل الاستخدام
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
             </div>
 
 
