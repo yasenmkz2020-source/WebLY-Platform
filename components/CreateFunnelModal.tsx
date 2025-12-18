@@ -88,7 +88,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                 </div>
 
                 {/* Body Content */}
-                <div className="my-2 px-4">
+                <div className="mt-2 mb-2 px-4">
                     <div className="flex items-center justify-between relative max-w-3xl mx-auto">
                         {/* Connecting Lines */}
                         <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-100 -z-10 -translate-y-1/2"></div>
@@ -132,12 +132,12 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                     </div>
                 </div>
 
-                <div className="flex-1 overflow-y-auto bg-slate-50/50 p-8">
+                <div className="flex-1 overflow-y-auto bg-slate-50/50 p-6">
 
                     {/* STEP 1: CHOOSE GOAL */}
                     {step === 1 && (
-                        <div className="max-w-4xl mx-auto py-4 animate-in slide-in-from-right-8 duration-500">
-                            <h2 className="text-xl font-bold text-center mb-4 text-slate-800">ما هو هدفك الرئيسي؟</h2>
+                        <div className="max-w-4xl mx-auto pb-4 pt-0 animate-in slide-in-from-right-8 duration-500">
+                            <h2 className="text-3xl font-extrabold text-center mt-0 mb-4 text-slate-900">ما هو هدفك الرئيسي؟</h2>
                             <div className="grid grid-cols-2 gap-3">
                                 {/* Option 1: Audience */}
                                 <button
@@ -153,8 +153,8 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                                         </div>
                                     </div>
                                     <div>
-                                        <h3 className="text-sm font-bold text-slate-900 mb-1">بناء جمهور</h3>
-                                        <p className="text-[11px] text-slate-500 leading-tight">جمع الايميلات وبناء القائمة</p>
+                                        <h3 className="text-lg font-bold text-slate-900 mb-1">بناء جمهور</h3>
+                                        <p className="text-xs font-medium text-slate-500 leading-tight">جمع الايميلات وبناء القائمة</p>
                                     </div>
                                 </button>
 
@@ -172,8 +172,8 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                                         </div>
                                     </div>
                                     <div>
-                                        <h3 className="text-sm font-bold text-slate-900 mb-1">بيع</h3>
-                                        <p className="text-[11px] text-slate-500 leading-tight">بيع المنتجات أو الخدمات</p>
+                                        <h3 className="text-lg font-bold text-slate-900 mb-1">بيع</h3>
+                                        <p className="text-xs font-medium text-slate-500 leading-tight">بيع المنتجات أو الخدمات</p>
                                     </div>
                                 </button>
 
@@ -191,8 +191,8 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                                         </div>
                                     </div>
                                     <div>
-                                        <h3 className="text-sm font-bold text-slate-900 mb-1">ويبينار</h3>
-                                        <p className="text-[11px] text-slate-500 leading-tight">بث ندوات تلقائية</p>
+                                        <h3 className="text-lg font-bold text-slate-900 mb-1">ويبينار</h3>
+                                        <p className="text-xs font-medium text-slate-500 leading-tight">بث ندوات تلقائية</p>
                                     </div>
                                 </button>
 
@@ -215,8 +215,8 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                                         </div>
                                     </div>
                                     <div>
-                                        <h3 className="text-sm font-bold text-slate-900 mb-1">مخصص</h3>
-                                        <p className="text-[11px] text-slate-500 leading-tight">بناء من الصفر</p>
+                                        <h3 className="text-lg font-bold text-slate-900 mb-1">مخصص</h3>
+                                        <p className="text-xs font-medium text-slate-500 leading-tight">بناء من الصفر</p>
                                     </div>
                                 </button>
                             </div>
