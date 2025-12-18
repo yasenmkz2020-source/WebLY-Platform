@@ -41,7 +41,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
 
         try {
             // Save using service
-            await funnelService.createFunnel({
+            const newFunnel = await funnelService.createFunnel({
                 name: formData.name,
                 domain: `${formData.path}.${userSubdomain}.webly.ly`,
                 goal: selectedGoal,
@@ -51,7 +51,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
 
             // Close & Navigate
             onClose();
-            router.push('/dashboard?new_funnel=true');
+            router.push(`/funnels/${newFunnel.id}/editor?new_funnel=true`);
 
             // Reset Form (delayed)
             setTimeout(() => {

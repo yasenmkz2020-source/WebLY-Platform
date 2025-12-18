@@ -1368,7 +1368,7 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
     // --- RENDER ---
     if (!funnel) {
         return (
-            <div className="fixed inset-0 bg-gray-50 flex items-center justify-center flex-col z-[100]">
+            <div className="fixed inset-0 bg-gray-50 flex items-center justify-center flex-col z-100">
                 <div className="w-12 h-12 border-4 border-violet-600 border-t-transparent rounded-full animate-spin mb-4"></div>
                 <p className="text-gray-500 font-bold">جاري تحميل القمع...</p>
             </div>
@@ -1376,7 +1376,7 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
     }
 
     return (
-        <div className="fixed inset-0 bg-white dark:bg-gray-900 z-[100] flex flex-col font-[Cairo]" dir="rtl">
+        <div className="fixed inset-0 bg-white dark:bg-gray-900 z-100 flex flex-col font-[Cairo]" dir="rtl">
 
             {/* Header */}
             <header className="h-16 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-4 z-50 shrink-0">
@@ -1896,7 +1896,7 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
                                                             <div className="max-w-4xl mx-auto bg-white p-8 rounded-3xl shadow-xl text-gray-800 mb-8 flex flex-col md:flex-row gap-8 items-center border border-gray-100">
                                                                 <div className="flex-1 relative aspect-square bg-gray-100 rounded-2xl overflow-hidden group">
                                                                     <img src="https://placehold.co/600x600/png?text=Product" className="object-cover w-full h-full mix-blend-multiply" />
-                                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                                                    <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                                                                 </div>
                                                                 <div className="flex-1 text-right">
                                                                     <h3 className="text-2xl font-bold mb-2">{section.content?.headline || 'اختر اللون'}</h3>

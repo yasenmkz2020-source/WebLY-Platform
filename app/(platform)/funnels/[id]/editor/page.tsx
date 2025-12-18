@@ -1,14 +1,16 @@
 "use client";
 import React, { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { FunnelEditor } from '@/components/FunnelEditor';
 import { funnelService } from '@/services/funnelService';
 import { FunnelData } from '@/types';
 import { toast } from 'sonner';
+import confetti from 'canvas-confetti';
 
 export default function FunnelEditorPage() {
     const params = useParams();
     const router = useRouter();
+    const searchParams = useSearchParams();
     const id = params.id as string;
     const [funnel, setFunnel] = useState<FunnelData | null>(null);
     const [loading, setLoading] = useState(true);
@@ -32,6 +34,46 @@ export default function FunnelEditorPage() {
         };
         load();
     }, [id, router]);
+
+    useEffect(() => {
+        if (searchParams.get('new_funnel') === 'true' && !loading && funnel) {
+            // 1. Confetti Burst (Purple & Gold)
+            const duration = 3000;
+            const end = Date.now() + duration;
+
+            const frame = () => {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#a855f7', '#fbbf24', '#ffffff']
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#a855f7', '#fbbf24', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            };
+            frame();
+
+            // 2. Success Toast
+            toast.success('تم إنشاء القمع بنجاح! 🚀', {
+                description: 'ابدأ بسحب وإفلات العناصر لتصميم صفحتك.',
+                duration: 5000,
+            });
+
+            // 3. Clean URL without refresh
+            const newUrl = window.location.pathname;
+            window.history.replaceState({}, '', newUrl);
+        }
+    }, [searchParams, loading, funnel]);
 
     const handleSave = async (updatedFunnel: FunnelData) => {
         try {
