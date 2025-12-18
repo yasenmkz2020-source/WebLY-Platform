@@ -39,70 +39,92 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const pathname = usePathname();
 
     return (
-        <aside className={`${sidebarHidden ? 'w-[80px]' : 'w-72'} backdrop-blur-md bg-white/80 flex flex-col h-screen sticky top-0 text-slate-600 z-50 transition-all duration-500`}>
+        <>
+            <aside className={`${sidebarHidden ? 'w-[80px]' : 'w-72'} hidden lg:flex backdrop-blur-md bg-white/80 flex-col h-screen sticky top-0 text-slate-600 z-50 transition-all duration-500`}>
 
-            {/* User Profile */}
-            <div className={`p-6 border-b border-slate-100/50 ${sidebarHidden ? 'flex justify-center' : ''}`}>
-                <Link href="/dashboard" className="flex flex-col items-center hover:opacity-80 transition-opacity">
-                    <div className={`${sidebarHidden ? 'w-10 h-10 text-sm' : 'w-16 h-16 text-xl'} rounded-2xl bg-linear-to-tr from-purple-100 to-purple-50 text-purple-600 flex items-center justify-center font-bold mb-4 shadow-inner transition-all duration-500`}>
-                        {userAvatar || 'YA'}
-                    </div>
-                    {!sidebarHidden && (
-                        <div className="text-center animate-in fade-in duration-300">
-                            <h3 className="font-bold text-slate-800 text-base truncate w-full" title={userEmail}>{userEmail}</h3>
-                            <span className="text-[10px] bg-purple-100 text-purple-600 px-2 py-0.5 rounded-full mt-1 font-bold inline-block">Plan: Pro</span>
+                {/* User Profile */}
+                <div className={`p-6 border-b border-slate-100/50 ${sidebarHidden ? 'flex justify-center' : ''}`}>
+                    <Link href="/dashboard" className="flex flex-col items-center hover:opacity-80 transition-opacity">
+                        <div className={`${sidebarHidden ? 'w-10 h-10 text-sm' : 'w-16 h-16 text-xl'} rounded-2xl bg-linear-to-tr from-purple-100 to-purple-50 text-purple-600 flex items-center justify-center font-bold mb-4 shadow-inner transition-all duration-500`}>
+                            {userAvatar || 'YA'}
                         </div>
-                    )}
-                </Link>
-            </div>
-
-            {/* Navigation Links */}
-            <nav className="flex-1 p-3 space-y-2 overflow-y-auto custom-scrollbar">
-                {navItems.map((item) => {
-                    const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
-                    return (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            className={`group flex items-center justify-between px-3 py-3.5 rounded-xl transition-all duration-300 hover:-translate-y-0.5 ${isActive
-                                ? 'bg-purple-50/50 text-purple-600 border-r-4 border-purple-500'
-                                : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
-                                } ${sidebarHidden ? 'justify-center' : ''}`}
-                            title={sidebarHidden ? item.label : ''}
-                        >
-                            <div className="flex items-center gap-3">
-                                <item.icon size={22} strokeWidth={isActive ? 2.5 : 2} className={`transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-105 group-hover:-translate-x-0.5'}`} />
-                                {!sidebarHidden && <span className="text-sm font-medium z-10">{item.label}</span>}
+                        {!sidebarHidden && (
+                            <div className="text-center animate-in fade-in duration-300">
+                                <h3 className="font-bold text-slate-800 text-base truncate w-full" title={userEmail}>{userEmail}</h3>
+                                <span className="text-[10px] bg-purple-100 text-purple-600 px-2 py-0.5 rounded-full mt-1 font-bold inline-block">Plan: Pro</span>
                             </div>
-                        </Link>
-                    );
-                })}
-            </nav>
+                        )}
+                    </Link>
+                </div>
 
-            {/* Bottom Actions */}
-            <div className="p-3 border-t border-slate-100/50 space-y-1">
-                <button
-                    onClick={onToggleSidebar}
-                    className={`w-full flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-slate-50 text-slate-500 transition-all ${sidebarHidden ? 'justify-center' : ''}`}
-                >
-                    {sidebarHidden ? <ChevronRight size={22} strokeWidth={1.5} className="rotate-180" /> : <ChevronRight size={22} strokeWidth={1.5} />}
-                    {!sidebarHidden && <span>تصغير القائمة</span>}
-                </button>
+                {/* Navigation Links */}
+                <nav className="flex-1 p-3 space-y-2 overflow-y-auto custom-scrollbar">
+                    {navItems.map((item) => {
+                        const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+                        return (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className={`group flex items-center justify-between px-3 py-3.5 rounded-xl transition-all duration-300 hover:-translate-y-0.5 ${isActive
+                                    ? 'bg-purple-50/50 text-purple-600 border-r-4 border-purple-500'
+                                    : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+                                    } ${sidebarHidden ? 'justify-center' : ''}`}
+                                title={sidebarHidden ? item.label : ''}
+                            >
+                                <div className="flex items-center gap-3">
+                                    <item.icon size={22} strokeWidth={isActive ? 2.5 : 2} className={`transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-105 group-hover:-translate-x-0.5'}`} />
+                                    {!sidebarHidden && <span className="text-sm font-medium z-10">{item.label}</span>}
+                                </div>
+                            </Link>
+                        );
+                    })}
+                </nav>
 
-                <Link href="/settings" className={`flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-slate-50 text-slate-500 transition-all ${sidebarHidden ? 'justify-center' : ''}`}>
-                    <Settings size={22} strokeWidth={1.5} />
-                    {!sidebarHidden && <span>الإعدادات</span>}
+                {/* Bottom Actions */}
+                <div className="p-3 border-t border-slate-100/50 space-y-1">
+                    <button
+                        onClick={onToggleSidebar}
+                        className={`w-full flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-slate-50 text-slate-500 transition-all ${sidebarHidden ? 'justify-center' : ''}`}
+                    >
+                        {sidebarHidden ? <ChevronRight size={22} strokeWidth={1.5} className="rotate-180" /> : <ChevronRight size={22} strokeWidth={1.5} />}
+                        {!sidebarHidden && <span>تصغير القائمة</span>}
+                    </button>
+
+                    <Link href="/settings" className={`flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-slate-50 text-slate-500 transition-all ${sidebarHidden ? 'justify-center' : ''}`}>
+                        <Settings size={22} strokeWidth={1.5} />
+                        {!sidebarHidden && <span>الإعدادات</span>}
+                    </Link>
+
+                    <button
+                        onClick={onLogout}
+                        className={`w-full flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-red-50 text-red-500 transition-all ${sidebarHidden ? 'justify-center' : ''}`}
+                    >
+                        <LogOut size={22} strokeWidth={1.5} />
+                        {!sidebarHidden && <span>تسجيل خروج</span>}
+                    </button>
+                </div>
+            </aside>
+
+            {/* Mobile Bottom Navigation */}
+            <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-50 px-4 py-2 flex justify-around items-center text-xs font-bold text-slate-500 pb-safe">
+                <Link href="/dashboard" className={`flex flex-col items-center gap-1 p-2 rounded-lg ${pathname === '/dashboard' ? 'text-purple-600 bg-purple-50' : ''}`}>
+                    <LayoutGrid size={20} />
+                    <span>الرئيسية</span>
                 </Link>
-
-                <button
-                    onClick={onLogout}
-                    className={`w-full flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-red-50 text-red-500 transition-all ${sidebarHidden ? 'justify-center' : ''}`}
-                >
-                    <LogOut size={22} strokeWidth={1.5} />
-                    {!sidebarHidden && <span>تسجيل خروج</span>}
-                </button>
+                <Link href="/funnels" className={`flex flex-col items-center gap-1 p-2 rounded-lg ${pathname.startsWith('/funnels') ? 'text-purple-600 bg-purple-50' : ''}`}>
+                    <Layers size={20} />
+                    <span>الأقماع</span>
+                </Link>
+                <Link href="/automation" className={`flex flex-col items-center gap-1 p-2 rounded-lg ${pathname.startsWith('/automation') ? 'text-purple-600 bg-purple-50' : ''}`}>
+                    <Zap size={20} />
+                    <span>الآلي</span>
+                </Link>
+                <Link href="/settings" className={`flex flex-col items-center gap-1 p-2 rounded-lg ${pathname.startsWith('/settings') ? 'text-purple-600 bg-purple-50' : ''}`}>
+                    <Settings size={20} />
+                    <span>إعدادات</span>
+                </Link>
             </div>
-        </aside>
+        </>
     );
 };
 
