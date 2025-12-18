@@ -138,55 +138,61 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                     {step === 1 && (
                         <div className="max-w-4xl mx-auto py-8 animate-in slide-in-from-right-8 duration-500">
                             <h2 className="text-2xl font-bold text-center mb-8 text-slate-800">ما هو هدفك الرئيسي؟</h2>
-                            <div className="grid md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-2 gap-3">
                                 {/* Option 1: Audience */}
                                 <button
                                     onClick={() => { setSelectedGoal('audience'); setStep(2); }}
-                                    className="group relative bg-white p-6 rounded-2xl border-2 border-slate-100 hover:border-blue-500 hover:shadow-xl transition-all duration-300 text-right flex flex-col gap-4"
+                                    className="group relative bg-white p-4 h-32 rounded-2xl border-2 border-slate-100 hover:border-blue-500 hover:shadow-lg transition-all duration-300 text-right flex flex-col justify-between"
                                 >
-                                    <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
-                                        <Users size={28} />
+                                    <div className="flex justify-between items-start w-full">
+                                        <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
+                                            <Users size={20} />
+                                        </div>
+                                        <div className="bg-blue-50 text-blue-600 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <ArrowLeft size={16} />
+                                        </div>
                                     </div>
                                     <div>
-                                        <h3 className="text-lg font-bold text-slate-900 mb-1">بناء جمهور</h3>
-                                        <p className="text-slate-500 text-sm">جمع عناوين البريد الإلكتروني وبناء قائمتك البريدية</p>
-                                    </div>
-                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-blue-600">
-                                        <ArrowLeft size={20} />
+                                        <h3 className="text-sm font-bold text-slate-900 mb-1">بناء جمهور</h3>
+                                        <p className="text-[11px] text-slate-500 leading-tight">جمع الايميلات وبناء القائمة</p>
                                     </div>
                                 </button>
 
                                 {/* Option 2: Sell */}
                                 <button
                                     onClick={() => { setSelectedGoal('sales'); setStep(2); }}
-                                    className="group relative bg-white p-6 rounded-2xl border-2 border-slate-100 hover:border-emerald-500 hover:shadow-xl transition-all duration-300 text-right flex flex-col gap-4"
+                                    className="group relative bg-white p-4 h-32 rounded-2xl border-2 border-slate-100 hover:border-emerald-500 hover:shadow-lg transition-all duration-300 text-right flex flex-col justify-between"
                                 >
-                                    <div className="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
-                                        <ShoppingBag size={28} />
+                                    <div className="flex justify-between items-start w-full">
+                                        <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
+                                            <ShoppingBag size={20} />
+                                        </div>
+                                        <div className="bg-emerald-50 text-emerald-600 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <ArrowLeft size={16} />
+                                        </div>
                                     </div>
                                     <div>
-                                        <h3 className="text-lg font-bold text-slate-900 mb-1">بيع منتج أو خدمة</h3>
-                                        <p className="text-slate-500 text-sm">بيع منتج، خدمة، أو كورس تعليمي أونلاين</p>
-                                    </div>
-                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-emerald-600">
-                                        <ArrowLeft size={20} />
+                                        <h3 className="text-sm font-bold text-slate-900 mb-1">بيع</h3>
+                                        <p className="text-[11px] text-slate-500 leading-tight">بيع المنتجات أو الخدمات</p>
                                     </div>
                                 </button>
 
                                 {/* Option 3: Webinar */}
                                 <button
                                     onClick={() => { setSelectedGoal('webinar'); setStep(2); }}
-                                    className="group relative bg-white p-6 rounded-2xl border-2 border-slate-100 hover:border-red-500 hover:shadow-xl transition-all duration-300 text-right flex flex-col gap-4"
+                                    className="group relative bg-white p-4 h-32 rounded-2xl border-2 border-slate-100 hover:border-red-500 hover:shadow-lg transition-all duration-300 text-right flex flex-col justify-between"
                                 >
-                                    <div className="w-14 h-14 bg-red-100 rounded-2xl flex items-center justify-center text-red-600 group-hover:scale-110 transition-transform">
-                                        <Video size={28} />
+                                    <div className="flex justify-between items-start w-full">
+                                        <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center text-red-600 group-hover:scale-110 transition-transform">
+                                            <Video size={20} />
+                                        </div>
+                                        <div className="bg-red-50 text-red-600 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <ArrowLeft size={16} />
+                                        </div>
                                     </div>
                                     <div>
-                                        <h3 className="text-lg font-bold text-slate-900 mb-1">ويبينار</h3>
-                                        <p className="text-slate-500 text-sm">إدارة ندوات عبر الإنترنت دائمة (Evergreen) لأتمتة عملك</p>
-                                    </div>
-                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-red-600">
-                                        <ArrowLeft size={20} />
+                                        <h3 className="text-sm font-bold text-slate-900 mb-1">ويبينار</h3>
+                                        <p className="text-[11px] text-slate-500 leading-tight">بث ندوات تلقائية</p>
                                     </div>
                                 </button>
 
@@ -198,17 +204,19 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                                         setSelectedTemplate(blank || null);
                                         setStep(3);
                                     }}
-                                    className="group relative bg-white p-6 rounded-2xl border-2 border-slate-100 hover:border-slate-800 hover:shadow-xl transition-all duration-300 text-right flex flex-col gap-4"
+                                    className="group relative bg-white p-4 h-32 rounded-2xl border-2 border-slate-100 hover:border-slate-800 hover:shadow-lg transition-all duration-300 text-right flex flex-col justify-between"
                                 >
-                                    <div className="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-600 group-hover:scale-110 transition-transform">
-                                        <Wrench size={28} />
+                                    <div className="flex justify-between items-start w-full">
+                                        <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-600 group-hover:scale-110 transition-transform">
+                                            <Wrench size={20} />
+                                        </div>
+                                        <div className="bg-slate-50 text-slate-600 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <ArrowLeft size={16} />
+                                        </div>
                                     </div>
                                     <div>
-                                        <h3 className="text-lg font-bold text-slate-900 mb-1">مخصص</h3>
-                                        <p className="text-slate-500 text-sm">بناء قمع مخصص من الصفر تماماً</p>
-                                    </div>
-                                    <div className="absolute top-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity text-slate-600">
-                                        <ArrowLeft size={20} />
+                                        <h3 className="text-sm font-bold text-slate-900 mb-1">مخصص</h3>
+                                        <p className="text-[11px] text-slate-500 leading-tight">بناء من الصفر</p>
                                     </div>
                                 </button>
                             </div>
