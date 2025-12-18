@@ -8,61 +8,37 @@ import { useRouter } from 'next/navigation';
 import { AnimatePresence } from 'framer-motion';
 import { StatsOverlay } from '@/components/funnels/StatsOverlay';
 
-const funnels = [
-    {
-        id: 1,
-        name: "قائمة الواتساب",
-        domain: "whatsapp.webly.ly",
-        status: "draft",
-        steps: 1,
-        revenue: "USD 0",
-        orders: 0,
-        date: "01/12/2023",
-        stats: {
-            views: 124,
-            leads: 12,
-            conversion: 9.6,
-            history: [{ value: 5 }, { value: 8 }, { value: 12 }, { value: 5 }, { value: 15 }, { value: 10 }, { value: 8 }]
-        }
-    },
-    {
-        id: 2,
-        name: "عرض الجمعة البيضاء",
-        domain: "yaseen.webly.ly",
-        status: "active",
-        steps: 3,
-        revenue: "LYD 4,500",
-        orders: 154,
-        date: "20/11/2023",
-        stats: {
-            views: 2540,
-            leads: 480,
-            conversion: 18.9,
-            history: [{ value: 20 }, { value: 45 }, { value: 30 }, { value: 60 }, { value: 85 }, { value: 70 }, { value: 90 }]
-        }
-    },
-    {
-        id: 3,
-        name: "دورة التسويق الرقمي",
-        domain: "cal.webly.ly",
-        status: "inactive",
-        steps: 5,
-        revenue: "LYD 15,000",
-        orders: 1200,
-        date: "15/10/2023",
-        stats: {
-            views: 15300,
-            leads: 3200,
-            conversion: 21.5,
-            history: [{ value: 150 }, { value: 280 }, { value: 220 }, { value: 400 }, { value: 350 }, { value: 500 }, { value: 450 }]
-        }
-    },
-];
-
 export default function FunnelsPage() {
+    const [funnels, setFunnels] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const [hoveredFunnelId, setHoveredFunnelId] = useState<number | null>(null);
+    const [hoveredFunnelId, setHoveredFunnelId] = useState<string | null>(null);
     const router = useRouter();
+
+    React.useEffect(() => {
+        const loadFunnels = async () => {
+            try {
+                const data = await funnelService.getFunnels();
+                console.log("Loaded Funnels:", data);
+                // Enrich with Mock Stats if needed
+                const enriched = data.map(f => ({
+                    ...f,
+                    stats: {
+                        views: Math.floor(Math.random() * 5000),
+                        leads: Math.floor(Math.random() * 500),
+                        conversion: (Math.random() * 20).toFixed(1),
+                        history: Array.from({ length: 7 }).map(() => ({ value: Math.floor(Math.random() * 100) }))
+                    }
+                }));
+                setFunnels(enriched);
+            } catch (error) {
+                console.error(error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        loadFunnels();
+    }, []);
 
     const handleCreateFunnel = async (funnelData: any) => {
         setIsCreateModalOpen(false);
@@ -79,6 +55,7 @@ export default function FunnelsPage() {
             console.error("Failed to create funnel", error);
         }
     };
+
 
     return (
         <div>
