@@ -15,7 +15,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({ isOpen, onClos
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm animate-in fade-in" dir="rtl">
+        <div className="fixed inset-0 z-10000 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm animate-in fade-in" dir="rtl">
             <div className="bg-slate-50 w-full h-full max-w-[1200px] max-h-[90vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col items-center">
                 {/* Header */}
                 <div className="w-full bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center shrink-0">
@@ -55,7 +55,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({ isOpen, onClos
                 <div className="w-full flex-1 bg-slate-100 p-8 overflow-hidden flex justify-center items-start">
                     <div
                         className={`transition-all duration-500 ease-in-out bg-white shadow-2xl overflow-hidden border-8 border-slate-800 relative
-                            ${viewMode === 'mobile' ? 'w-[375px] h-full rounded-[3rem]' : 'w-full h-full rounded-xl border-t-[20px]'}
+                            ${viewMode === 'mobile' ? 'w-[375px] h-full rounded-[3rem]' : 'w-full h-full rounded-xl border-t-20'}
                         `}
                     >
                         {/* Mobile Camera Notch */}

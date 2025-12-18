@@ -2,8 +2,59 @@
 import React from 'react';
 import { Plus, Users, DollarSign, Box, Clock, Rocket } from 'lucide-react';
 import { AreaChart, Area, ResponsiveContainer, RadialBarChart, RadialBar, PolarAngleAxis } from 'recharts';
+import { useSearchParams, useRouter } from 'next/navigation';
+import confetti from 'canvas-confetti';
+import { toast } from 'sonner';
 
 export default function Dashboard() {
+    const searchParams = useSearchParams();
+    const router = useRouter();
+
+    React.useEffect(() => {
+        if (searchParams.get('new_funnel') === 'true') {
+            // 1. Confetti Burst (Purple & Gold)
+            const duration = 3000;
+            const end = Date.now() + duration;
+
+            const frame = () => {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#a855f7', '#fbbf24', '#ffffff']
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#a855f7', '#fbbf24', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            };
+            frame();
+
+            // 2. Success Toast
+            toast.success('تم إنشاء قمعك الأول بنجاح! 🚀', {
+                description: 'رحلة الألف ميل تبدأ بقمع واحد.',
+                duration: 5000,
+            });
+
+            // 3. Start Tour (Synced)
+            setTimeout(() => {
+                if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new Event('webly_start_onboarding'));
+                }
+            }, 2500);
+
+            // 4. Clean URL
+            router.replace('/dashboard');
+        }
+    }, [searchParams, router]);
     return (
         <>
             <div className="flex justify-between items-center mb-8">

@@ -48,15 +48,9 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                 initialPages: selectedTemplate.schema.pages || []
             });
 
-            // Trigger Tour
-            if (typeof window !== 'undefined') {
-                localStorage.removeItem('webly_onboarding_completed');
-                window.dispatchEvent(new Event('webly_start_onboarding'));
-            }
-
             // Close & Navigate
             onClose();
-            router.push('/dashboard');
+            router.push('/dashboard?new_funnel=true');
 
             // Reset Form (delayed)
             setTimeout(() => {

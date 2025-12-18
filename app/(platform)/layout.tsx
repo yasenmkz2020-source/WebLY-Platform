@@ -6,6 +6,7 @@ import { Header } from '@/components/Header';
 import CreateFunnelModal from '@/components/CreateFunnelModal';
 import { OnboardingTour } from '@/components/OnboardingTour';
 import { FunnelData } from '@/types';
+import { Toaster } from 'sonner';
 
 export default function PlatformLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
@@ -41,10 +42,10 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
             <CreateFunnelModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
-                onSave={handleSaveNewFunnel}
                 onSuccess={handleSaveNewFunnel}
             />
             <OnboardingTour />
+            <Toaster position="top-center" richColors />
         </div>
     );
 }
