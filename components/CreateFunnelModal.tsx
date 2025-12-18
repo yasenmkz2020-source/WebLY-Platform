@@ -92,7 +92,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                 </div>
 
                 {/* Body Content */}
-                <div className="mb-10 px-4">
+                <div className="my-6 px-4">
                     <div className="flex items-center justify-between relative max-w-3xl mx-auto">
                         {/* Connecting Lines */}
                         <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-100 -z-10 -translate-y-1/2"></div>
@@ -208,7 +208,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                                 </button>
                             </div>
 
-                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div className="grid grid-cols-3 gap-4">
                                 {filteredTemplates.map((template) => (
                                     <div
                                         key={template.id}
@@ -216,7 +216,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                                         className={`group bg-white rounded-xl border-2 overflow-hidden hover:shadow-xl transition-all duration-300 relative cursor-pointer ${selectedTemplate?.id === template.id ? 'border-brand-500 ring-4 ring-brand-500/10' : 'border-slate-100 hover:border-brand-200'}`}
                                     >
                                         {/* Thumbnail */}
-                                        <div className="aspect-video bg-slate-100 relative overflow-hidden">
+                                        <div className="h-32 bg-slate-100 relative overflow-hidden">
                                             <img src={template.thumbnail} alt={template.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
 
                                             {/* Hover Actions */}
@@ -312,7 +312,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                         onClick={() => step > 1 ? setStep(step - 1) : onClose()}
                         className="px-6 py-2.5 text-purple-600 hover:text-purple-800 hover:bg-purple-50 rounded-xl font-medium transition-colors flex items-center gap-2"
                     >
-                        {step > 1 && <ArrowRight size={18} />}
+                        {step > 1 && <ChevronRight size={16} />}
                         {step === 1 ? 'إلغاء' : 'السابق'}
                     </button>
 
@@ -338,6 +338,7 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                     isOpen={!!previewTemplate}
                     onClose={() => setPreviewTemplate(null)}
                     url={previewTemplate.previewUrl}
+                    image={previewTemplate.thumbnail}
                     title={previewTemplate.name}
                     onSelect={() => {
                         setSelectedTemplate(previewTemplate);

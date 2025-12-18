@@ -5,11 +5,12 @@ interface TemplatePreviewProps {
     isOpen: boolean;
     onClose: () => void;
     url: string;
+    image: string;
     title: string;
     onSelect: () => void;
 }
 
-export const TemplatePreview: React.FC<TemplatePreviewProps> = ({ isOpen, onClose, url, title, onSelect }) => {
+export const TemplatePreview: React.FC<TemplatePreviewProps> = ({ isOpen, onClose, url, image, title, onSelect }) => {
     const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
 
     if (!isOpen) return null;
@@ -42,7 +43,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({ isOpen, onClos
                             <ExternalLink size={16} />
                             فتح في نافذة جديدة
                         </a>
-                        <button onClick={onSelect} className="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-xl font-bold transition-all shadow-lg shadow-brand-200">
+                        <button onClick={onSelect} className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2.5 rounded-xl font-bold transition-all shadow-lg shadow-purple-200">
                             استخدام هذا القالب
                         </button>
                         <button onClick={onClose} className="p-2 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-lg transition-colors">
@@ -63,11 +64,10 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({ isOpen, onClos
                             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/3 h-6 bg-slate-800 rounded-b-xl z-10"></div>
                         )}
 
-                        <iframe
-                            src={url}
-                            className="w-full h-full bg-white"
-                            title="Template Preview"
-                            sandbox="allow-scripts allow-same-origin"
+                        <img
+                            src={image}
+                            className="w-full h-full object-cover object-top"
+                            alt="Template Preview"
                         />
                     </div>
                 </div>
