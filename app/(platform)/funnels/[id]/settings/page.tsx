@@ -7,6 +7,8 @@ import { Save, Settings, Globe, Share2, Trash2, ArrowLeft, AlertTriangle } from 
 import { DomainTab } from '@/components/funnel-settings/DomainTab';
 import { SeoTab } from '@/components/funnel-settings/SeoTab';
 
+import { toast } from 'sonner';
+
 export default function FunnelSettingsPage() {
     const params = useParams();
     const router = useRouter();
@@ -16,6 +18,7 @@ export default function FunnelSettingsPage() {
     const [isSaving, setIsSaving] = useState(false);
     const [funnel, setFunnel] = useState<Funnel | null>(null);
     const [activeTab, setActiveTab] = useState<'general' | 'domains' | 'seo'>('general');
+    const [initialName, setInitialName] = useState('');
 
     // Mock User Domains
     const mockUserDomains = [
@@ -42,6 +45,7 @@ export default function FunnelSettingsPage() {
                 const data = await funnelService.getFunnel(funnelId);
                 if (data) {
                     setFunnel(data);
+                    setInitialName(data.name);
                     setFormData({
                         name: data.name,
                         domain: data.domain,
@@ -62,6 +66,13 @@ export default function FunnelSettingsPage() {
 
     const handleSave = async () => {
         if (!funnelId) return;
+
+        // Validation Check
+        if (formData.name === initialName && formData.isArchived === funnel?.isArchived) {
+            toast.info('لم تقم بأي تغييرات لحفظها');
+            return;
+        }
+
         setIsSaving(true);
         try {
             // General save (Name, Archive status)
@@ -69,10 +80,16 @@ export default function FunnelSettingsPage() {
                 name: formData.name,
                 isArchived: formData.isArchived
             });
-            // Show success feedback (mock)
-            setTimeout(() => setIsSaving(false), 500);
+
+            toast.success('تم حفظ إعدادات القمع بنجاح!');
+            setInitialName(formData.name);
+            // Also update the local funnel object to sync archive state check
+            setFunnel(prev => prev ? ({ ...prev, name: formData.name, isArchived: formData.isArchived }) : null);
+
         } catch (error) {
             console.error("Failed to save", error);
+            toast.error('حدث خطأ أثناء الحفظ');
+        } finally {
             setIsSaving(false);
         }
     };
