@@ -1,6 +1,6 @@
 "use client";
 import React from 'react';
-import { Calendar } from 'lucide-react';
+import { Calendar, Users, Activity, Clock } from 'lucide-react';
 
 const transactions = [
     { id: "#ORD-001", customer: "Ahmed Ali", amount: "150 LYD", status: "completed", date: "12/12/2023" },
@@ -23,6 +23,51 @@ export default function SalesPage() {
                 <button className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-600 flex items-center gap-2 hover:bg-white bg-slate-50">
                     <Calendar size={16} /> <span>هذا الشهر</span>
                 </button>
+            </div>
+
+            {/* KPI Section */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8" dir="rtl">
+                {/* Card 1: Total Leads */}
+                <div className="bg-white rounded-lg p-6 shadow-sm border border-slate-100 flex items-start justify-between">
+                    <div>
+                        <p className="text-slate-500 text-sm font-medium mb-1">إجمالي العملاء</p>
+                        <h3 className="text-2xl font-bold text-slate-800">2,543</h3>
+                        <p className="text-xs text-green-600 font-bold mt-2 flex items-center gap-1">
+                            +12% منذ الشهر الماضي
+                        </p>
+                    </div>
+                    <div className="p-3 bg-blue-50 text-blue-600 rounded-lg">
+                        <Users size={20} />
+                    </div>
+                </div>
+
+                {/* Card 2: Conversion Rate */}
+                <div className="bg-white rounded-lg p-6 shadow-sm border border-slate-100 flex items-start justify-between">
+                    <div>
+                        <p className="text-slate-500 text-sm font-medium mb-1">معدل التحويل</p>
+                        <h3 className="text-2xl font-bold text-slate-800">14.2%</h3>
+                        <p className="text-xs text-green-600 font-bold mt-2 flex items-center gap-1">
+                            +2.1% نمو
+                        </p>
+                    </div>
+                    <div className="p-3 bg-purple-50 text-purple-600 rounded-lg">
+                        <Activity size={20} />
+                    </div>
+                </div>
+
+                {/* Card 3: New Today */}
+                <div className="bg-white rounded-lg p-6 shadow-sm border border-slate-100 flex items-start justify-between">
+                    <div>
+                        <p className="text-slate-500 text-sm font-medium mb-1">جديد اليوم</p>
+                        <h3 className="text-2xl font-bold text-slate-800">18</h3>
+                        <p className="text-xs text-slate-400 font-medium mt-2 flex items-center gap-1">
+                            منذ منتصف الليل
+                        </p>
+                    </div>
+                    <div className="p-3 bg-orange-50 text-orange-600 rounded-lg">
+                        <Clock size={20} />
+                    </div>
+                </div>
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
