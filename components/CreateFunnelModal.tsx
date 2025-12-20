@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FunnelData } from '@/types';
-import { X, Search, ChevronRight, Check, TrendingUp, Users, ArrowRight, ArrowLeft, Target, Layout, FileText, Eye, Type, Globe, ShoppingBag, Video, Wrench } from 'lucide-react';
+import { X, Search, ChevronRight, Check, TrendingUp, Users, ArrowRight, ArrowLeft, Target, Layout, FileText, Eye, Type, Globe, ShoppingBag, Video, Wrench, FastForward } from 'lucide-react';
 import { FUNNEL_TEMPLATES, FunnelTemplateConfig } from '@/data/funnelTemplates';
 import { TemplatePreview } from './funnels/TemplatePreview';
 import { funnelService } from '@/services/funnelService';
@@ -114,12 +114,13 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                         </div>
 
                         {/* Step 2: Template */}
-                        <div className="flex flex-col items-center gap-2 bg-white px-2">
+                        {/* Step 2: Template */}
+                        <div className="flex flex-col items-center gap-2 bg-white px-2" title={selectedGoal === 'custom' ? 'تم التخطي' : ''}>
                             <div className={`w-8 h-8 rounded-full flex items-center justify-center border-4 transition-all duration-300 ${step >= 2
                                 ? 'bg-purple-600 border-purple-100 text-white shadow-lg shadow-purple-200'
                                 : 'bg-slate-100 border-slate-50 text-slate-400'
-                                } ${step > 2 ? 'bg-purple-100! text-purple-600! border-white!' : ''}`}>
-                                {step > 2 ? <Check size={16} /> : <Layout size={14} />}
+                                } ${step > 2 && selectedGoal !== 'custom' ? 'bg-purple-100! text-purple-600! border-white!' : ''}`}>
+                                {step > 2 ? (selectedGoal === 'custom' ? <FastForward size={16} className="text-white" /> : <Check size={16} />) : <Layout size={14} />}
                             </div>
                             <span className={`text-[10px] font-bold ${step >= 2 ? 'text-purple-700' : 'text-slate-400'}`}>القالب</span>
                         </div>
@@ -342,7 +343,15 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                 {/* Footer */}
                 <div className="px-8 py-5 bg-white border-t border-slate-100 flex justify-between items-center z-20">
                     <button
-                        onClick={() => step > 1 ? setStep(step - 1) : onClose()}
+                        onClick={() => {
+                            if (step === 3 && selectedGoal === 'custom') {
+                                setStep(1);
+                            } else if (step > 1) {
+                                setStep(step - 1);
+                            } else {
+                                onClose();
+                            }
+                        }}
                         className="px-6 py-2.5 text-purple-600 hover:text-purple-800 hover:bg-purple-50 rounded-xl font-medium transition-colors flex items-center gap-2"
                     >
                         {step > 1 && <ArrowRight size={18} />}
