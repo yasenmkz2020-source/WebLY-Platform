@@ -85,9 +85,9 @@ export default function FunnelSettingsPage() {
             <div className="max-w-5xl mx-auto mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-2 text-slate-500 mb-1 text-sm">
-                        <button onClick={() => router.back()} className="hover:text-slate-800 flex items-center gap-1">
+                        <button onClick={() => router.push(`/funnels/${funnelId}/editor`)} className="hover:text-slate-800 flex items-center gap-1">
                             <ArrowLeft size={14} />
-                            رجوع
+                            العودة للمحرر
                         </button>
                         <span>/</span>
                         <span>إعدادات القمع</span>

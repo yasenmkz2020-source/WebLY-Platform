@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from 'react';
-import { Search, Plus, MoreVertical } from 'lucide-react';
+import { Search, Plus, MoreVertical, Settings } from 'lucide-react';
+import Link from 'next/link';
 import { CreateFunnelModal } from '@/components/CreateFunnelModal';
 import { funnelService } from '@/services/funnelService';
 import { useRouter } from 'next/navigation';
@@ -13,6 +14,7 @@ export default function FunnelsPage() {
     const [loading, setLoading] = useState(true);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [hoveredFunnelId, setHoveredFunnelId] = useState<string | null>(null);
+    const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
     const router = useRouter();
 
     React.useEffect(() => {
@@ -163,8 +165,28 @@ export default function FunnelsPage() {
                                     </AnimatePresence>
                                 </td>
                                 <td className="p-4 text-center text-sm text-slate-500">{funnel.date}</td>
-                                <td className="p-4 text-left">
-                                    <button className="text-slate-400 hover:text-slate-600"><MoreVertical size={18} /></button>
+                                <td className="p-4 text-left relative">
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); setOpenDropdownId(openDropdownId === funnel.id ? null : funnel.id); }}
+                                        className="text-slate-400 hover:text-slate-600 p-2 rounded-full hover:bg-slate-100 transition-colors"
+                                    >
+                                        <MoreVertical size={18} />
+                                    </button>
+
+                                    {openDropdownId === funnel.id && (
+                                        <>
+                                            <div className="fixed inset-0 z-40" onClick={() => setOpenDropdownId(null)} />
+                                            <div className="absolute top-10 left-4 w-40 bg-white rounded-xl shadow-xl border border-slate-100 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                                                <Link
+                                                    href={`/funnels/${funnel.id}/settings`}
+                                                    className="flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-purple-50 hover:text-purple-600 transition-colors"
+                                                >
+                                                    <Settings size={16} />
+                                                    الإعدادات
+                                                </Link>
+                                            </div>
+                                        </>
+                                    )}
                                 </td>
                             </tr>
                         ))}

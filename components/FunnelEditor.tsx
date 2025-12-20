@@ -1,4 +1,5 @@
 ﻿import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
     Eye, Save, ArrowRight as ArrowRightIcon, Undo, Redo,
     Monitor, Smartphone, Tablet, X, Move, Trash2, Plus,
@@ -1418,6 +1419,14 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
                     {!isPreviewMode && (
                         <>
 
+
+                            <Link
+                                href={`/funnels/${funnel.id}/settings`}
+                                className="text-gray-600 hover:text-purple-600 p-2 rounded-lg transition-colors flex items-center gap-2 font-bold text-sm"
+                                title="إعدادات القمع"
+                            >
+                                <Settings size={18} />
+                            </Link>
 
                             <button onClick={() => handleSave()} className="bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 px-4 py-2 rounded-lg font-bold flex gap-2 transition-colors">
                                 <Save size={18} /> حفظ
