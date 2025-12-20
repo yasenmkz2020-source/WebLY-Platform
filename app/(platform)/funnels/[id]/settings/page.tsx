@@ -101,23 +101,7 @@ export default function FunnelSettingsPage() {
                     <h1 className="text-3xl font-bold text-slate-900">{formData.name}</h1>
                 </div>
 
-                <button
-                    onClick={handleSave}
-                    disabled={isSaving}
-                    className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-6 py-2.5 rounded-xl font-bold transition-all shadow-lg hover:shadow-purple-500/20 disabled:opacity-70"
-                >
-                    {isSaving ? (
-                        <>
-                            <div className="w-5 h-5 border-2 border-white/30 border-b-white rounded-full animate-spin" />
-                            جاري الحفظ...
-                        </>
-                    ) : (
-                        <>
-                            <Save size={18} />
-                            حفظ التغييرات
-                        </>
-                    )}
-                </button>
+                <div></div>
             </div>
 
             <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -177,6 +161,16 @@ export default function FunnelSettingsPage() {
                                         />
                                     </div>
                                     {/* Removed Slug from General as it's now handled in Domains tab (Path) broadly speaking, or user requested minimal General tab */}
+                                </div>
+                                <div className="mt-6 flex justify-end">
+                                    <button
+                                        onClick={handleSave}
+                                        disabled={isSaving}
+                                        className="bg-purple-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-purple-700 transition-all shadow-lg hover:shadow-purple-500/25 flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                                    >
+                                        {isSaving ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+                                        {!isSaving && <Save size={18} />}
+                                    </button>
                                 </div>
                             </div>
 
