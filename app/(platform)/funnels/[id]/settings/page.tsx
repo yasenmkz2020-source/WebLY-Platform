@@ -5,6 +5,7 @@ import { funnelService } from '@/services/funnelService';
 import { Funnel } from '@/funnelTypes';
 import { Save, Settings, Globe, Share2, Trash2, ArrowLeft, AlertTriangle } from 'lucide-react';
 import { DomainTab } from '@/components/funnel-settings/DomainTab';
+import { SeoTab } from '@/components/funnel-settings/SeoTab';
 
 export default function FunnelSettingsPage() {
     const params = useParams();
@@ -233,48 +234,32 @@ export default function FunnelSettingsPage() {
 
                     {/* SEO & Social */}
                     {activeTab === 'seo' && (
-                        <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-                            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-                                <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-                                    <Share2 size={20} className="text-purple-600" />
-                                    تحسين محركات البحث والنشر
-                                </h2>
+                        <SeoTab
+                            initialData={{
+                                seoTitle: formData.seoTitle,
+                                seoDescription: formData.seoDescription,
+                                headCode: funnel.headCode || '',
+                                bodyCode: funnel.bodyCode || '',
+                                domain: formData.domain || 'mysite.webly.ly',
+                                slug: formData.name.toLowerCase().replace(/\s+/g, '-')
+                            }}
+                            onSave={async (seoData) => {
+                                // Update local state for consistency (optional)
+                                setFormData(prev => ({
+                                    ...prev,
+                                    seoTitle: seoData.seoTitle,
+                                    seoDescription: seoData.seoDescription
+                                }));
 
-                                <div className="space-y-5">
-                                    <div>
-                                        <label className="block text-sm font-medium text-slate-700 mb-2">عنوان الصفحة (Meta Title)</label>
-                                        <input
-                                            type="text"
-                                            value={formData.seoTitle}
-                                            onChange={(e) => setFormData({ ...formData, seoTitle: e.target.value })}
-                                            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 transition-all outline-none"
-                                            placeholder="أدخل عنواناً جذاباً يظهر في جوجل"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-slate-700 mb-2">وصف الصفحة (Meta Description)</label>
-                                        <textarea
-                                            value={formData.seoDescription}
-                                            onChange={(e) => setFormData({ ...formData, seoDescription: e.target.value })}
-                                            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 transition-all outline-none min-h-[100px] resize-none"
-                                            placeholder="وصف مختصر يظهر تحت العنوان في نتائج البحث"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-slate-700 mb-2">صورة المشاركة (OG Image)</label>
-                                        <div className="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:bg-slate-50 transition-colors cursor-pointer group">
-                                            <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-400 group-hover:bg-purple-100 group-hover:text-purple-600 transition-colors">
-                                                <Share2 size={24} />
-                                            </div>
-                                            <p className="text-slate-600 font-medium">اختر صورة لتظهر عند مشاركة الرابط</p>
-                                            <p className="text-xs text-slate-400 mt-1">PNG, JPG up to 2MB (1200x630px recommended)</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                                // Save to backend
+                                await funnelService.updateFunnel(funnelId, {
+                                    seoTitle: seoData.seoTitle,
+                                    seoDescription: seoData.seoDescription,
+                                    headCode: seoData.headCode,
+                                    bodyCode: seoData.bodyCode
+                                });
+                            }}
+                        />
                     )}
 
                 </div>

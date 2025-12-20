@@ -14,6 +14,11 @@ export interface Funnel {
     createdAt: string; // ISO Date string
     updatedAt: string;
     isArchived?: boolean;
+    seoTitle?: string;
+    seoDescription?: string;
+    ogImage?: string;
+    headCode?: string;
+    bodyCode?: string;
 }
 
 export interface CreateFunnelDTO {
