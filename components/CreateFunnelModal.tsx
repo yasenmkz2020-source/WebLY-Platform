@@ -47,8 +47,13 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
             });
 
             // Close & Navigate
+            // Close & Navigate
             onClose();
-            router.push(`/ funnels / ${newFunnel.id}/editor?new_funnel=true`);
+            if (newFunnel && newFunnel.id) {
+                router.push(`/funnels/${newFunnel.id}/editor?new_funnel=true`);
+            } else {
+                alert("Error: Funnel ID missing");
+            }
 
             // Reset Form (delayed)
             setTimeout(() => {
