@@ -241,11 +241,11 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                                     <div
                                         key={template.id}
                                         onClick={() => setPreviewTemplate(template)}
-                                        className={`group bg-white rounded-xl border-2 overflow-hidden hover:shadow-xl transition-all duration-300 relative cursor-pointer ${selectedTemplate?.id === template.id ? 'border-brand-500 ring-4 ring-brand-500/10' : 'border-slate-100 hover:border-brand-200'}`}
+                                        className={`group flex flex-col min-h-[220px] bg-white rounded-xl border-2 overflow-hidden hover:shadow-xl transition-all duration-300 relative cursor-pointer ${selectedTemplate?.id === template.id ? 'border-brand-500 ring-4 ring-brand-500/10' : 'border-slate-100 hover:border-brand-200'}`}
                                     >
                                         {/* Thumbnail */}
-                                        <div className="h-32 bg-slate-100 relative overflow-hidden">
-                                            <img src={template.thumbnail} alt={template.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                                        <div className="h-32 w-full relative shrink-0 overflow-hidden">
+                                            <img src={template.thumbnail} alt={template.name} className="w-full h-32 object-cover object-center group-hover:scale-105 transition-transform duration-700" />
 
                                             {/* Hover Actions */}
                                             <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
@@ -267,9 +267,9 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
                                         </div>
 
                                         {/* Info */}
-                                        <div className="p-5">
-                                            <h3 className="font-bold text-slate-900 mb-1">{template.name}</h3>
-                                            <p className="text-sm text-slate-500 line-clamp-2">{template.description}</p>
+                                        <div className="p-3 flex items-start flex-col">
+                                            <h3 className="text-sm font-bold text-slate-800 truncate w-full">{template.name}</h3>
+                                            <p className="text-xs text-slate-500 line-clamp-2 mt-1">{template.description}</p>
                                         </div>
 
                                         {/* Selected Indicator */}
