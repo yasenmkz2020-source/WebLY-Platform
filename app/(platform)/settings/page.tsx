@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from 'react';
-import { User, Globe, CreditCard, Plus, CheckCircle, ArrowLeft, Copy } from 'lucide-react';
+import { User, Globe, CreditCard, Plus, CheckCircle, ArrowLeft, Copy, Trash2, Clock, AlertCircle } from 'lucide-react';
 
 // Helper component for Copy Button
 const CopyButton = ({ text }: { text: string }) => {
@@ -31,6 +31,13 @@ export default function SettingsPage() {
     const [domainStep, setDomainStep] = useState(1);
     const [domainName, setDomainName] = useState('');
     const [isVerifying, setIsVerifying] = useState(false);
+
+    // Mock Domains Data
+    const mockDomains = [
+        { id: 1, name: 'store.webly.ly', status: 'verified' },
+        { id: 2, name: 'new-shop.com', status: 'pending' },
+        { id: 3, name: 'failed-domain.net', status: 'failed' },
+    ];
 
     const handleUpgrade = () => {
         alert("جاري تحويلك إلى بوابة الدفع الآمنة...");
@@ -134,15 +141,50 @@ export default function SettingsPage() {
                             </button>
                         </div>
                         <div className="space-y-3">
-                            {['my-funnel.com', 'store.webly.ly'].map((domain) => (
-                                <div key={domain} className="flex justify-between items-center p-4 border border-slate-100 rounded-xl hover:bg-slate-50 transition-all">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-2 h-2 rounded-full bg-green-500" />
-                                        <span className="font-medium text-slate-700">{domain}</span>
+                            <div className="space-y-3">
+                                {mockDomains.map((domain) => (
+                                    <div key={domain.id} className="flex items-center justify-between p-4 bg-white border border-slate-200 rounded-lg group hover:bg-slate-50 transition-all">
+                                        <div className="flex items-center gap-3">
+
+                                            {/* Status Badge */}
+                                            {domain.status === 'verified' && (
+                                                <div className="flex items-center gap-1.5 bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">
+                                                    <CheckCircle size={14} />
+                                                    <span>نشط</span>
+                                                </div>
+                                            )}
+                                            {domain.status === 'pending' && (
+                                                <div className="flex items-center gap-1.5 bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold">
+                                                    <Clock size={14} />
+                                                    <span>قيد التحقق</span>
+                                                </div>
+                                            )}
+                                            {domain.status === 'failed' && (
+                                                <div className="flex items-center gap-1.5 bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold">
+                                                    <AlertCircle size={14} />
+                                                    <span>فشل</span>
+                                                </div>
+                                            )}
+
+                                            <span className="font-bold text-slate-700 text-sm">{domain.name}</span>
+                                        </div>
+
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                onClick={() => {
+                                                    if (confirm(`هل أنت متأكد من حذف النطاق ${domain.name}؟`)) {
+                                                        alert('Deleting domain...');
+                                                    }
+                                                }}
+                                                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
+                                                title="حذف النطاق"
+                                            >
+                                                <Trash2 size={18} />
+                                            </button>
+                                        </div>
                                     </div>
-                                    <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded font-bold">نشط</span>
-                                </div>
-                            ))}
+                                ))}
+                            </div>
                         </div>
                     </div>
                 )}
