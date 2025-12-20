@@ -52,5 +52,15 @@ export const paymentService = {
         } else {
             return { success: false, message: "فشلت العملية: تم رفض البطاقة." };
         }
+    },
+
+    saveStripeSettings: async (data: { publishableKey: string, secretKey: string }): Promise<void> => {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        console.log("Stripe Settings Saved:", data.publishableKey); // Mock secure save
+    },
+
+    savePaypalSettings: async (data: { clientId: string, secretKey: string }): Promise<void> => {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        console.log("PayPal Settings Saved:", data.clientId); // Mock secure save
     }
 };
