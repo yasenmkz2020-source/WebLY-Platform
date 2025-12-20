@@ -1422,10 +1422,10 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
 
                             <Link
                                 href={`/funnels/${funnel.id}/settings`}
-                                className="text-gray-600 hover:text-purple-600 p-2 rounded-lg transition-colors flex items-center gap-2 font-bold text-sm"
-                                title="إعدادات القمع"
+                                className="text-gray-600 hover:text-purple-600 hover:bg-gray-50 border border-transparent hover:border-gray-200 px-3 py-2 rounded-lg transition-all flex items-center gap-2 font-bold text-sm"
                             >
                                 <Settings size={18} />
+                                <span className="hidden sm:inline">الإعدادات</span>
                             </Link>
 
                             <button onClick={() => handleSave()} className="bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 px-4 py-2 rounded-lg font-bold flex gap-2 transition-colors">

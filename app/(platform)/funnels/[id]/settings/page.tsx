@@ -3,7 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { funnelService } from '@/services/funnelService';
 import { Funnel } from '@/funnelTypes';
-import { Save, Settings, Globe, Share2, Trash2, Archive, ArrowLeft, Info, CheckCircle, AlertTriangle } from 'lucide-react';
+import { Save, Settings, Globe, Share2, Trash2, ArrowLeft, AlertTriangle } from 'lucide-react';
+import { DomainTab } from '@/components/funnel-settings/DomainTab';
 
 export default function FunnelSettingsPage() {
     const params = useParams();
@@ -15,6 +16,13 @@ export default function FunnelSettingsPage() {
     const [funnel, setFunnel] = useState<Funnel | null>(null);
     const [activeTab, setActiveTab] = useState<'general' | 'domains' | 'seo'>('general');
 
+    // Mock User Domains
+    const mockUserDomains = [
+        { id: 1, name: 'store.webly.ly', verified: true, isPrimary: true },
+        { id: 2, name: 'my-funnel.com', verified: true },
+        { id: 'd_default', name: 'yaseen.webly.ly', verified: true }
+    ];
+
     // Local form state
     const [formData, setFormData] = useState({
         name: '',
@@ -24,8 +32,6 @@ export default function FunnelSettingsPage() {
         seoTitle: '',
         seoDescription: '',
         ogImage: '',
-        // Custom Domain
-        customDomain: ''
     });
 
     useEffect(() => {
@@ -42,7 +48,6 @@ export default function FunnelSettingsPage() {
                         seoTitle: data.name + ' - Official Site', // Default mock
                         seoDescription: 'Welcome to our exclusive offers.',
                         ogImage: '',
-                        customDomain: ''
                     });
                 }
             } catch (error) {
@@ -58,9 +63,9 @@ export default function FunnelSettingsPage() {
         if (!funnelId) return;
         setIsSaving(true);
         try {
+            // General save (Name, Archive status)
             await funnelService.updateFunnel(funnelId, {
                 name: formData.name,
-                domain: formData.domain,
                 isArchived: formData.isArchived
             });
             // Show success feedback (mock)
@@ -170,28 +175,12 @@ export default function FunnelSettingsPage() {
                                             placeholder="اسم القمع"
                                         />
                                     </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-slate-700 mb-2">رابط القمع (Slug)</label>
-                                        <div className="flex border border-slate-200 rounded-xl overflow-hidden focus-within:border-purple-500 transition-all">
-                                            <div className="bg-slate-50 px-4 py-3 text-slate-500 border-l border-slate-200 dir-ltr">
-                                                mysite.webly.ly/
-                                            </div>
-                                            <input
-                                                type="text"
-                                                value={formData.domain.split('.')[0] || formData.domain}
-                                                // Simplified Mock logic for display, assume domain stores full or part
-                                                onChange={(e) => setFormData({ ...formData, domain: e.target.value })}
-                                                className="flex-1 px-4 py-3 outline-none text-left dir-ltr"
-                                                placeholder="offer-page"
-                                            />
-                                        </div>
-                                    </div>
+                                    {/* Removed Slug from General as it's now handled in Domains tab (Path) broadly speaking, or user requested minimal General tab */}
                                 </div>
                             </div>
 
                             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-                                <h2 className="text-xl font-bold text-slate-800 mb-6 text-red-600 flex items-center gap-2">
+                                <h2 className="text-xl font-bold mb-6 text-red-600 flex items-center gap-2">
                                     <AlertTriangle size={20} />
                                     منطقة الخطر
                                 </h2>
@@ -230,38 +219,16 @@ export default function FunnelSettingsPage() {
 
                     {/* Domains Settings */}
                     {activeTab === 'domains' && (
-                        <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-                            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-                                <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-                                    <Globe size={20} className="text-purple-600" />
-                                    ربط نطاق مخصص
-                                </h2>
-
-                                <div className="mb-6 p-4 bg-blue-50 text-blue-800 rounded-xl border border-blue-100 flex items-start gap-3">
-                                    <Info className="shrink-0 mt-0.5" size={20} />
-                                    <p className="text-sm">
-                                        لربط نطاقك الخاص (مثل example.com)، يجب عليك إضافة سجل
-                                        <strong> CNAME </strong>
-                                        يشير إلى
-                                        <code className="bg-white px-2 py-0.5 rounded mx-1 text-blue-600 font-mono">cname.webly.ly</code>
-                                        في إعدادات مزود النطاق الخاص بك.
-                                    </p>
-                                </div>
-
-                                <div className="flex gap-3">
-                                    <input
-                                        type="text"
-                                        value={formData.customDomain}
-                                        onChange={(e) => setFormData({ ...formData, customDomain: e.target.value })}
-                                        className="flex-1 px-4 py-3 rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 transition-all outline-none text-left dir-ltr"
-                                        placeholder="www.example.com"
-                                    />
-                                    <button className="bg-slate-900 text-white px-6 py-3 rounded-xl font-bold hover:bg-slate-800 transition-colors">
-                                        تحقق وربط
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+                        <DomainTab
+                            availableDomains={mockUserDomains}
+                            currentDomain={formData.domain || 'webly.ly'}
+                            currentPath="/offer"
+                            onSave={async (fullUrl, domain, path) => {
+                                // Logic to update state and call service
+                                setFormData(prev => ({ ...prev, domain: fullUrl }));
+                                await funnelService.updateFunnel(funnelId, { domain: fullUrl });
+                            }}
+                        />
                     )}
 
                     {/* SEO & Social */}
