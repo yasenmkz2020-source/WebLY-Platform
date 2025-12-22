@@ -3,7 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Bell, ChevronDown } from 'lucide-react';
+import { Bell, ChevronDown, Mail, CreditCard, Settings, HelpCircle, LogOut } from 'lucide-react';
 
 // Define menu structure
 const menuItems = [
@@ -45,19 +45,85 @@ export const TopNavigation = () => {
     const pathname = usePathname();
 
     return (
-        <nav className="fixed top-0 left-0 right-0 h-20 bg-white border-b border-slate-200 z-50 shadow-sm">
+        <nav className="fixed top-0 left-0 right-0 h-20 bg-white border-b border-slate-200 z-50 shadow-sm overflow-visible">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
                 <div className="flex items-center justify-between h-full">
 
                     {/* Right Side (First Child in RTL): User & Actions */}
                     <div className="flex items-center gap-4 pr-4">
-                        <button className="text-slate-500 hover:text-indigo-600 transition-colors relative w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-50">
-                            <Bell size={20} />
-                            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-                        </button>
+                        {/* Notifications Dropdown */}
+                        <div className="relative group h-full flex items-center">
+                            <button className="text-slate-500 hover:text-indigo-600 transition-colors relative w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-50 group-hover:bg-slate-100">
+                                <Bell size={20} />
+                                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                            </button>
 
-                        <div className="w-9 h-9 rounded-full bg-indigo-50 text-indigo-600 font-bold border-2 border-white shadow-sm flex items-center justify-center text-xs cursor-pointer hover:ring-2 hover:ring-indigo-200 transition-all">
-                            YA
+                            {/* Dropdown */}
+                            <div className="absolute top-[calc(100%-5px)] right-0 mt-2 w-80 pt-4 hidden group-hover:block z-[9999] origin-top-right">
+                                <div className="bg-white rounded-xl shadow-xl ring-1 ring-slate-900/5 overflow-hidden border border-slate-100">
+                                    <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                                        <h3 className="font-bold text-slate-800">الإشعارات</h3>
+                                        <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full font-bold">2 جديد</span>
+                                    </div>
+                                    <div className="max-h-[300px] overflow-y-auto">
+                                        <div className="p-4 hover:bg-slate-50 border-b border-slate-50 transition-colors cursor-pointer flex gap-3 text-right">
+                                            <div className="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0">
+                                                <CreditCard size={14} />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-bold text-slate-700">تم استلام دفعة جديدة: 45 د.ل</p>
+                                                <p className="text-xs text-slate-400 mt-1">منذ لحظات</p>
+                                            </div>
+                                        </div>
+                                        <div className="p-4 hover:bg-slate-50 transition-colors cursor-pointer flex gap-3 text-right">
+                                            <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                                <Mail size={14} />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-bold text-slate-700">مشترك جديد في القائمة البريدية</p>
+                                                <p className="text-xs text-slate-400 mt-1">منذ ساعتين</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="p-3 bg-slate-50 text-center border-t border-slate-100">
+                                        <button className="text-sm font-bold text-indigo-600 hover:text-indigo-800 transition-colors">عرض الكل</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* User Profile Dropdown */}
+                        <div className="relative group h-full flex items-center">
+                            <div className="w-9 h-9 rounded-full bg-indigo-50 text-indigo-600 font-bold border-2 border-white shadow-sm flex items-center justify-center text-xs cursor-pointer hover:ring-2 hover:ring-indigo-200 transition-all">
+                                YA
+                            </div>
+
+                            {/* Dropdown */}
+                            <div className="absolute top-[calc(100%-5px)] right-0 mt-2 w-64 pt-4 hidden group-hover:block z-[9999] origin-top-right">
+                                <div className="bg-white rounded-xl shadow-xl ring-1 ring-slate-900/5 overflow-hidden border border-slate-100 text-right">
+                                    <div className="p-4 border-b border-slate-100 bg-slate-50/50">
+                                        <p className="font-bold text-slate-800">ياسين محمد</p>
+                                        <p className="text-xs text-slate-500 font-medium font-sans">plan_business@webly.com</p>
+                                    </div>
+                                    <div className="p-2 space-y-1">
+                                        <Link href="/settings" className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 rounded-lg transition-colors">
+                                            <Settings size={16} />
+                                            إعدادات الحساب
+                                        </Link>
+                                        <Link href="/support" className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 rounded-lg transition-colors">
+                                            <HelpCircle size={16} />
+                                            المساعدة ودليل الاستخدام
+                                        </Link>
+                                    </div>
+                                    <div className="h-px bg-slate-100 my-0"></div>
+                                    <div className="p-2">
+                                        <button className="w-full flex items-center gap-3 px-3 py-2 text-sm font-bold text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                            <LogOut size={16} />
+                                            تسجيل الخروج
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -77,7 +143,7 @@ export const TopNavigation = () => {
                                         </button>
 
                                         {/* Dropdown Menu */}
-                                        <div className="absolute top-[calc(100%-5px)] right-0 w-56 pt-2 hidden group-hover:block z-50">
+                                        <div className="absolute top-[calc(100%-5px)] right-0 w-56 pt-2 hidden group-hover:block z-[9999]">
                                             <div className="bg-white rounded-xl shadow-xl ring-1 ring-slate-900/5 overflow-hidden p-1">
                                                 {item.subItems.map((sub) => (
                                                     <Link

@@ -6,7 +6,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 
-const revenueData = [
+const data7Days = [
     { name: 'السبت', value: 400 },
     { name: 'الأحد', value: 300 },
     { name: 'الاثنين', value: 550 },
@@ -16,10 +16,32 @@ const revenueData = [
     { name: 'الجمعة', value: 850 },
 ];
 
+const data30Days = [
+    { name: 'الأسبوع 1', value: 2400 },
+    { name: 'الأسبوع 2', value: 1300 },
+    { name: 'الأسبوع 3', value: 4500 },
+    { name: 'الأسبوع 4', value: 3800 },
+];
+
+const data90Days = [
+    { name: 'أكتوبر', value: 12000 },
+    { name: 'نوفمبر', value: 18500 },
+    { name: 'ديسمبر', value: 24500 },
+];
+
 export default function Dashboard() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const [isStatusOpen, setIsStatusOpen] = React.useState(false);
+    const [timeRange, setTimeRange] = React.useState('7days');
+
+    const chartData = React.useMemo(() => {
+        switch (timeRange) {
+            case '30days': return data30Days;
+            case '90days': return data90Days;
+            default: return data7Days;
+        }
+    }, [timeRange]);
 
     // Celebration logic moved to editor page
     React.useEffect(() => {
@@ -135,15 +157,20 @@ export default function Dashboard() {
             <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm mb-8 mt-6">
                 <div className="flex justify-between items-center mb-6">
                     <h3 className="text-lg font-bold text-slate-800">تحليل الإيرادات</h3>
-                    <select className="bg-slate-50 border border-slate-200 text-slate-600 text-sm rounded-lg px-3 py-1 outline-none">
-                        <option>أخر 7 أيام</option>
-                        <option>أخر 30 يوم</option>
+                    <select
+                        value={timeRange}
+                        onChange={(e) => setTimeRange(e.target.value)}
+                        className="bg-slate-50 border border-slate-200 text-slate-600 text-sm rounded-lg px-3 py-1 outline-none cursor-pointer focus:ring-2 focus:ring-purple-500/20"
+                    >
+                        <option value="7days">أخر 7 أيام</option>
+                        <option value="30days">أخر 30 يوم</option>
+                        <option value="90days">أخر 3 أشهر</option>
                     </select>
                 </div>
 
                 <div className="h-[300px] w-full" dir="ltr">
                     <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={revenueData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+                        <AreaChart key={timeRange} data={chartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
                             <defs>
                                 <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
                                     <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.2} />
