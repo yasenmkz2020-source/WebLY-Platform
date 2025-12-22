@@ -2,6 +2,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import Image from 'next/image';
 import { LayoutGrid, Layers, GitBranch, Zap, ShoppingBag, DollarSign, Users, Settings, LogOut, ChevronRight } from 'lucide-react';
 
 const navItems = [
@@ -40,21 +41,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     return (
         <>
-            <aside className={`${sidebarHidden ? 'w-[80px]' : 'w-72'} hidden lg:flex backdrop-blur-md bg-white/80 flex-col h-screen sticky top-0 text-slate-600 z-50 transition-all duration-500`}>
+            <aside className={`${sidebarHidden ? 'w-[80px]' : 'w-72'} hidden lg:flex backdrop-blur-md bg-white/80 border-l border-slate-100/50 flex-col h-screen sticky top-0 text-slate-600 z-50 transition-all duration-500`}>
 
-                {/* User Profile */}
-                <div className={`p-6 border-b border-slate-100/50 ${sidebarHidden ? 'flex justify-center' : ''}`}>
-                    <Link href="/dashboard" className="flex flex-col items-center hover:opacity-80 transition-opacity">
-                        <div className={`${sidebarHidden ? 'w-10 h-10 text-sm' : 'w-16 h-16 text-xl'} rounded-2xl bg-linear-to-tr from-purple-100 to-purple-50 text-purple-600 flex items-center justify-center font-bold mb-4 shadow-inner transition-all duration-500`}>
-                            {userAvatar || 'YA'}
-                        </div>
-                        {!sidebarHidden && (
-                            <div className="text-center animate-in fade-in duration-300">
-                                <h3 className="font-bold text-slate-800 text-base truncate w-full" title={userEmail}>{userEmail}</h3>
-                                <span className="text-[10px] bg-purple-100 text-purple-600 px-2 py-0.5 rounded-full mt-1 font-bold inline-block">Plan: Pro</span>
-                            </div>
-                        )}
-                    </Link>
+                {/* User Profile Avatar */}
+                <div className={`p-6 border-b border-slate-100/50 flex justify-center items-center`}>
+                    <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">
+                        {userAvatar || 'YA'}
+                    </div>
                 </div>
 
                 {/* Navigation Links */}
@@ -66,7 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 key={item.href}
                                 href={item.href}
                                 className={`group flex items-center justify-between px-3 py-3.5 rounded-xl transition-all duration-300 hover:-translate-y-0.5 ${isActive
-                                    ? 'bg-purple-50 text-purple-600 border-r-4 border-purple-600'
+                                    ? 'bg-purple-50 text-purple-600 border-l-4 border-purple-600'
                                     : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
                                     } ${sidebarHidden ? 'justify-center' : ''}`}
                                 title={sidebarHidden ? item.label : ''}

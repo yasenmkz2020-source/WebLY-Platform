@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from 'react';
-import { User, Globe, CreditCard, Plus, CheckCircle, ArrowLeft, Copy, Trash2, Clock, AlertCircle } from 'lucide-react';
+import { User, Globe, CreditCard, Plus, CheckCircle, ArrowLeft, Copy, Trash2, Clock, AlertCircle, Wallet } from 'lucide-react';
+import { PaymentSettings } from '@/components/settings/PaymentSettings';
 
 // Helper component for Copy Button
 const CopyButton = ({ text }: { text: string }) => {
@@ -82,6 +83,7 @@ export default function SettingsPage() {
                 {[
                     { id: 'profile', label: 'الملف الشخصي', icon: User },
                     { id: 'domains', label: 'النطاقات', icon: Globe },
+                    { id: 'payments', label: 'بوابات الدفع', icon: Wallet },
                     { id: 'billing', label: 'خطة الاشتراك', icon: CreditCard },
                 ].map((tab) => (
                     <button
@@ -227,6 +229,11 @@ export default function SettingsPage() {
                             ))}
                         </div>
                     </div>
+                )}
+
+                {/* PAYMENTS TAB */}
+                {activeTab === 'payments' && (
+                    <PaymentSettings />
                 )}
             </div>
 
