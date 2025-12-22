@@ -1,0 +1,111 @@
+"use client";
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { Bell, ChevronDown } from 'lucide-react';
+
+// Define menu structure
+const menuItems = [
+    {
+        label: 'لوحة التحكم',
+        href: '/dashboard',
+        subItems: [
+            { label: 'الرئيسية', href: '/dashboard' },
+            { label: 'لوحة المسوقين', href: '/dashboard/affiliate' },
+        ]
+    },
+    {
+        label: 'المواقع',
+        href: '/funnels',
+        subItems: [
+            { label: 'الأقماع', href: '/funnels' },
+            { label: 'المدونة', href: '/blogs' },
+        ]
+    },
+    {
+        label: 'العملاء',
+        href: '/contacts',
+        subItems: [
+            { label: 'جهات الاتصال', href: '/contacts' },
+            { label: 'الوسوم', href: '/contacts/tags' },
+        ]
+    },
+    {
+        label: 'المبيعات',
+        href: '/sales',
+        subItems: [
+            { label: 'المعاملات', href: '/sales/transactions' },
+            { label: 'الاشتراكات', href: '/sales/subscriptions' },
+        ]
+    },
+];
+
+export const TopNavigation = () => {
+    const pathname = usePathname();
+
+    return (
+        <nav className="fixed top-0 left-0 right-0 h-20 bg-white border-b border-slate-200 z-50 shadow-sm">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
+                <div className="flex items-center justify-between h-full">
+
+                    {/* Right Side (First Child in RTL): User & Actions */}
+                    <div className="flex items-center gap-4 pr-4">
+                        <button className="text-slate-500 hover:text-indigo-600 transition-colors relative w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-50">
+                            <Bell size={20} />
+                            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                        </button>
+
+                        <div className="w-9 h-9 rounded-full bg-indigo-50 text-indigo-600 font-bold border-2 border-white shadow-sm flex items-center justify-center text-xs cursor-pointer hover:ring-2 hover:ring-indigo-200 transition-all">
+                            YA
+                        </div>
+                    </div>
+
+                    {/* Center: Main Navigation */}
+                    <div className="hidden md:flex items-center justify-center flex-1 mx-8 h-full">
+                        <div className="flex items-center gap-8 h-full">
+                            {menuItems.map((item) => {
+                                const isActive = pathname.startsWith(item.href);
+                                return (
+                                    <div key={item.label} className="relative group h-full flex items-center">
+                                        <button className={`flex items-center gap-1.5 px-3 py-2 text-base font-medium rounded-lg transition-all ${isActive
+                                            ? 'text-purple-600 bg-purple-50/50'
+                                            : 'text-slate-600 hover:text-purple-600 hover:bg-slate-50'
+                                            }`}>
+                                            {item.label}
+                                            <ChevronDown size={16} className="mt-1 opacity-60 group-hover:rotate-180 transition-transform duration-200" />
+                                        </button>
+
+                                        {/* Dropdown Menu */}
+                                        <div className="absolute top-[calc(100%-5px)] right-0 w-56 pt-2 hidden group-hover:block z-50">
+                                            <div className="bg-white rounded-xl shadow-xl ring-1 ring-slate-900/5 overflow-hidden p-1">
+                                                {item.subItems.map((sub) => (
+                                                    <Link
+                                                        key={sub.href}
+                                                        href={sub.href}
+                                                        className="block px-4 py-3 text-base font-medium text-slate-600 rounded-lg hover:bg-purple-50 hover:text-purple-700 transition-colors text-right"
+                                                    >
+                                                        {sub.label}
+                                                    </Link>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Left Side (Last Child in RTL): Brand Logo */}
+                    <div className="shrink-0 flex items-center pl-6">
+                        <Link href="/dashboard" className='flex items-center'>
+                            <Image src='/logo.png' alt='Webly' width={180} height={56} priority className="h-10 md:h-14 w-auto object-contain" />
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    );
+};
+
+export default TopNavigation;

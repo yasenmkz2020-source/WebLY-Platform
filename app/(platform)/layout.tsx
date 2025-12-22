@@ -1,25 +1,17 @@
-"use client";
 import React from 'react';
-import { useRouter } from 'next/navigation';
-import { Sidebar } from '@/components/Sidebar';
-import { Header } from '@/components/Header';
+import { TopNavigation } from '@/components/TopNavigation';
 import { OnboardingTour } from '@/components/OnboardingTour';
 import { Toaster } from 'sonner';
 
 export default function PlatformLayout({ children }: { children: React.ReactNode }) {
-    const router = useRouter();
     return (
-        <div className="flex min-h-screen bg-slate-50 font-sans rtl" dir="rtl">
+        <div className="min-h-screen bg-slate-50 font-sans rtl flex flex-col" dir="rtl">
 
-            <Sidebar />
+            <TopNavigation />
 
-            <div className="flex-1 flex flex-col min-w-0">
-                <Header />
-
-                <main className="flex-1 p-8 overflow-y-auto pb-20 lg:pb-8">
-                    {children}
-                </main>
-            </div>
+            <main className="flex-1 w-full max-w-7xl mx-auto p-6 md:p-8 pt-24 pb-20">
+                {children}
+            </main>
 
             <OnboardingTour />
             <Toaster position="top-center" richColors />
