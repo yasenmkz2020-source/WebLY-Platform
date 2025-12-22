@@ -1,10 +1,20 @@
 "use client";
 import React from 'react';
 import { Plus, Users, DollarSign, Box, Clock, Rocket, ChevronDown, HelpCircle, PlayCircle } from 'lucide-react';
-import { AreaChart, Area, ResponsiveContainer, RadialBarChart, RadialBar, PolarAngleAxis } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar, PolarAngleAxis } from 'recharts';
 import { useSearchParams, useRouter } from 'next/navigation';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
+
+const revenueData = [
+    { name: 'السبت', value: 400 },
+    { name: 'الأحد', value: 300 },
+    { name: 'الاثنين', value: 550 },
+    { name: 'الثلاثاء', value: 450 },
+    { name: 'الأربعاء', value: 700 },
+    { name: 'الخميس', value: 600 },
+    { name: 'الجمعة', value: 850 },
+];
 
 export default function Dashboard() {
     const searchParams = useSearchParams();
@@ -121,20 +131,55 @@ export default function Dashboard() {
             </div>
 
             {/* Conversion Widget */}
-            {/* Empty Activity Feed State */}
-            <div className="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm mb-8 flex flex-col items-center justify-center text-center py-16 hover:border-brand-100 transition-colors">
-                <div className="w-16 h-16 bg-slate-50 text-slate-300 rounded-2xl flex items-center justify-center mb-4">
-                    <Box size={32} />
+            {/* Revenue Analytics Chart */}
+            <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm mb-8 mt-6">
+                <div className="flex justify-between items-center mb-6">
+                    <h3 className="text-lg font-bold text-slate-800">تحليل الإيرادات</h3>
+                    <select className="bg-slate-50 border border-slate-200 text-slate-600 text-sm rounded-lg px-3 py-1 outline-none">
+                        <option>أخر 7 أيام</option>
+                        <option>أخر 30 يوم</option>
+                    </select>
                 </div>
-                <h3 className="text-lg font-bold text-slate-800 mb-2">لا يوجد نشاط حديث</h3>
-                <p className="text-slate-500 max-w-sm mb-6">لم تقم بأي نشاط مؤخراً. ابدأ بإنشاء قمع جديد أو حملة تسويقية لتحريك الأمور.</p>
-                <button
-                    onClick={() => router.push('/funnels')}
-                    className="bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-sm transition-all hover:-translate-y-0.5"
-                >
-                    <Plus size={18} />
-                    <span>بدء أول عمل</span>
-                </button>
+
+                <div className="h-[300px] w-full" dir="ltr">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={revenueData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+                            <defs>
+                                <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.2} />
+                                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+                                </linearGradient>
+                            </defs>
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                            <XAxis
+                                dataKey="name"
+                                axisLine={false}
+                                tickLine={false}
+                                tick={{ fill: '#94a3b8', fontSize: 12 }}
+                                dy={10}
+                            />
+                            <YAxis
+                                axisLine={false}
+                                tickLine={false}
+                                tick={{ fill: '#94a3b8', fontSize: 12 }}
+                            />
+                            <Tooltip
+                                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                                formatter={(value: number) => [`${value} د.ل`, 'الإيرادات']}
+                                labelStyle={{ fontFamily: 'var(--font-ibm-arabic)', textAlign: 'right', marginBottom: '4px', color: '#64748b' }}
+                                itemStyle={{ fontFamily: 'var(--font-ibm-arabic)', color: '#8b5cf6', fontWeight: 'bold' }}
+                            />
+                            <Area
+                                type="monotone"
+                                dataKey="value"
+                                stroke="#8b5cf6"
+                                strokeWidth={3}
+                                fillOpacity={1}
+                                fill="url(#colorRevenue)"
+                            />
+                        </AreaChart>
+                    </ResponsiveContainer>
+                </div>
             </div>
 
 

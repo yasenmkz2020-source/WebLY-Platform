@@ -9,7 +9,7 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
 
             <TopNavigation />
 
-            <main className="flex-1 w-full max-w-7xl mx-auto p-6 md:p-8 pt-24 pb-20">
+            <main className="flex-1 w-full max-w-7xl mx-auto p-6 md:p-8 mt-[140px] pb-20">
                 {children}
             </main>
 
