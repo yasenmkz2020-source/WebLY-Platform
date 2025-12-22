@@ -131,29 +131,45 @@ export const TopNavigation = () => {
                     <div className="hidden md:flex items-center justify-center flex-1 mx-8 h-full">
                         <div className="flex items-center gap-8 h-full">
                             {menuItems.map((item) => {
-                                const isActive = pathname.startsWith(item.href) || item.subItems.some(sub => pathname.startsWith(sub.href));
+                                // Active State Logic:
+                                // For Dashboard, we want to be careful not to match everything if the logic was broader, 
+                                // but here we ensure it matches '/dashboard' exactly OR its specific sub-items (like /affiliates).
+                                // For others (e.g. /funnels), startsWith is appropriate.
+                                const isActive = item.href === '/dashboard'
+                                    ? pathname === '/dashboard' || item.subItems.some(sub => pathname.startsWith(sub.href))
+                                    : pathname.startsWith(item.href) || item.subItems.some(sub => pathname.startsWith(sub.href));
+
                                 return (
                                     <div key={item.label} className="relative group h-full flex items-center">
-                                        <button className={`flex items-center gap-1.5 px-3 py-2 text-base font-medium rounded-lg transition-all ${isActive
-                                            ? 'text-purple-600 bg-purple-50/50'
-                                            : 'text-slate-600 hover:text-purple-600 hover:bg-slate-50'
+                                        <button className={`flex items-center gap-1.5 px-3 py-2 text-base rounded-lg transition-all ${isActive
+                                            ? 'text-indigo-600 font-bold bg-indigo-50'
+                                            : 'text-gray-700 font-medium hover:text-indigo-600 hover:bg-gray-50'
                                             }`}>
                                             {item.label}
-                                            <ChevronDown size={16} className="mt-1 opacity-60 group-hover:rotate-180 transition-transform duration-200" />
+                                            <ChevronDown size={16} className={`mt-1 opacity-60 transition-transform duration-200 group-hover:rotate-180 ${isActive ? 'text-indigo-600' : ''}`} />
                                         </button>
 
                                         {/* Dropdown Menu */}
                                         <div className="absolute top-[calc(100%-5px)] right-0 w-56 pt-2 hidden group-hover:block z-[9999]">
                                             <div className="bg-white rounded-xl shadow-xl ring-1 ring-slate-900/5 overflow-hidden p-1">
-                                                {item.subItems.map((sub) => (
-                                                    <Link
-                                                        key={sub.href}
-                                                        href={sub.href}
-                                                        className="block px-4 py-3 text-base font-medium text-slate-600 rounded-lg hover:bg-purple-50 hover:text-purple-700 transition-colors text-right"
-                                                    >
-                                                        {sub.label}
-                                                    </Link>
-                                                ))}
+                                                {item.subItems.map((sub) => {
+                                                    const isSubActive = sub.href === '/dashboard'
+                                                        ? pathname === '/dashboard'
+                                                        : pathname.startsWith(sub.href);
+
+                                                    return (
+                                                        <Link
+                                                            key={sub.href}
+                                                            href={sub.href}
+                                                            className={`block px-4 py-3 text-base font-medium rounded-lg transition-colors text-right ${isSubActive
+                                                                ? 'bg-indigo-50 text-indigo-600'
+                                                                : 'text-gray-700 hover:bg-gray-50 hover:text-indigo-600'
+                                                                }`}
+                                                        >
+                                                            {sub.label}
+                                                        </Link>
+                                                    );
+                                                })}
                                             </div>
                                         </div>
                                     </div>
