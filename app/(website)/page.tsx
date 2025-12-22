@@ -2,7 +2,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Rocket, CheckCircle, Zap, Layout, Users, ChevronLeft, Play, CreditCard, ArrowRight, Menu } from 'lucide-react';
+import { Rocket, CheckCircle, Zap, Layout, Users, ChevronLeft, Play, CreditCard, ArrowRight, Menu, Facebook, Instagram, Linkedin } from 'lucide-react';
 
 export default function WebsiteHome() {
     return (
@@ -177,9 +177,15 @@ export default function WebsiteHome() {
                         </p>
                         {/* Social Icons (Placeholders) */}
                         <div className="flex gap-4 opacity-60">
-                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">FB</div>
-                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">IG</div>
-                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">LI</div>
+                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">
+                                <Facebook className="w-5 h-5" />
+                            </div>
+                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">
+                                <Instagram className="w-5 h-5" />
+                            </div>
+                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">
+                                <Linkedin className="w-5 h-5" />
+                            </div>
                         </div>
                     </div>
 
@@ -207,8 +213,8 @@ export default function WebsiteHome() {
                     <div>
                         <h3 className="font-bold text-gray-900 mb-4">قانوني</h3>
                         <ul className="space-y-3 text-gray-600 text-sm">
-                            <li><a href="#" className="hover:text-indigo-600 transition">الشروط والأحكام</a></li>
-                            <li><a href="#" className="hover:text-indigo-600 transition">سياسة الخصوصية</a></li>
+                            <li><a href="/terms" className="hover:text-indigo-600 transition">الشروط والأحكام</a></li>
+                            <li><a href="/privacy" className="hover:text-indigo-600 transition">سياسة الخصوصية</a></li>
                         </ul>
                     </div>
                 </div>
