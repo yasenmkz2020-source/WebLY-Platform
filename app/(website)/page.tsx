@@ -1,7 +1,8 @@
 "use client";
 import React from 'react';
 import Link from 'next/link';
-import { Rocket, CheckCircle, Zap, Layout, Users, ChevronLeft, Play, CreditCard, ArrowRight } from 'lucide-react';
+import Image from 'next/image';
+import { Rocket, CheckCircle, Zap, Layout, Users, ChevronLeft, Play, CreditCard, ArrowRight, Menu } from 'lucide-react';
 
 export default function WebsiteHome() {
     return (
@@ -12,29 +13,44 @@ export default function WebsiteHome() {
             <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-purple-50/80 rounded-full blur-[120px] translate-y-1/3 -translate-x-1/3 pointer-events-none"></div>
 
             {/* Navbar */}
-            <nav className="relative z-50 max-w-7xl mx-auto px-6 h-24 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <div className="w-10 h-10 bg-linear-to-br from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
-                        <Rocket size={20} fill="currentColor" />
-                    </div>
-                    <span className="text-2xl font-black tracking-tight bg-clip-text text-transparent bg-linear-to-r from-indigo-700 to-purple-900">
-                        WebLY
-                    </span>
-                </div>
+            <nav className="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-100 transition-all duration-300">
+                <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
 
-                {/* Simple Auth Nav */}
-                <div className="flex items-center gap-4">
-                    <Link href="/login" className="text-slate-600 font-bold hover:text-indigo-600 px-4 py-2 transition-colors">
-                        دخول
-                    </Link>
-                    <Link href="/signup" className="hidden sm:flex bg-slate-900 hover:bg-black text-white px-5 py-2.5 rounded-xl font-bold shadow-lg shadow-slate-500/20 hover:shadow-slate-500/40 transition-all hover:-translate-y-0.5 active:scale-95">
-                        ابدأ مجاناً
-                    </Link>
+                    {/* Right Side: Logo (Systeme style: Logo Left in LTR, Right in RTL) */}
+                    <div className="flex items-center gap-2 shrink-0">
+                        <Link href="/" className='flex items-center hover:opacity-80 transition-opacity'>
+                            <Image src='/logo.png' alt='Webly' width={140} height={44} priority className="h-9 md:h-10 w-auto object-contain" />
+                        </Link>
+                    </div>
+
+                    {/* Center: Navigation Links */}
+                    <div className="hidden md:flex items-center gap-8 font-medium text-slate-600 text-sm">
+                        <a href="#features" className="hover:text-indigo-600 transition-colors">المميزات</a>
+                        <a href="#pricing" className="hover:text-indigo-600 transition-colors">الأسعار</a>
+                        <a href="#testimonials" className="hover:text-indigo-600 transition-colors">آراء العملاء</a>
+                    </div>
+
+                    {/* Left Side: Actions */}
+                    <div className="flex items-center gap-3">
+                        {/* Mobile Menu Icon */}
+                        <button className="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg">
+                            <Menu size={24} />
+                        </button>
+
+                        <div className="hidden md:flex items-center gap-3">
+                            <Link href="/login" className="text-slate-600 font-medium hover:text-indigo-600 text-sm px-4 py-2 transition-colors">
+                                دخول
+                            </Link>
+                            <Link href="/signup" className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-5 py-2 rounded-full font-bold shadow-lg shadow-indigo-200 transition-all hover:scale-105 active:scale-95">
+                                ابدأ مجاناً
+                            </Link>
+                        </div>
+                    </div>
                 </div>
             </nav>
 
             {/* Hero Section */}
-            <header className="relative z-10 pt-16 pb-32 text-center max-w-5xl mx-auto px-6">
+            <header className="relative z-10 pt-40 pb-32 text-center max-w-5xl mx-auto px-6">
 
                 {/* Trust Banner - Top */}
                 <div className="inline-flex items-center gap-2 bg-white border border-slate-200 px-4 py-1.5 rounded-full text-sm font-bold text-slate-600 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700 shadow-sm">
