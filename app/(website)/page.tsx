@@ -85,27 +85,20 @@ export default function WebsiteHome() {
                     <div className="absolute inset-x-0 -top-40 -z-10 h-[500px] bg-linear-to-t from-white via-transparent to-transparent"></div> {/* Fade Bottom of Hero */}
 
                     {/* 3D Tilted Container Mockup */}
-                    <div className="bg-white rounded-2xl border-4 border-slate-100 shadow-2xl shadow-indigo-500/10 rotate-x-12 transform transition-transform duration-700 hover:rotate-x-0 overflow-hidden mx-auto max-w-6xl aspect-[16/10] relative group">
-                        {/* Mock Header */}
-                        <div className="h-12 bg-slate-50 border-b border-slate-200 flex items-center px-4 gap-2">
-                            <div className="flex gap-1.5 ">
-                                <div className="w-3 h-3 rounded-full bg-slate-300"></div>
-                                <div className="w-3 h-3 rounded-full bg-slate-300"></div>
-                            </div>
-                        </div>
-                        {/* Mock Content Area - Placeholder for Dashboard Screenshot */}
-                        <div className="absolute inset-0 top-12 bg-slate-50 flex items-center justify-center">
-                            <div className="text-center p-8">
-                                <div className="w-20 h-20 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                                    <Layout size={40} />
-                                </div>
-                                <h3 className="text-xl font-bold text-slate-400">لقطة شاشة لوحة التحكم</h3>
-                                <p className="text-slate-400 text-sm">Dashboard Screen Visualization</p>
-                            </div>
+                    <div className="relative mx-auto max-w-5xl mt-12 perspective-[2000px]">
+
+                        {/* 1. The Purple Glow Behind (Atmosphere) */}
+                        <div className="absolute -inset-1 bg-linear-to-r from-indigo-500 to-purple-600 rounded-3xl blur-lg opacity-40 animate-pulse"></div>
+
+                        {/* 2. The Image Container (The 3D Glass Slab) */}
+                        <div className="relative rounded-2xl bg-gray-900/5 ring-1 ring-inset ring-gray-900/10 lg:rounded-3xl transform rotate-x-6 rotate-y-[-2deg] hover:rotate-0 transition-transform duration-700 ease-out">
+                            <img
+                                src="/dashboard-mockup.png"
+                                alt="Webly Dashboard"
+                                className="rounded-xl shadow-2xl w-full h-auto"
+                            />
                         </div>
 
-                        {/* Overlay Gradient */}
-                        <div className="absolute inset-0 bg-linear-to-t from-white/20 to-transparent pointer-events-none mix-blend-overlay"></div>
                     </div>
                 </div>
             </header>
@@ -170,15 +163,59 @@ export default function WebsiteHome() {
                 </div>
             </section>
 
-            {/* Footer Simple */}
-            <footer className="py-12 border-t border-slate-100 bg-slate-50">
-                <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between text-slate-500 text-sm">
-                    <p>© 2025 WebLY Platform. جميع الحقوق محفوظة.</p>
-                    <div className="flex gap-6 mt-4 md:mt-0">
-                        <a href="#" className="hover:text-indigo-600">الشروط والأحكام</a>
-                        <a href="#" className="hover:text-indigo-600">سياسة الخصوصية</a>
-                        <a href="#" className="hover:text-indigo-600">تواصل معنا</a>
+            {/* Footer Professional */}
+            <footer className="bg-gray-50 border-t border-gray-200 pt-16 pb-8 text-right" dir="rtl">
+                <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+
+                    {/* Col 1: Brand & Slogan */}
+                    <div className="col-span-1 md:col-span-1">
+                        <div className="flex items-center gap-2 mb-4">
+                            <Image src="/logo.png" alt="Webly" width={120} height={40} className="h-8 w-auto opacity-90" />
+                        </div>
+                        <p className="text-gray-500 leading-relaxed mb-6 text-sm">
+                            منصتك الأولى لبناء مسارات البيع، إدارة العملاء، واستلام المدفوعات في ليبيا.
+                        </p>
+                        {/* Social Icons (Placeholders) */}
+                        <div className="flex gap-4 opacity-60">
+                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">FB</div>
+                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">IG</div>
+                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">LI</div>
+                        </div>
                     </div>
+
+                    {/* Col 2: Product */}
+                    <div>
+                        <h3 className="font-bold text-gray-900 mb-4">المنتج</h3>
+                        <ul className="space-y-3 text-gray-600 text-sm">
+                            <li><a href="#features" className="hover:text-indigo-600 transition">المميزات</a></li>
+                            <li><a href="/upgrade" className="hover:text-indigo-600 transition">الأسعار</a></li>
+                            <li><a href="#" className="hover:text-indigo-600 transition">القوالب</a></li>
+                        </ul>
+                    </div>
+
+                    {/* Col 3: Resources */}
+                    <div>
+                        <h3 className="font-bold text-gray-900 mb-4">المصادر</h3>
+                        <ul className="space-y-3 text-gray-600 text-sm">
+                            <li><a href="#" className="hover:text-indigo-600 transition">المدونة</a></li>
+                            <li><a href="#" className="hover:text-indigo-600 transition">مجتمع المسوقين</a></li>
+                            <li><a href="#" className="hover:text-indigo-600 transition">مركز المساعدة</a></li>
+                        </ul>
+                    </div>
+
+                    {/* Col 4: Legal */}
+                    <div>
+                        <h3 className="font-bold text-gray-900 mb-4">قانوني</h3>
+                        <ul className="space-y-3 text-gray-600 text-sm">
+                            <li><a href="#" className="hover:text-indigo-600 transition">الشروط والأحكام</a></li>
+                            <li><a href="#" className="hover:text-indigo-600 transition">سياسة الخصوصية</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                {/* Bottom Copyright Strip */}
+                <div className="border-t border-gray-200 pt-8 text-center text-gray-400 text-xs">
+                    © 2025 Webly Platform. صنع بكل ❤️ في طرابلس، ليبيا.
                 </div>
             </footer>
         </div>
