@@ -2,7 +2,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Bell, ChevronDown, Mail, CreditCard, Settings, HelpCircle, LogOut, Crown } from 'lucide-react';
 
 // Define menu structure
@@ -43,6 +43,14 @@ const menuItems = [
 
 export const TopNavigation = () => {
     const pathname = usePathname();
+
+    const router = useRouter();
+
+    const handleLogout = () => {
+        // In a real app, clear tokens/session here
+        // localStorage.removeItem('session'); 
+        router.push('/');
+    };
 
     return (
         <nav className="fixed top-0 left-0 right-0 h-20 bg-white border-b border-slate-200 z-50 shadow-sm overflow-visible">
@@ -128,7 +136,9 @@ export const TopNavigation = () => {
                                     </div>
                                     <div className="h-px bg-slate-100 my-0"></div>
                                     <div className="p-2">
-                                        <button className="w-full flex items-center gap-3 px-3 py-2 text-sm font-bold text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                        <button
+                                            onClick={handleLogout}
+                                            className="w-full flex items-center gap-3 px-3 py-2 text-sm font-bold text-red-600 hover:bg-red-50 rounded-lg transition-colors">
                                             <LogOut size={16} />
                                             تسجيل الخروج
                                         </button>

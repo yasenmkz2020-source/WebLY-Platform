@@ -8,11 +8,7 @@ const nextConfig = {
     },
     async redirects() {
         return [
-            {
-                source: '/',
-                destination: '/dashboard',
-                permanent: false,
-            },
+
             {
                 source: '/platform',
                 destination: '/dashboard',

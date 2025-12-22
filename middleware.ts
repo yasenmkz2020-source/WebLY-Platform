@@ -11,10 +11,7 @@ export function middleware(request: NextRequest) {
     // Since we don't have real auth logic here (mock), we'll just implement a simple
     // redirect rule if they hit a specific "login" path or root.
 
-    // Example: Redirect root '/' to '/dashboard' for platform users
-    if (path === '/') {
-        return NextResponse.redirect(new URL('/dashboard', request.url));
-    }
+
 
     return NextResponse.next();
 }
