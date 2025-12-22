@@ -3,7 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Bell, ChevronDown, Mail, CreditCard, Settings, HelpCircle, LogOut } from 'lucide-react';
+import { Bell, ChevronDown, Mail, CreditCard, Settings, HelpCircle, LogOut, Crown } from 'lucide-react';
 
 // Define menu structure
 const menuItems = [
@@ -51,6 +51,12 @@ export const TopNavigation = () => {
 
                     {/* Right Side (First Child in RTL): User & Actions */}
                     <div className="flex items-center gap-4 pr-4">
+                        {/* Upgrade Button - Visible on Desktop */}
+                        <Link href="/upgrade" className="hidden md:flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:scale-105 transition-all">
+                            <Crown size={16} fill="currentColor" className="text-white/90" />
+                            ترقية الخطة
+                        </Link>
+
                         {/* Notifications Dropdown */}
                         <div className="relative group h-full flex items-center">
                             <button className="text-slate-500 hover:text-indigo-600 transition-colors relative w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-50 group-hover:bg-slate-100">
@@ -113,6 +119,11 @@ export const TopNavigation = () => {
                                         <Link href="/support" className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 rounded-lg transition-colors">
                                             <HelpCircle size={16} />
                                             المساعدة ودليل الاستخدام
+                                        </Link>
+                                        <div className="h-px bg-slate-100 my-1 md:hidden"></div>
+                                        <Link href="/upgrade" className="flex md:hidden items-center gap-3 px-3 py-2 text-sm font-bold text-amber-600 hover:bg-amber-50 rounded-lg transition-colors">
+                                            <Crown size={16} />
+                                            ترقية الخطة
                                         </Link>
                                     </div>
                                     <div className="h-px bg-slate-100 my-0"></div>
