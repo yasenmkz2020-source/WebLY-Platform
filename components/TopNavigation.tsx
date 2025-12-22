@@ -52,7 +52,7 @@ export const TopNavigation = () => {
                     {/* Right Side (First Child in RTL): User & Actions */}
                     <div className="flex items-center gap-4 pr-4">
                         {/* Upgrade Button - Visible on Desktop */}
-                        <Link href="/upgrade" className="hidden md:flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:scale-105 transition-all">
+                        <Link href="/upgrade" className="hidden md:flex items-center gap-2 bg-linear-to-r from-indigo-500 to-purple-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:scale-105 transition-all">
                             <Crown size={16} fill="currentColor" className="text-white/90" />
                             ترقية الخطة
                         </Link>
@@ -65,7 +65,7 @@ export const TopNavigation = () => {
                             </button>
 
                             {/* Dropdown */}
-                            <div className="absolute top-[calc(100%-5px)] right-0 mt-2 w-80 pt-4 hidden group-hover:block z-[9999] origin-top-right">
+                            <div className="absolute top-[calc(100%-5px)] right-0 mt-2 w-80 pt-4 hidden group-hover:block z-9999 origin-top-right">
                                 <div className="bg-white rounded-xl shadow-xl ring-1 ring-slate-900/5 overflow-hidden border border-slate-100">
                                     <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                                         <h3 className="font-bold text-slate-800">الإشعارات</h3>
@@ -105,7 +105,7 @@ export const TopNavigation = () => {
                             </div>
 
                             {/* Dropdown */}
-                            <div className="absolute top-[calc(100%-5px)] right-0 mt-2 w-64 pt-4 hidden group-hover:block z-[9999] origin-top-right">
+                            <div className="absolute top-[calc(100%-5px)] right-0 mt-2 w-64 pt-4 hidden group-hover:block z-9999 origin-top-right">
                                 <div className="bg-white rounded-xl shadow-xl ring-1 ring-slate-900/5 overflow-hidden border border-slate-100 text-right">
                                     <div className="p-4 border-b border-slate-100 bg-slate-50/50">
                                         <p className="font-bold text-slate-800">ياسين محمد</p>
@@ -161,7 +161,7 @@ export const TopNavigation = () => {
                                         </button>
 
                                         {/* Dropdown Menu */}
-                                        <div className="absolute top-[calc(100%-5px)] right-0 w-56 pt-2 hidden group-hover:block z-[9999]">
+                                        <div className="absolute top-[calc(100%-5px)] right-0 w-56 pt-2 hidden group-hover:block z-9999">
                                             <div className="bg-white rounded-xl shadow-xl ring-1 ring-slate-900/5 overflow-hidden p-1">
                                                 {item.subItems.map((sub) => {
                                                     const isSubActive = sub.href === '/dashboard'

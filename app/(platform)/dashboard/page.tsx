@@ -6,15 +6,19 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 
-const data7Days = [
-    { name: 'السبت', value: 400 },
-    { name: 'الأحد', value: 300 },
-    { name: 'الاثنين', value: 550 },
-    { name: 'الثلاثاء', value: 450 },
-    { name: 'الأربعاء', value: 700 },
-    { name: 'الخميس', value: 600 },
-    { name: 'الجمعة', value: 850 },
-];
+// Helper to generate last 7 days dynamically
+const getLast7Days = () => {
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        days.push({
+            name: d.toLocaleDateString('ar-LY', { weekday: 'long' }),
+            value: Math.floor(Math.random() * 500) + 300,
+        });
+    }
+    return days;
+};
 
 const data30Days = [
     { name: 'الأسبوع 1', value: 2400 },
@@ -35,13 +39,16 @@ export default function Dashboard() {
     const [isStatusOpen, setIsStatusOpen] = React.useState(false);
     const [timeRange, setTimeRange] = React.useState('7days');
 
+    // Memoize the 7-day data so it doesn't change on re-renders
+    const data7Days = React.useMemo(() => getLast7Days(), []);
+
     const chartData = React.useMemo(() => {
         switch (timeRange) {
             case '30days': return data30Days;
             case '90days': return data90Days;
             default: return data7Days;
         }
-    }, [timeRange]);
+    }, [timeRange, data7Days]);
 
     // Celebration logic moved to editor page
     React.useEffect(() => {

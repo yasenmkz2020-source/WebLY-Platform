@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from 'react';
 import { Check, Info, Zap, Star, Shield, HelpCircle } from 'lucide-react';
-import { cn } from '@/lib/utils'; // Assuming generic utility exists, if not I'll just use template literals carefully
+
 
 type Currency = 'LYD' | 'USD' | 'EUR';
 type BillingCycle = 'monthly' | 'yearly';
@@ -159,7 +159,7 @@ export default function UpgradePage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative py-4">
 
                     {/* Background Decorative Blob */}
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[80%] bg-gradient-to-r from-purple-100/40 via-blue-50/40 to-pink-100/40 blur-3xl rounded-full -z-10 pointer-events-none opacity-60"></div>
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[80%] bg-linear-to-r from-purple-100/40 via-blue-50/40 to-pink-100/40 blur-3xl rounded-full -z-10 pointer-events-none opacity-60"></div>
 
                     {plans.map((plan) => {
                         const price = calculatePrice(plan.id as keyof typeof basePrices);
@@ -173,7 +173,7 @@ export default function UpgradePage() {
                                     }`}
                             >
                                 {plan.highlight && (
-                                    <div className="absolute -top-5 right-1/2 translate-x-1/2 bg-gradient-to-r from-brand-600 to-fuchsia-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow-lg shadow-brand-500/30 flex items-center gap-1">
+                                    <div className="absolute -top-5 right-1/2 translate-x-1/2 bg-linear-to-r from-brand-600 to-fuchsia-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow-lg shadow-brand-500/30 flex items-center gap-1">
                                         <Star size={14} fill="white" />
                                         {plan.tag}
                                     </div>
