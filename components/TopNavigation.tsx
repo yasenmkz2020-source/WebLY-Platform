@@ -12,7 +12,7 @@ const menuItems = [
         href: '/dashboard',
         subItems: [
             { label: 'الرئيسية', href: '/dashboard' },
-            { label: 'لوحة المسوقين', href: '/dashboard/affiliate' },
+            { label: 'لوحة المسوقين', href: '/affiliates' },
         ]
     },
     {
@@ -20,7 +20,7 @@ const menuItems = [
         href: '/funnels',
         subItems: [
             { label: 'الأقماع', href: '/funnels' },
-            { label: 'المدونة', href: '/blogs' },
+            { label: 'الإعدادات', href: '/settings' },
         ]
     },
     {
@@ -28,15 +28,15 @@ const menuItems = [
         href: '/contacts',
         subItems: [
             { label: 'جهات الاتصال', href: '/contacts' },
-            { label: 'الوسوم', href: '/contacts/tags' },
+            { label: 'الوسوم', href: '/contacts' },
         ]
     },
     {
         label: 'المبيعات',
         href: '/sales',
         subItems: [
-            { label: 'المعاملات', href: '/sales/transactions' },
-            { label: 'الاشتراكات', href: '/sales/subscriptions' },
+            { label: 'المعاملات', href: '/sales' },
+            { label: 'الاشتراكات', href: '/sales' },
         ]
     },
 ];
@@ -65,7 +65,7 @@ export const TopNavigation = () => {
                     <div className="hidden md:flex items-center justify-center flex-1 mx-8 h-full">
                         <div className="flex items-center gap-8 h-full">
                             {menuItems.map((item) => {
-                                const isActive = pathname.startsWith(item.href);
+                                const isActive = pathname.startsWith(item.href) || item.subItems.some(sub => pathname.startsWith(sub.href));
                                 return (
                                     <div key={item.label} className="relative group h-full flex items-center">
                                         <button className={`flex items-center gap-1.5 px-3 py-2 text-base font-medium rounded-lg transition-all ${isActive
