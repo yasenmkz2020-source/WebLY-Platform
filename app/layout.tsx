@@ -9,8 +9,14 @@ const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-    title: 'WebLY - Funnel Builder',
-    description: 'Marketing Automation Platform',
+    title: {
+        default: 'Webly | منصة التسويق الليبية',
+        template: '%s | Webly'
+    },
+    description: 'أنشئ مسارات مبيعاتك واطلق مشروعك في دقائق. المنصة الأولى في ليبيا.',
+    icons: {
+        icon: '/logo.png',
+    },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

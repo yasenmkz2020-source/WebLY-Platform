@@ -6,7 +6,7 @@ import { Rocket, CheckCircle, Zap, Layout, Users, ChevronLeft, Play, CreditCard,
 
 export default function WebsiteHome() {
     return (
-        <div className="min-h-screen bg-white font-[IBM Plex Sans Arabic] text-slate-900 selection:bg-indigo-500 selection:text-white overflow-hidden relative">
+        <div className="min-h-screen flex flex-col bg-white font-[IBM Plex Sans Arabic] text-slate-900 selection:bg-indigo-500 selection:text-white relative">
 
             {/* Mesh Gradients Background (Revised for subtle look) */}
             <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-50/80 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
@@ -50,7 +50,7 @@ export default function WebsiteHome() {
             </nav>
 
             {/* Hero Section */}
-            <header className="relative z-10 pt-40 pb-32 text-center max-w-5xl mx-auto px-6">
+            <header className="relative z-10 pt-40 pb-32 text-center max-w-5xl mx-auto px-6 overflow-x-clip">
 
                 {/* Trust Banner - Top */}
                 <div className="inline-flex items-center gap-2 bg-white border border-slate-200 px-4 py-1.5 rounded-full text-sm font-bold text-slate-600 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700 shadow-sm">
@@ -118,7 +118,7 @@ export default function WebsiteHome() {
             </section>
 
             {/* Features Section */}
-            <section id="features" className="py-24 relative overflow-hidden bg-white">
+            <section id="features" className="py-24 relative overflow-hidden bg-white scroll-mt-32">
                 <div className="max-w-7xl mx-auto px-6">
                     <div className="text-center mb-16 max-w-2xl mx-auto">
                         <span className="text-indigo-600 font-bold tracking-wide uppercase text-sm mb-2 block">لماذا ويبلي؟</span>
@@ -163,65 +163,68 @@ export default function WebsiteHome() {
                 </div>
             </section>
 
-            {/* Footer Professional */}
-            <footer className="bg-gray-50 border-t border-gray-200 pt-16 pb-8 text-right" dir="rtl">
-                <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+            {/* Footer Professional - Final Fix */}
+            <footer className="w-full bg-slate-50 border-t border-gray-200 pt-16 !pb-6 !h-auto relative z-10" dir="rtl">
+                <div className="container mx-auto px-6">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-8 text-right">
 
-                    {/* Col 1: Brand & Slogan */}
-                    <div className="col-span-1 md:col-span-1">
-                        <div className="flex items-center gap-2 mb-4">
-                            <Image src="/logo.png" alt="Webly" width={120} height={40} className="h-8 w-auto opacity-90" />
+                        {/* Col 1: Brand & Slogan */}
+                        <div className="col-span-1 md:col-span-1">
+                            <div className="flex items-center gap-2 mb-4">
+                                <Image src="/logo.png" alt="Webly" width={120} height={40} className="h-8 w-auto opacity-90" />
+                            </div>
+                            <p className="text-gray-500 leading-relaxed mb-6 text-sm">
+                                منصتك الأولى لبناء مسارات البيع، إدارة العملاء، واستلام المدفوعات في ليبيا.
+                            </p>
+                            {/* Social Icons (Placeholders) */}
+                            <div className="flex gap-4 opacity-60">
+                                <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">
+                                    <Facebook className="w-5 h-5" />
+                                </div>
+                                <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">
+                                    <Instagram className="w-5 h-5" />
+                                </div>
+                                <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">
+                                    <Linkedin className="w-5 h-5" />
+                                </div>
+                            </div>
                         </div>
-                        <p className="text-gray-500 leading-relaxed mb-6 text-sm">
-                            منصتك الأولى لبناء مسارات البيع، إدارة العملاء، واستلام المدفوعات في ليبيا.
-                        </p>
-                        {/* Social Icons (Placeholders) */}
-                        <div className="flex gap-4 opacity-60">
-                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">
-                                <Facebook className="w-5 h-5" />
-                            </div>
-                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">
-                                <Instagram className="w-5 h-5" />
-                            </div>
-                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">
-                                <Linkedin className="w-5 h-5" />
-                            </div>
+
+                        {/* Col 2: Product */}
+                        <div>
+                            <h3 className="font-bold text-gray-900 mb-4">المنتج</h3>
+                            <ul className="space-y-3 text-gray-600 text-sm">
+                                <li><a href="#features" className="hover:text-indigo-600 transition">المميزات</a></li>
+                                <li><a href="/upgrade" className="hover:text-indigo-600 transition">الأسعار</a></li>
+                                <li><a href="/coming-soon" className="hover:text-indigo-600 transition">القوالب</a></li>
+                            </ul>
+                        </div>
+
+                        {/* Col 3: Resources */}
+                        <div>
+                            <h3 className="font-bold text-gray-900 mb-4">المصادر</h3>
+                            <ul className="space-y-3 text-gray-600 text-sm">
+                                <li><a href="/coming-soon" className="hover:text-indigo-600 transition">المدونة</a></li>
+                                <li><a href="/coming-soon" className="hover:text-indigo-600 transition">مجتمع المسوقين</a></li>
+                                <li><a href="/coming-soon" className="hover:text-indigo-600 transition">مركز المساعدة</a></li>
+                            </ul>
+                        </div>
+
+                        {/* Col 4: Legal */}
+                        <div>
+                            <h3 className="font-bold text-gray-900 mb-4">قانوني</h3>
+                            <ul className="space-y-3 text-gray-600 text-sm">
+                                <li><a href="/terms" className="hover:text-indigo-600 transition">الشروط والأحكام</a></li>
+                                <li><a href="/privacy" className="hover:text-indigo-600 transition">سياسة الخصوصية</a></li>
+                            </ul>
                         </div>
                     </div>
 
-                    {/* Col 2: Product */}
-                    <div>
-                        <h3 className="font-bold text-gray-900 mb-4">المنتج</h3>
-                        <ul className="space-y-3 text-gray-600 text-sm">
-                            <li><a href="#features" className="hover:text-indigo-600 transition">المميزات</a></li>
-                            <li><a href="/upgrade" className="hover:text-indigo-600 transition">الأسعار</a></li>
-                            <li><a href="#" className="hover:text-indigo-600 transition">القوالب</a></li>
-                        </ul>
+                    {/* Copyright Section */}
+                    <div className="mt-8 pt-8 border-t border-gray-200 flex flex-row justify-center items-center gap-2">
+                        <span className="text-sm text-gray-400">صنع بكل ❤️ في ليبيا</span>
+                        <span className="text-sm text-gray-400" dir="ltr">© 2025 Webly Platform</span>
                     </div>
-
-                    {/* Col 3: Resources */}
-                    <div>
-                        <h3 className="font-bold text-gray-900 mb-4">المصادر</h3>
-                        <ul className="space-y-3 text-gray-600 text-sm">
-                            <li><a href="#" className="hover:text-indigo-600 transition">المدونة</a></li>
-                            <li><a href="#" className="hover:text-indigo-600 transition">مجتمع المسوقين</a></li>
-                            <li><a href="#" className="hover:text-indigo-600 transition">مركز المساعدة</a></li>
-                        </ul>
-                    </div>
-
-                    {/* Col 4: Legal */}
-                    <div>
-                        <h3 className="font-bold text-gray-900 mb-4">قانوني</h3>
-                        <ul className="space-y-3 text-gray-600 text-sm">
-                            <li><a href="/terms" className="hover:text-indigo-600 transition">الشروط والأحكام</a></li>
-                            <li><a href="/privacy" className="hover:text-indigo-600 transition">سياسة الخصوصية</a></li>
-                        </ul>
-                    </div>
-                </div>
-
-                {/* Bottom Copyright Strip */}
-                <div className="border-t border-gray-200 pt-8 text-center text-gray-400 text-xs">
-                    © 2025 Webly Platform. صنع بكل ❤️ في طرابلس، ليبيا.
                 </div>
             </footer>
         </div>
