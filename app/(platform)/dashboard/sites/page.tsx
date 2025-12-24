@@ -1,24 +1,58 @@
 "use client";
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Plus, Search, Filter, MoreHorizontal, Globe, Eye, FileText, ExternalLink, Edit3, Layout, Settings } from 'lucide-react';
 import { LaunchChecklist } from '@/components/LaunchChecklist';
+import { CreateSiteModal } from '@/components/CreateSiteModal';
+import { toast } from 'sonner';
 
 // Mock Data for Sites
 const MOCK_SITES: any[] = [];
 
 export default function SitesPage() {
+    const router = useRouter();
     // State to simulate having data or being empty
     const [sites, setSites] = useState(MOCK_SITES);
     const [hasPayments, setHasPayments] = useState(false); // Mock state for payment settings
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
     // Toggle for demonstration purposes (you can remove this in production)
     const toggleEmptyState = () => {
         setSites(prev => prev.length > 0 ? [] : MOCK_SITES);
     };
 
+    const handleCreateSite = (siteData: any) => {
+        setIsCreateModalOpen(false);
+        toast.success(`تم إنشاء "${siteData.name}" بنجاح!`);
+
+        // Add to list locally to update UI immediately before redirect
+        const newSite = {
+            id: Math.random().toString(36).substr(2, 9),
+            name: siteData.name,
+            url: `${siteData.subdomain}.webly.ly`,
+            thumbnail: '/api/placeholder/800/450',
+            status: 'draft',
+            stats: { views: 0, pages: 1 },
+            lastEdited: 'الآن'
+        };
+        setSites([...sites, newSite]);
+
+        // Mock Redirect to Editor
+        toast.loading('جاري تحويلك للمحرر...');
+        setTimeout(() => {
+            router.push(`/editor/site/${newSite.id}`);
+        }, 1500);
+    };
+
     return (
         <div className="p-8 max-w-[1600px] mx-auto space-y-8">
+            <CreateSiteModal
+                isOpen={isCreateModalOpen}
+                onClose={() => setIsCreateModalOpen(false)}
+                onCreate={handleCreateSite}
+            />
+
             {/* Header Section */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
@@ -26,12 +60,10 @@ export default function SitesPage() {
                     <p className="text-slate-500">قم بإدارة وتصميم واجهة موقعك الإلكتروني لتعزيز علامتك التجارية.</p>
                 </div>
                 <div className="flex items-center gap-3">
-                    {/* Dev Tool: Toggle Empty State */}
-                    {/* <button onClick={toggleEmptyState} className="text-xs text-slate-400 hover:text-slate-600 px-2">
-                        (تبديل الحالة الفارغة)
-                    </button> */}
-
-                    <button className="bg-violet-600 hover:bg-violet-700 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-violet-500/20 transition-all hover:-translate-y-0.5">
+                    <button
+                        onClick={() => setIsCreateModalOpen(true)}
+                        className="bg-violet-600 hover:bg-violet-700 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-violet-500/20 transition-all hover:-translate-y-0.5"
+                    >
                         <Plus size={20} strokeWidth={2.5} />
                         <span>إنشاء موقع جديد</span>
                     </button>
@@ -136,7 +168,10 @@ export default function SitesPage() {
                     <p className="text-slate-500 max-w-lg mb-10 text-lg leading-relaxed">
                         صمم واجهتك الرقمية وابدأ في استقبال العملاء اليوم.
                     </p>
-                    <button className="bg-violet-600 hover:bg-violet-700 text-white px-10 py-4 rounded-xl font-bold shadow-xl shadow-violet-500/30 transition-all hover:scale-105 animate-wiggle text-lg flex items-center gap-3">
+                    <button
+                        onClick={() => setIsCreateModalOpen(true)}
+                        className="bg-violet-600 hover:bg-violet-700 text-white px-10 py-4 rounded-xl font-bold shadow-xl shadow-violet-500/30 transition-all hover:scale-105 animate-wiggle text-lg flex items-center gap-3"
+                    >
                         <Plus size={24} />
                         إنشاء موقع جديد
                     </button>

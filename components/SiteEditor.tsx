@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
-    Eye, Save, ArrowRight as ArrowRightIcon, Undo, Redo,
+    Eye, Save, ArrowRight as ArrowRightIcon, ArrowLeft, Undo, Redo,
     Monitor, Smartphone, Tablet, X, Move, Trash2, Plus,
     Image as ImageIcon, Type, Link as LinkIcon, Box,
-    CreditCard, LayoutGrid, CheckCircle, Clock, ShoppingCart,
-    Zap, Grid, Columns, Settings, Paintbrush, Sparkles, Video, Minus, FormInput, History, Play, TrendingUp, FileText,
+    CreditCard, LayoutGrid, Layout, CheckCircle, Clock, ShoppingCart,
+    Zap, Grid, Columns, Settings, Paintbrush, Sparkles, Video, Volume2, Minus, FormInput, PenTool, History, Play, TrendingUp, FileText,
     List, ToggleLeft, Timer, Percent, MapPin, Code, Youtube, MessageSquare, Quote, ShieldCheck, ShoppingBag, MousePointerClick, ChevronDown, Award, Book, Mail, Globe, Palette, Layers, ChevronRight, MoreVertical, Loader2, Check
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -126,7 +126,7 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
     const [site, setSite] = useState<SiteData>(initialSite);
     const [activePageId, setActivePageId] = useState<string>(site.pages[0]?.id);
     const [viewDevice, setViewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-    const [activeLeftTab, setActiveLeftTab] = useState<'pages' | 'elements' | 'design'>('pages');
+    const [activeLeftTab, setActiveLeftTab] = useState<'pages' | 'elements' | 'popups' | 'settings'>('elements');
     const [isPreviewMode, setIsPreviewMode] = useState(false);
 
     // Actions State
@@ -387,101 +387,214 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
         );
     };
 
-    const renderRightSidebar = () => (
-        <div className="w-[300px] bg-white border-r border-gray-200 flex flex-col h-full dark:bg-gray-800 dark:border-gray-700 overflow-hidden shrink-0 z-20">
-            {/* Tabs */}
-            <div className="flex border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
-                <button onClick={() => setActiveLeftTab('pages')} className={`flex-1 py-3 text-sm font-bold border-b-2 transition-colors ${activeLeftTab === 'pages' ? 'border-violet-600 text-violet-600' : 'border-transparent text-gray-500'}`}>
-                    الصفحات
-                </button>
-                <button onClick={() => setActiveLeftTab('elements')} className={`flex-1 py-3 text-sm font-bold border-b-2 transition-colors ${activeLeftTab === 'elements' ? 'border-violet-600 text-violet-600' : 'border-transparent text-gray-500'}`}>
-                    العناصر
-                </button>
-                <button onClick={() => setActiveLeftTab('design')} className={`flex-1 py-3 text-sm font-bold border-b-2 transition-colors ${activeLeftTab === 'design' ? 'border-violet-600 text-violet-600' : 'border-transparent text-gray-500'}`}>
-                    التصميم
-                </button>
-            </div>
+    const renderRightSidebar = () => {
+        // Contextual: Show Properties if an element is selected
+        if (selectedBlockId || selectedSectionId || selectedRowId) {
+            return (
+                <div className="w-[300px] bg-white border-r border-gray-200 flex flex-col h-full dark:bg-gray-800 dark:border-gray-700 overflow-hidden shrink-0 z-20 shadow-xl">
+                    <div className="flex items-center gap-2 p-4 border-b border-gray-100 bg-slate-50">
+                        <button
+                            onClick={() => {
+                                setSelectedBlockId(null);
+                                setSelectedRowId(null);
+                                setSelectedSectionId(null);
+                            }}
+                            className="p-1 hover:bg-slate-200 rounded text-slate-500"
+                        >
+                            <ArrowLeft size={18} />
+                        </button>
+                        <span className="font-bold text-slate-700 text-sm">خصائص العنصر</span>
+                    </div>
+                    <div className="p-4 flex-1 overflow-y-auto">
+                        <div className="bg-blue-50 text-blue-800 p-4 rounded-lg text-sm mb-4">
+                            <h4 className="font-bold mb-1">الإعدادات (Live Mock)</h4>
+                            <p>هنا تظهر إعدادات العنصر المحدد.</p>
+                            <div className="mt-2 text-xs font-mono bg-blue-100/50 p-2 rounded">
+                                ID: {selectedBlockId || selectedRowId || selectedSectionId}
+                            </div>
+                        </div>
+                        {/* Mock Controls */}
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-xs font-bold text-slate-500 mb-1">الهوامش (Padding)</label>
+                                <input type="range" className="w-full accent-violet-600" />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-slate-500 mb-1">اللون الخلفي</label>
+                                <div className="flex gap-2">
+                                    <div className="w-6 h-6 rounded-full bg-red-500 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 cursor-pointer"></div>
+                                    <div className="w-6 h-6 rounded-full bg-blue-500 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 cursor-pointer"></div>
+                                    <div className="w-6 h-6 rounded-full bg-green-500 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 cursor-pointer"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )
+        }
 
-            {/* Content */}
-            <div className="flex-1 overflow-y-auto p-4">
-                {activeLeftTab === 'pages' && (
-                    <div className="space-y-3">
-                        <div className="flex items-center justify-between mb-2">
-                            <h3 className="text-xs font-bold text-gray-500 uppercase">صفحات الموقع</h3>
-                            <button onClick={addNewPage} className="p-1 hover:bg-violet-100 text-violet-600 rounded">
-                                <Plus size={16} />
+        return (
+            <div className="w-[300px] bg-white border-r border-gray-200 flex flex-col h-full dark:bg-gray-800 dark:border-gray-700 overflow-hidden shrink-0 z-20">
+                {/* Tabs */}
+                <div className="flex border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 sticky top-0 z-10">
+                    <button onClick={() => setActiveLeftTab('elements')} className={`flex-1 py-3 flex flex-col items-center gap-1 border-b-2 transition-colors ${activeLeftTab === 'elements' ? 'border-violet-600 text-violet-600 bg-white' : 'border-transparent text-gray-500 hover:bg-gray-100'}`}>
+                        <Box size={18} />
+                        <span className="text-[10px] font-bold">العناصر</span>
+                    </button>
+                    <button onClick={() => setActiveLeftTab('pages')} className={`flex-1 py-3 flex flex-col items-center gap-1 border-b-2 transition-colors ${activeLeftTab === 'pages' ? 'border-violet-600 text-violet-600 bg-white' : 'border-transparent text-gray-500 hover:bg-gray-100'}`}>
+                        <FileText size={18} />
+                        <span className="text-[10px] font-bold">الصفحات</span>
+                    </button>
+                    <button onClick={() => setActiveLeftTab('popups')} className={`flex-1 py-3 flex flex-col items-center gap-1 border-b-2 transition-colors ${activeLeftTab === 'popups' ? 'border-violet-600 text-violet-600 bg-white' : 'border-transparent text-gray-500 hover:bg-gray-100'}`}>
+                        <MessageSquare size={18} />
+                        <span className="text-[10px] font-bold">النوافذ</span>
+                    </button>
+                    <button onClick={() => setActiveLeftTab('settings')} className={`flex-1 py-3 flex flex-col items-center gap-1 border-b-2 transition-colors ${activeLeftTab === 'settings' ? 'border-violet-600 text-violet-600 bg-white' : 'border-transparent text-gray-500 hover:bg-gray-100'}`}>
+                        <Settings size={18} />
+                        <span className="text-[10px] font-bold">الإعدادات</span>
+                    </button>
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 overflow-y-auto p-4 bg-slate-50/50">
+
+                    {/* 1. ELEMENTS TAB (The Core) */}
+                    {activeLeftTab === 'elements' && (
+                        <div className="space-y-6">
+                            {/* Layout Group */}
+                            <div>
+                                <h4 className="text-xs font-bold text-slate-400 uppercase mb-3 px-1">التخطيط (Layout)</h4>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <DraggableItem type="section" label="قسم" icon={<Layout size={18} />} isSection />
+                                    <DraggableItem type="row" label="صف" icon={<Columns size={18} />} isSection />
+                                </div>
+                            </div>
+
+                            {/* Text Group */}
+                            <div>
+                                <h4 className="text-xs font-bold text-slate-400 uppercase mb-3 px-1">النصوص</h4>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <DraggableItem type="text" label="نص" icon={<Type size={18} />} />
+                                    <DraggableItem type="headline" label="عنوان" icon={<Type size={22} />} />
+                                    <DraggableItem type="paragraph" label="فقرة" icon={<FileText size={18} />} />
+                                    <DraggableItem type="list" label="قائمة" icon={<List size={18} />} />
+                                </div>
+                            </div>
+
+                            {/* Media Group */}
+                            <div>
+                                <h4 className="text-xs font-bold text-slate-400 uppercase mb-3 px-1">الوسائط</h4>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <DraggableItem type="image" label="صورة" icon={<ImageIcon size={18} />} />
+                                    <DraggableItem type="video" label="فيديو" icon={<Video size={18} />} />
+                                    <DraggableItem type="audio" label="صوت" icon={<Volume2 size={18} />} />
+                                </div>
+                            </div>
+
+                            {/* Forms & Actions */}
+                            <div>
+                                <h4 className="text-xs font-bold text-slate-400 uppercase mb-3 px-1">التفاعل</h4>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <DraggableItem type="button" label="زر" icon={<MousePointerClick size={18} />} />
+                                    <DraggableItem type="form" label="نموذج" icon={<FormInput size={18} />} />
+                                    <DraggableItem type="input" label="حقل إدخال" icon={<PenTool size={18} />} />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* 2. PAGES TAB */}
+                    {activeLeftTab === 'pages' && (
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between mb-2 px-1">
+                                <h3 className="text-xs font-bold text-slate-500 uppercase">هيكل الموقع</h3>
+                                <button onClick={addNewPage} className="p-1.5 hover:bg-violet-100 text-violet-600 rounded-lg transition-colors" title="إضافة صفحة">
+                                    <Plus size={16} />
+                                </button>
+                            </div>
+                            <div className="space-y-1">
+                                {site.pages.map((page, idx) => (
+                                    <div
+                                        key={page.id}
+                                        className={`flex items-center gap-2 p-3 rounded-xl cursor-pointer group transition-all border ${activePageId === page.id ? 'bg-white border-violet-200 shadow-sm' : 'border-transparent hover:bg-white hover:border-slate-200'}`}
+                                    >
+                                        <div className="flex-1 flex items-center gap-3" onClick={() => switchPage(page.id)}>
+                                            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${activePageId === page.id ? 'bg-violet-100 text-violet-600' : 'bg-slate-100 text-slate-400'}`}>
+                                                <FileText size={14} />
+                                            </div>
+                                            <div className="flex flex-col">
+                                                <span className={`text-sm font-bold ${activePageId === page.id ? 'text-violet-700' : 'text-slate-700'}`}>{page.name}</span>
+                                                {idx === 0 && <span className="text-[10px] text-slate-400">الصفحة الرئيسية</span>}
+                                            </div>
+                                        </div>
+                                        {idx !== 0 && (
+                                            <button
+                                                onClick={(e) => { e.stopPropagation(); deletePage(page.id); }}
+                                                className="opacity-0 group-hover:opacity-100 p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                                                title="حذف"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* 3. POPUPS TAB (Future) */}
+                    {activeLeftTab === 'popups' && (
+                        <div className="text-center py-12 px-4">
+                            <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+                                <MessageSquare size={32} />
+                            </div>
+                            <h3 className="font-bold text-slate-700 mb-2">النوافذ المنبثقة</h3>
+                            <p className="text-xs text-slate-500 leading-relaxed mb-6">
+                                قم بإنشاء نوافذ منبثقة (Popups) لعرض العروض الخاصة أو جمع البيانات.
+                            </p>
+                            <button className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold w-full opacity-50 cursor-not-allowed">
+                                إنشاء نافذة جديدة (قريباً)
                             </button>
                         </div>
-                        <div className="space-y-1">
-                            {site.pages.map((page, idx) => (
-                                <div
-                                    key={page.id}
-                                    className={`flex items-center gap-2 p-2 rounded cursor-pointer group ${activePageId === page.id ? 'bg-violet-50 text-violet-700 border border-violet-200' : 'hover:bg-gray-50'}`}
-                                >
-                                    <div className="flex-1 flex items-center gap-2" onClick={() => switchPage(page.id)}>
-                                        <Grid size={16} />
-                                        <span className="flex-1 text-sm font-medium">{page.name}</span>
-                                        {idx === 0 && <span className="text-[10px] bg-gray-100 text-gray-500 px-1 rounded">رئيسية</span>}
+                    )}
+
+                    {/* 4. SETTINGS TAB */}
+                    {activeLeftTab === 'settings' && (
+                        <div className="space-y-6">
+                            <div className="bg-slate-100 p-3 rounded-lg border border-slate-200">
+                                <h4 className="font-bold text-slate-700 text-sm mb-4">إعدادات عامة</h4>
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="text-xs font-bold text-slate-500 block mb-2">عنوان الموقع (SEO Title)</label>
+                                        <input type="text" className="w-full p-2 border border-slate-300 rounded text-sm outline-none focus:border-violet-500" placeholder="My Awesome Site" />
                                     </div>
-                                    <button
-                                        onClick={(e) => { e.stopPropagation(); deletePage(page.id); }}
-                                        className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-50 hover:text-red-500 rounded transition-all"
-                                    >
-                                        <Trash2 size={14} />
-                                    </button>
+                                    <div>
+                                        <label className="text-xs font-bold text-slate-500 block mb-2">الأيقونة (Favicon)</label>
+                                        <div className="h-20 border-2 border-dashed border-slate-300 rounded flex items-center justify-center text-slate-400 cursor-pointer hover:bg-slate-50">
+                                            <ImageIcon size={20} />
+                                        </div>
+                                    </div>
                                 </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
+                            </div>
 
-                {activeLeftTab === 'elements' && (
-                    <div className="space-y-6">
-                        {/* Sections */}
-                        <div>
-                            <h4 className="text-xs font-bold text-violet-600 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                <LayoutGrid size={14} /> الهيكل (Layout)
-                            </h4>
-                            <div className="grid grid-cols-1 gap-2">
-                                <DraggableItem type="section" label="قسم فارغ" icon={<Box size={16} />} isSection />
-                                <DraggableItem type="row" label="صف" icon={<Columns size={16} />} isSection />
+                            <div className="bg-slate-100 p-3 rounded-lg border border-slate-200">
+                                <h4 className="font-bold text-slate-700 text-sm mb-4">التصميم العام</h4>
+                                <div>
+                                    <label className="text-xs font-bold text-slate-500 block mb-2">نوع الخط</label>
+                                    <select className="w-full p-2 border border-slate-300 rounded text-sm bg-white outline-none">
+                                        <option>Cairo (Arabic)</option>
+                                        <option>Tajawal</option>
+                                        <option>Inter (English)</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
-                        {/* Basics */}
-                        <div>
-                            <h4 className="text-xs font-bold text-violet-600 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                <Box size={14} /> أساسيات
-                            </h4>
-                            <div className="grid grid-cols-2 gap-2">
-                                <DraggableItem type="text" label="نص" icon={<Type size={16} />} />
-                                <DraggableItem type="paragraph" label="فقرة" icon={<FileText size={16} />} />
-                                <DraggableItem type="headline" label="عنوان" icon={<Type size={20} />} />
-                                <DraggableItem type="image" label="صورة" icon={<ImageIcon size={16} />} />
-                                <DraggableItem type="button" label="زر" icon={<MousePointerClick size={16} />} />
-                            </div>
-                        </div>
-                    </div>
-                )}
+                    )}
 
-                {activeLeftTab === 'design' && (
-                    <div className="space-y-4">
-                        <div className="p-3 bg-blue-50 text-blue-700 rounded text-sm">
-                            إعدادات التصميم العامة (Global Styles) ستكون هنا.
-                        </div>
-                        {/* Font Settings Mock */}
-                        <div>
-                            <label className="text-xs font-bold text-gray-500 block mb-2">نوع الخط</label>
-                            <select className="w-full p-2 border rounded text-sm bg-white">
-                                <option>Cairo (Arabic)</option>
-                                <option>Tajawal</option>
-                                <option>Inter (English)</option>
-                            </select>
-                        </div>
-                    </div>
-                )}
+                </div>
             </div>
-        </div>
-    );
+        );
+    };
 
     return (
         <div className="h-screen w-full flex flex-col bg-slate-50 overflow-hidden font-sans rtl" dir="rtl">
