@@ -13,7 +13,7 @@ export default function WebsiteHome() {
             <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-purple-50/80 rounded-full blur-[120px] translate-y-1/3 -translate-x-1/3 pointer-events-none"></div>
 
             {/* Navbar */}
-            <nav className="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-100 transition-all duration-300">
+            <nav className="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-xl shadow-slate-200 transition-all duration-300">
                 <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
 
                     {/* Right Side: Logo (Systeme style: Logo Left in LTR, Right in RTL) */}
@@ -91,7 +91,7 @@ export default function WebsiteHome() {
                         <div className="absolute -inset-1 bg-linear-to-r from-indigo-500 to-purple-600 rounded-3xl blur-lg opacity-40 animate-pulse"></div>
 
                         {/* 2. The Image Container (The 3D Glass Slab) */}
-                        <div className="relative rounded-2xl bg-gray-900/5 ring-1 ring-inset ring-gray-900/10 lg:rounded-3xl transform rotate-x-6 rotate-y-[-2deg] hover:rotate-0 transition-transform duration-700 ease-out">
+                        <div className="relative rounded-2xl bg-gray-900/5 ring-1 ring-inset ring-gray-900/10 lg:rounded-3xl transform rotate-x-6 -rotate-y-2 hover:rotate-0 transition-transform duration-700 ease-out">
                             <img
                                 src="/dashboard-mockup.png"
                                 alt="Webly Dashboard"
@@ -128,7 +128,7 @@ export default function WebsiteHome() {
 
                     <div className="grid md:grid-cols-3 gap-8">
                         {/* Feature 1 */}
-                        <div className="p-8 rounded-3xl bg-white border border-slate-100 shadow-xl shadow-slate-200/50 hover:shadow-2xl hover:shadow-indigo-500/10 hover:-translate-y-2 transition-all duration-300 group">
+                        <div className="p-8 rounded-3xl bg-white border border-slate-100 shadow-xl shadow-slate-200/60 hover:shadow-2xl hover:shadow-indigo-500/10 hover:-translate-y-2 transition-all duration-300 group">
                             <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-6 group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-300">
                                 <Layout size={28} />
                             </div>
@@ -139,7 +139,7 @@ export default function WebsiteHome() {
                         </div>
 
                         {/* Feature 2 */}
-                        <div className="p-8 rounded-3xl bg-white border border-slate-100 shadow-xl shadow-slate-200/50 hover:shadow-2xl hover:shadow-purple-500/10 hover:-translate-y-2 transition-all duration-300 group">
+                        <div className="p-8 rounded-3xl bg-white border border-slate-100 shadow-xl shadow-slate-200/60 hover:shadow-2xl hover:shadow-purple-500/10 hover:-translate-y-2 transition-all duration-300 group">
                             <div className="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mb-6 group-hover:bg-purple-600 group-hover:text-white transition-colors duration-300">
                                 <Users size={28} />
                             </div>
@@ -150,7 +150,7 @@ export default function WebsiteHome() {
                         </div>
 
                         {/* Feature 3 */}
-                        <div className="p-8 rounded-3xl bg-white border border-slate-100 shadow-xl shadow-slate-200/50 hover:shadow-2xl hover:shadow-emerald-500/10 hover:-translate-y-2 transition-all duration-300 group">
+                        <div className="p-8 rounded-3xl bg-white border border-slate-100 shadow-xl shadow-slate-200/60 hover:shadow-2xl hover:shadow-emerald-500/10 hover:-translate-y-2 transition-all duration-300 group">
                             <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-6 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300">
                                 <CreditCard size={28} />
                             </div>
@@ -164,8 +164,8 @@ export default function WebsiteHome() {
             </section>
 
             {/* Footer Professional - Final Fix */}
-            <footer className="w-full bg-slate-50 border-t border-gray-200 pt-16 !pb-6 !h-auto relative z-10" dir="rtl">
-                <div className="container mx-auto px-6">
+            <footer className="w-full bg-slate-100 border-t border-slate-300 pt-16 pb-8 mt-auto">
+                <div className="container mx-auto px-4">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-8 text-right">
 
                         {/* Col 1: Brand & Slogan */}
@@ -221,9 +221,16 @@ export default function WebsiteHome() {
                     </div>
 
                     {/* Copyright Section */}
-                    <div className="mt-8 pt-8 border-t border-gray-200 flex flex-row justify-center items-center gap-2">
-                        <span className="text-sm text-gray-400">صنع بكل ❤️ في ليبيا</span>
-                        <span className="text-sm text-gray-400" dir="ltr">© 2025 Webly Platform</span>
+                    <div className="mt-12 pt-8 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
+                        {/* Arabic on Right (Start in RTL) */}
+                        <span className="text-sm text-gray-500 order-1 md:order-1">
+                            صنع بكل ❤️ في ليبيا
+                        </span>
+
+                        {/* English on Left (End in RTL) */}
+                        <span className="text-sm text-gray-500 order-2 md:order-2" dir="ltr">
+                            © 2025 Webly Platform
+                        </span>
                     </div>
                 </div>
             </footer>

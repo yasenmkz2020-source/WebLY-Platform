@@ -25,7 +25,7 @@ export function TrialStatus() {
     // 2. If Expired, show Blocking Modal
     if (status === 'expired' || daysLeft <= 0) {
         return (
-            <div className="fixed inset-0 z-[9999] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-9999 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
                 <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full text-center p-8 border border-red-100 overflow-hidden relative">
                     <div className="absolute top-0 left-0 w-full h-2 bg-red-500"></div>
                     <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6 text-red-600">

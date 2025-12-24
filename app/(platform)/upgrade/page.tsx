@@ -3,20 +3,13 @@ import React, { useState } from 'react';
 import { Check, Info, Zap, Star, Shield, HelpCircle } from 'lucide-react';
 
 
-type Currency = 'LYD' | 'USD' | 'EUR';
 type BillingCycle = 'monthly' | 'yearly';
 
-const currencies = {
-    LYD: { symbol: 'د.ل', label: 'دينار ليبي', position: 'right' }, // Right means symbol right of number (29 د.ل)
-    USD: { symbol: '$', label: 'دولار أمريكي', position: 'left' },
-    EUR: { symbol: '€', label: 'يورو', position: 'left' },
-};
-
-// Base monthly prices
-const basePrices = {
-    starter: { LYD: 29, USD: 4.5, EUR: 4 },
-    pro: { LYD: 49, USD: 9, EUR: 7.5 },
-    agency: { LYD: 99, USD: 19, EUR: 15.5 },
+// Fixed LYD prices
+const prices = {
+    starter: { monthly: 29, yearly: 278 },
+    pro: { monthly: 49, yearly: 470 },
+    agency: { monthly: 99, yearly: 950 },
 };
 
 const plans = [
@@ -30,7 +23,7 @@ const plans = [
             '1 قمع بيعي (Funnel)',
             '1 اسم نطاق (Domain)',
             '5,000 زائر شهرياً',
-            'دعم فني عبر البريد',
+            'دعم فني عبر البريد', // Email Support
             'شهادة SSL مجانية'
         ],
         highlight: false,
@@ -43,15 +36,15 @@ const plans = [
         icon: Zap,
         description: 'الأكثر شعبية للمسوقين ورواد الأعمال',
         features: [
-            '10 أقماع بيعية',
-            '3 أسماء نطاقات',
+            '10 أقماع بيعية', // 10 Funnels
+            '3 أسماء نطاقات', // 3 Domains
             '50,000 زائر شهرياً',
-            'اختبارات A/B غير محدودة',
-            'أتمتة البريد الإلكتروني',
-            'إزالة شعار المنصة'
+            'اختبارات A/B غير محدودة', // A/B Testing
+            'أتمتة البريد الإلكتروني', // Email Automation
+            'إزالة شعار المنصة' // Remove Branding
         ],
         highlight: true,
-        tag: 'ينصح به',
+        tag: 'ينصح به', // Most Popular
         buttonText: 'اشترك الآن',
     },
     {
@@ -61,12 +54,12 @@ const plans = [
         icon: Shield,
         description: 'حلول متكاملة للوكالات والشركات الكبرى',
         features: [
-            'أقماع بيعية غير محدودة',
-            'نطاقات غير محدودة',
-            'زوار غير محدودين',
-            'دعم فني ذو أولوية (Priority)',
-            'استضافة فيديوهات غير محدودة',
-            'نظام الأفلييت الخاص بك'
+            'أقماع بيعية غير محدودة', // Unlimited Funnels
+            'نطاقات غير محدودة', // Unlimited Domains
+            'زوار غير محدودين', // Unlimited Visitors
+            'دعم فني ذو أولوية (Priority)', // Priority Support
+            'استضافة فيديوهات غير محدودة', // (Implicit in "Agency" usually, but keeping aligned)
+            'نظام الأفلييت الخاص بك' // Affiliate System
         ],
         highlight: false,
         buttonText: 'تواصل معنا',
@@ -75,24 +68,6 @@ const plans = [
 
 export default function UpgradePage() {
     const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
-    const [currency, setCurrency] = useState<Currency>('LYD');
-
-    const calculatePrice = (planKey: keyof typeof basePrices) => {
-        const monthly = basePrices[planKey][currency];
-        if (billingCycle === 'yearly') {
-            // 20% discount calculation
-            return (monthly * 12 * 0.8).toFixed(currency === 'LYD' ? 0 : 2);
-        }
-        return monthly;
-    };
-
-    const getPriceDisplay = (price: string | number) => {
-        const meta = currencies[currency];
-        if (meta.position === 'right') {
-            return <>{price} <span className="text-lg font-normal text-slate-500 mr-1">{meta.symbol}</span></>;
-        }
-        return <><span className="text-lg font-normal text-slate-500 ml-1">{meta.symbol}</span>{price}</>;
-    };
 
     return (
         <div className="min-h-screen pb-20">
@@ -115,40 +90,23 @@ export default function UpgradePage() {
                 {/* Controls Container */}
                 <div className="flex flex-col md:flex-row items-center justify-center gap-6 mb-12">
 
-                    {/* Billing Toggle */}
+                    {/* Billing Toggle (Centralized) */}
                     <div className="bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm flex items-center relative">
                         <button
                             onClick={() => setBillingCycle('monthly')}
-                            className={`px-6 py-2 rounded-lg text-sm font-bold transition-all duration-200 ${billingCycle === 'monthly' ? 'bg-slate-800 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
+                            className={`px-8 py-3 rounded-lg text-sm font-bold transition-all duration-200 ${billingCycle === 'monthly' ? 'bg-slate-800 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
                         >
                             شهري
                         </button>
                         <button
                             onClick={() => setBillingCycle('yearly')}
-                            className={`px-6 py-2 rounded-lg text-sm font-bold transition-all duration-200 flex items-center gap-2 ${billingCycle === 'yearly' ? 'bg-slate-800 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
+                            className={`px-8 py-3 rounded-lg text-sm font-bold transition-all duration-200 flex items-center gap-2 ${billingCycle === 'yearly' ? 'bg-slate-800 text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
                         >
                             سنوي
-                            <span className="bg-brand-100 text-brand-700 text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap hidden sm:inline-block">
+                            <span className="bg-brand-100 text-brand-700 text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap">
                                 وفر 20%
                             </span>
                         </button>
-                    </div>
-
-                    {/* Currency Dropdown */}
-                    <div className="relative">
-                        <select
-                            value={currency}
-                            onChange={(e) => setCurrency(e.target.value as Currency)}
-                            className="bg-white border border-slate-200 text-slate-700 text-sm font-bold rounded-xl focus:ring-brand-500 focus:border-brand-500 block w-full p-3 pr-10 outline-none shadow-sm appearance-none cursor-pointer min-w-[140px]"
-                            style={{ backgroundImage: 'none' }}
-                        >
-                            <option value="LYD">دينار ليبي (LYD)</option>
-                            <option value="USD">دولار أمريكي (USD)</option>
-                            <option value="EUR">يورو (EUR)</option>
-                        </select>
-                        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
-                            <HelpCircle size={14} className="opacity-50" />
-                        </div>
                     </div>
 
                 </div>
@@ -162,14 +120,14 @@ export default function UpgradePage() {
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[80%] bg-linear-to-r from-purple-100/40 via-blue-50/40 to-pink-100/40 blur-3xl rounded-full -z-10 pointer-events-none opacity-60"></div>
 
                     {plans.map((plan) => {
-                        const price = calculatePrice(plan.id as keyof typeof basePrices);
+                        const price = prices[plan.id as keyof typeof prices][billingCycle];
 
                         return (
                             <div
                                 key={plan.id}
                                 className={`relative bg-white rounded-3xl p-8 flex flex-col transition-all duration-300 ${plan.highlight
                                     ? 'border-2 border-brand-500 shadow-2xl scale-105 z-10'
-                                    : 'border border-slate-100 shadow-xl hover:shadow-2xl hover:-translate-y-1 z-0'
+                                    : 'border border-slate-100 shadow-xl shadow-slate-200/60 hover:shadow-2xl hover:-translate-y-1 z-0'
                                     }`}
                             >
                                 {plan.highlight && (
@@ -192,8 +150,9 @@ export default function UpgradePage() {
                                 <div className="mb-8">
                                     <div className="flex items-baseline gap-1">
                                         <span className="text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">
-                                            {getPriceDisplay(price)}
+                                            {price}
                                         </span>
+                                        <span className="text-lg font-normal text-slate-500 mr-1">د.ل</span>
                                         <span className="text-slate-500 font-medium">/{billingCycle === 'monthly' ? 'شهر' : 'سنة'}</span>
                                     </div>
                                     {billingCycle === 'yearly' && (

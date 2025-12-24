@@ -3,7 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bell, ChevronDown, Mail, CreditCard, Settings, HelpCircle, LogOut, Crown } from 'lucide-react';
+import { Bell, ChevronDown, Mail, CreditCard, Settings, HelpCircle, LogOut, Crown, Globe } from 'lucide-react';
 
 // Define menu structure
 const menuItems = [
@@ -19,6 +19,7 @@ const menuItems = [
         label: 'المواقع',
         href: '/funnels',
         subItems: [
+            { label: 'المواقع الإلكترونية', href: '/dashboard/sites', icon: Globe },
             { label: 'الأقماع', href: '/funnels' },
             { label: 'الإعدادات', href: '/settings' },
         ]
@@ -53,7 +54,7 @@ export const TopNavigation = () => {
     };
 
     return (
-        <nav className="fixed top-0 left-0 right-0 h-20 bg-white border-b border-slate-200 z-50 shadow-sm overflow-visible">
+        <nav className="fixed top-0 left-0 right-0 h-20 bg-white border-b border-slate-200 z-50 shadow-lg shadow-slate-200 overflow-visible">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
                 <div className="flex items-center justify-between h-full">
 
@@ -173,7 +174,7 @@ export const TopNavigation = () => {
                                         {/* Dropdown Menu */}
                                         <div className="absolute top-[calc(100%-5px)] right-0 w-56 pt-2 hidden group-hover:block z-9999">
                                             <div className="bg-white rounded-xl shadow-xl ring-1 ring-slate-900/5 overflow-hidden p-1">
-                                                {item.subItems.map((sub) => {
+                                                {item.subItems.map((sub: any) => {
                                                     const isSubActive = sub.href === '/dashboard'
                                                         ? pathname === '/dashboard'
                                                         : pathname.startsWith(sub.href);
@@ -182,11 +183,12 @@ export const TopNavigation = () => {
                                                         <Link
                                                             key={sub.href}
                                                             href={sub.href}
-                                                            className={`block px-4 py-3 text-base font-medium rounded-lg transition-colors text-right ${isSubActive
+                                                            className={`flex items-center gap-3 px-4 py-3 text-base font-medium rounded-lg transition-colors text-right ${isSubActive
                                                                 ? 'bg-indigo-50 text-indigo-600'
                                                                 : 'text-gray-700 hover:bg-gray-50 hover:text-indigo-600'
                                                                 }`}
                                                         >
+                                                            {sub.icon && <sub.icon size={18} strokeWidth={2} />}
                                                             {sub.label}
                                                         </Link>
                                                     );

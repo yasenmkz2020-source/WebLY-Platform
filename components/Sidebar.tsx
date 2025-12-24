@@ -3,10 +3,11 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import { LayoutGrid, Layers, GitBranch, Zap, ShoppingBag, DollarSign, Users, Settings, LogOut, ChevronRight } from 'lucide-react';
+import { LayoutGrid, Layers, GitBranch, Zap, ShoppingBag, DollarSign, Users, Settings, LogOut, ChevronRight, Globe } from 'lucide-react';
 
 const navItems = [
     { icon: LayoutGrid, label: 'لوحة التحكم', href: '/dashboard' },
+    { icon: Globe, label: 'المواقع الإلكترونية', href: '/dashboard/sites' },
     { icon: Layers, label: 'قمع المبيعات', href: '/funnels' },
     { icon: Zap, label: 'التشغيل الآلي', href: '/automation' },
     { icon: GitBranch, label: 'قمع الترقيات', href: '/upsells' },

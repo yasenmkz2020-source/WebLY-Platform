@@ -21,9 +21,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="ar" dir="rtl">
-            <body className={`${ibmPlexSansArabic.className} bg-slate-50 font-sans antialiased selection:bg-violet-500 selection:text-white`}>
-                {children}
+        /* Remove dir="rtl" here to move scrollbar to the Right */
+        <html lang="ar">
+            {/* Add dir="rtl" here to keep Arabic text correct */}
+            <body className={`${ibmPlexSansArabic.className} bg-slate-50 font-sans antialiased selection:bg-violet-500 selection:text-white flex flex-col min-h-screen`} dir="rtl">
+                <main className="grow">
+                    {children}
+                </main>
             </body>
         </html>
     );
