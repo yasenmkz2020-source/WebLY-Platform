@@ -1378,6 +1378,17 @@ export const FunnelEditor: React.FC<FunnelEditorProps> = ({ funnel: initialFunne
 
     return (
         <div className="fixed inset-0 bg-white dark:bg-gray-900 z-100 flex flex-col font-[Cairo]" dir="rtl">
+            {/* Mobile Rotate Overlay */}
+            <div className="fixed inset-0 z-[9999] bg-slate-900/95 backdrop-blur-sm hidden portrait:flex flex-col items-center justify-center text-center p-6 lg:hidden">
+                <div className="animate-pulse mb-6">
+                    {/* Use Lucide 'Smartphone' or 'RotateCcw' icon */}
+                    <Smartphone className="w-16 h-16 text-violet-500 animate-phone-rotate" />
+                </div>
+                <h2 className="text-2xl font-bold text-white mb-2">يرجى تدوير هاتفك</h2>
+                <p className="text-slate-300 max-w-xs">
+                    للحصول على أفضل تجربة لبناء الأقماع، يرجى استخدام الوضع الأفقي.
+                </p>
+            </div>
 
             {/* Header */}
             <header className="h-16 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-4 z-50 shrink-0">

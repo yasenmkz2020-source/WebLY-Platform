@@ -6,6 +6,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import confetti from 'canvas-confetti';
 import { toast } from 'sonner';
 
+
 // Helper to generate last 7 days dynamically
 const getLast7Days = () => {
     const days = [];
@@ -96,9 +97,6 @@ export default function Dashboard() {
                     )}
                 </div>
             </div>
-
-
-            {/* Top Stats Row */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 {/* 1. Purple Main Card (Right Side in RTL) */}
                 <div id="tour-sales-card" className="bg-linear-to-br from-brand-600 to-fuchsia-600 rounded-2xl p-6 text-white shadow-xl shadow-brand-500/20 flex flex-col justify-center relative overflow-hidden h-40 group hover:scale-[1.02] transition-transform duration-300">

@@ -6,7 +6,7 @@ import {
     Image as ImageIcon, Type, Link as LinkIcon, Box,
     CreditCard, LayoutGrid, CheckCircle, Clock, ShoppingCart,
     Zap, Grid, Columns, Settings, Paintbrush, Sparkles, Video, Minus, FormInput, History, Play, TrendingUp, FileText,
-    List, ToggleLeft, Timer, Percent, MapPin, Code, Youtube, MessageSquare, Quote, ShieldCheck, ShoppingBag, MousePointerClick, ChevronDown, Award, Book, Mail, Globe, Palette, Layers, ChevronRight, MORE_VERTICAL, Loader2, Check
+    List, ToggleLeft, Timer, Percent, MapPin, Code, Youtube, MessageSquare, Quote, ShieldCheck, ShoppingBag, MousePointerClick, ChevronDown, Award, Book, Mail, Globe, Palette, Layers, ChevronRight, MoreVertical, Loader2, Check
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FunnelData, FunnelPage, FunnelSection, FunnelBlock, SavedBlock, FunnelRow, FunnelColumn, FunnelStyle } from '../types';
@@ -485,10 +485,26 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
 
     return (
         <div className="h-screen w-full flex flex-col bg-slate-50 overflow-hidden font-sans rtl" dir="rtl">
+            {/* Mobile Rotate Overlay */}
+            <div className="fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur flex flex-col items-center justify-center text-white p-8 text-center lg:hidden portrait:flex landscape:hidden">
+                <Smartphone className="w-16 h-16 text-violet-500 animate-phone-rotate mb-6" />
+                <h2 className="text-2xl font-bold mb-3">يرجى تدوير هاتفك</h2>
+                <p className="text-slate-300 max-w-xs leading-relaxed">للحصول على أفضل تجربة تعديل، يرجى استخدام الوضع الأفقي.</p>
+            </div>
             {/* 1. TOP NAVIGATION */}
             <div className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 z-50 shadow-sm relative">
                 {/* Left Actions */}
                 <div className="flex items-center gap-2">
+                    <Link
+                        href={`/dashboard/sites/${site.id || 'demo'}/domains`}
+                        className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+                        title="إعدادات الموقع"
+                        target="_blank"
+                    >
+                        <Settings size={20} />
+                    </Link>
+                    <div className="h-6 w-px bg-slate-200 mx-1 hidden md:block"></div>
+
                     <button onClick={handleSaveAction} disabled={isSaving} className="flex items-center gap-2 px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition font-bold text-sm shadow-md shadow-violet-200 disabled:opacity-50 disabled:cursor-not-allowed">
                         {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                         {isSaving ? 'جاري الحفظ...' : 'حفظ'}
@@ -529,7 +545,7 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                             <button
                                 key={d}
                                 onClick={() => setViewDevice(d as any)}
-                                className={`p-1.5 rounded-md transition-all ${viewDevice === d ? 'bg-white shadow text-violet-600' : 'text-gray-400 hover:text-gray-600'}`}
+                                className={`p-1.5 rounded-md transition-all ${viewDevice === d ? 'bg-violet-50 text-violet-600 shadow-sm' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-200'}`}
                             >
                                 {d === 'desktop' && <Monitor size={16} />}
                                 {d === 'tablet' && <Tablet size={16} />}
@@ -552,79 +568,86 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                 {renderRightSidebar()}
 
                 {/* Canvas Area */}
-                <div className="flex-1 bg-slate-100/50 relative overflow-hidden flex flex-col items-center">
+                <div className="flex-1 bg-gray-100 relative overflow-hidden flex flex-col items-center justify-center">
 
-                    <div className="w-full h-full overflow-y-auto p-8 relative flex flex-col items-center">
-                        <div
-                            className={`bg-white shadow-2xl transition-all duration-300 min-h-[800px] flex flex-col
-                                ${viewDevice === 'desktop' ? 'w-full max-w-[1200px]' : ''}
-                                ${viewDevice === 'tablet' ? 'w-[768px]' : ''}
-                                ${viewDevice === 'mobile' ? 'w-[375px]' : ''}
-                            `}
-                        >
+                    <div className={`
+                         relative flex flex-col bg-white shadow-2xl overflow-y-auto transition-all duration-500 ease-in-out scrollbar-hide
+                         ${viewDevice === 'desktop' ? 'w-full h-full rounded-none border-none' : ''}
+                         ${viewDevice === 'tablet' ? 'w-[768px] h-[95%] border-[12px] border-gray-800 rounded-[2rem] my-4 ring-4 ring-gray-900/10' : ''}
+                         ${viewDevice === 'mobile' ? 'w-[375px] h-[95%] border-[12px] border-gray-800 rounded-[3rem] my-4 ring-4 ring-gray-900/10' : ''}
+                    `}>
 
-                            {/* 1. Global Header */}
-                            {renderHeaderFooter(site.header, 'header')}
-
-                            {/* 2. Page Content */}
-                            <div
-                                className="flex-1 min-h-[400px] bg-slate-50/30 relative"
-                                onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
-                                onDrop={(e) => handleDrop(e)}
-                            >
-                                {activePage.sections.length === 0 ? (
-                                    <div className="absolute inset-0 flex flex-col items-center justify-center p-12 border-2 border-dashed border-gray-200 m-8 rounded-xl text-gray-400 pointer-events-none">
-                                        <LayoutGrid size={48} className="mb-4 opacity-50" />
-                                        <p className="font-bold">الصفحة فارغة</p>
-                                        <p className="text-sm">اسحب العناصر من القائمة الجانبية هنا</p>
-                                    </div>
-                                ) : (
-                                    activePage.sections.map(section => (
-                                        <div
-                                            key={section.id}
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setSelectedSectionId(section.id);
-                                                setIsGlobalSelection(null);
-                                            }}
-                                            className={`relative group ${selectedSectionId === section.id ? 'outline-2 outline-violet-500 z-10' : 'hover:outline-2 hover:outline-blue-200'}`}
-                                        >
-                                            <RowRenderer
-                                                rows={section.rows || []}
-                                                sectionId={section.id}
-                                                selectedRowId={selectedRowId}
-                                                selectedColumnId={selectedColumnId}
-                                                selectedBlockId={selectedBlockId}
-                                                isPreviewMode={isPreviewMode}
-                                                now={Date.now()}
-                                                onHover={setHoveringElement}
-                                                onSelectRow={(e, rId) => setSelectedRowId(rId)}
-                                                onSelectColumn={(e, cId) => setSelectedColumnId(cId)}
-                                                onSelectBlock={(e, bId) => setSelectedBlockId(bId)}
-                                                onDeleteBlock={() => { }}
-                                                onDrop={handleDrop}
-                                            />
-
-                                            {/* Selected Label */}
-                                            {selectedSectionId === section.id && (
-                                                <div className="absolute top-0 right-0 bg-violet-600 text-white text-[10px] px-2 py-0.5 rounded-bl opacity-100 z-20 pointer-events-none">
-                                                    Section Selected
-                                                </div>
-                                            )}
-                                        </div>
-                                    ))
-                                )}
+                        {/* Device Notch/Camera Simulation */}
+                        {(viewDevice === 'tablet' || viewDevice === 'mobile') && (
+                            <div className="sticky top-0 left-0 right-0 h-0 flex justify-center z-50 pointer-events-none">
+                                <div className="w-32 h-6 bg-gray-800 rounded-b-xl flex items-center justify-center gap-2">
+                                    <div className="w-12 h-1 bg-gray-700 rounded-full"></div>
+                                    <div className="w-1.5 h-1.5 bg-gray-900 rounded-full border border-gray-600/50"></div>
+                                </div>
                             </div>
+                        )}
 
-                            {/* 3. Global Footer */}
-                            {renderHeaderFooter(site.footer, 'footer')}
+                        {/* 1. Global Header */}
+                        {renderHeaderFooter(site.header, 'header')}
 
+                        {/* 2. Page Content */}
+                        <div
+                            className="flex-1 min-h-[400px] bg-slate-50/30 relative"
+                            onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                            onDrop={(e) => handleDrop(e)}
+                        >
+                            {activePage.sections.length === 0 ? (
+                                <div className="absolute inset-0 flex flex-col items-center justify-center p-12 border-2 border-dashed border-gray-200 m-8 rounded-xl text-gray-400 pointer-events-none">
+                                    <LayoutGrid size={48} className="mb-4 opacity-50" />
+                                    <p className="font-bold">الصفحة فارغة</p>
+                                    <p className="text-sm">اسحب العناصر من القائمة الجانبية هنا</p>
+                                </div>
+                            ) : (
+                                activePage.sections.map(section => (
+                                    <div
+                                        key={section.id}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setSelectedSectionId(section.id);
+                                            setIsGlobalSelection(null);
+                                        }}
+                                        className={`relative group ${selectedSectionId === section.id ? 'outline-2 outline-violet-500 z-10' : 'hover:outline-2 hover:outline-blue-200'}`}
+                                    >
+                                        <RowRenderer
+                                            rows={section.rows || []}
+                                            sectionId={section.id}
+                                            selectedRowId={selectedRowId}
+                                            selectedColumnId={selectedColumnId}
+                                            selectedBlockId={selectedBlockId}
+                                            isPreviewMode={isPreviewMode}
+                                            now={Date.now()}
+                                            onHover={setHoveringElement}
+                                            onSelectRow={(e, rId) => setSelectedRowId(rId)}
+                                            onSelectColumn={(e, cId) => setSelectedColumnId(cId)}
+                                            onSelectBlock={(e, bId) => setSelectedBlockId(bId)}
+                                            onDeleteBlock={() => { }}
+                                            onDrop={handleDrop}
+                                        />
+
+                                        {/* Selected Label */}
+                                        {selectedSectionId === section.id && (
+                                            <div className="absolute top-0 right-0 bg-violet-600 text-white text-[10px] px-2 py-0.5 rounded-bl opacity-100 z-20 pointer-events-none">
+                                                Section Selected
+                                            </div>
+                                        )}
+                                    </div>
+                                ))
+                            )}
                         </div>
-                        <div className="h-20"></div> {/* Bottom spacer */}
-                    </div>
-                </div>
 
+                        {/* 3. Global Footer */}
+                        {renderHeaderFooter(site.footer, 'footer')}
+
+                    </div>
+                    <div className="h-20"></div> {/* Bottom spacer */}
+                </div>
             </div>
+
         </div>
     );
 };

@@ -1,35 +1,11 @@
 "use client";
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Plus, Search, Filter, MoreHorizontal, Globe, Eye, FileText, ExternalLink, Edit3, Layout } from 'lucide-react';
+import { Plus, Search, Filter, MoreHorizontal, Globe, Eye, FileText, ExternalLink, Edit3, Layout, Settings } from 'lucide-react';
+import { LaunchChecklist } from '@/components/LaunchChecklist';
 
 // Mock Data for Sites
-const MOCK_SITES = [
-    {
-        id: '1',
-        name: 'المتجر الرئيسي',
-        url: 'store.webly.com',
-        thumbnail: '/api/placeholder/800/450', // Placeholder
-        status: 'published',
-        stats: {
-            views: '12.5k',
-            pages: 8
-        },
-        lastEdited: 'منذ ساعتين'
-    },
-    {
-        id: '2',
-        name: 'مدونة الشركة',
-        url: 'blog.webly.com',
-        thumbnail: '/api/placeholder/800/450',
-        status: 'draft',
-        stats: {
-            views: '0',
-            pages: 3
-        },
-        lastEdited: 'منذ يومين'
-    }
-];
+const MOCK_SITES: any[] = [];
 
 export default function SitesPage() {
     // State to simulate having data or being empty
@@ -93,8 +69,8 @@ export default function SitesPage() {
 
                                     {/* Status Badge */}
                                     <div className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm backdrop-blur-md border ${site.status === 'published'
-                                            ? 'bg-emerald-500/90 text-white border-emerald-400'
-                                            : 'bg-amber-500/90 text-white border-amber-400'
+                                        ? 'bg-emerald-500/90 text-white border-emerald-400'
+                                        : 'bg-amber-500/90 text-white border-amber-400'
                                         }`}>
                                         {site.status === 'published' ? 'منشور' : 'مسودة'}
                                     </div>
@@ -121,9 +97,11 @@ export default function SitesPage() {
                                                 {site.url}
                                             </a>
                                         </div>
-                                        <button className="text-slate-300 hover:text-slate-600 transition-colors">
-                                            <MoreHorizontal size={20} />
-                                        </button>
+                                        <div className="flex gap-1">
+                                            <Link href={`/dashboard/sites/${site.id}/domains`} className="text-slate-300 hover:text-slate-600 transition-colors p-1" title="إعدادات النطاق">
+                                                <Settings size={20} />
+                                            </Link>
+                                        </div>
                                     </div>
 
                                     <div className="mt-auto pt-4 border-t border-slate-100 grid grid-cols-2 gap-4">
@@ -149,19 +127,27 @@ export default function SitesPage() {
                 </>
             ) : (
                 /* Empty State */
-                <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-slate-200 rounded-3xl bg-slate-50/50">
-                    <div className="w-24 h-24 bg-white rounded-full shadow-xl flex items-center justify-center mb-6 text-violet-500 animate-pulse-slow">
-                        <Globe size={48} strokeWidth={1.5} />
+                <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-8 border border-slate-200 rounded-3xl bg-white shadow-sm">
+                    <div className="w-32 h-32 bg-violet-100 rounded-full flex items-center justify-center mb-6 text-violet-600">
+                        <Layout size={64} strokeWidth={1.5} />
                     </div>
-                    <h2 className="text-2xl font-bold text-slate-900 mb-2">لم تقم بإنشاء أي موقع بعد</h2>
-                    <p className="text-slate-500 max-w-md mb-8 leading-relaxed">
-                        ابنِ واجهة علامتك التجارية الكاملة في دقائق. أنشئ موقعاً إلكترونياً متكاملاً يعكس هوية مشروعك.
+                    <h2 className="text-3xl font-bold text-slate-900 mb-3">لم تقم بإنشاء أي موقع بعد</h2>
+                    <p className="text-slate-500 max-w-lg mb-10 text-lg leading-relaxed">
+                        صمم واجهتك الرقمية وابدأ في استقبال العملاء اليوم.
                     </p>
-                    <button onClick={() => setSites(MOCK_SITES)} className="bg-slate-900 hover:bg-slate-800 text-white px-8 py-3.5 rounded-xl font-bold shadow-xl shadow-slate-900/20 transition-all hover:scale-105">
-                        إنشاء موقعك الأول
+                    <button className="bg-violet-600 hover:bg-violet-700 text-white px-10 py-4 rounded-xl font-bold shadow-xl shadow-violet-500/30 transition-all hover:scale-105 animate-wiggle text-lg flex items-center gap-3">
+                        <Plus size={24} />
+                        إنشاء موقع جديد
                     </button>
+                    {/* Dev Tool: Reset State */}
+                    {/* <button onClick={() => setSites(MOCK_SITES)} className="mt-8 text-xs text-slate-300 hover:text-slate-500">(استعادة البيانات التجريبية)</button> */}
                 </div>
             )}
+
+            {/* Launch Checklist */}
+            <div className="mt-12 mb-8">
+                <LaunchChecklist hasCreatedSite={sites.length > 0} />
+            </div>
         </div>
     );
 }

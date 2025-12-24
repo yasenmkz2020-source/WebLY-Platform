@@ -89,3 +89,47 @@ body>div[style*="height"] {
 footer {
   width: 100%;
 }
+
+@layer utilities {
+  @keyframes phone-turn {
+
+    0%,
+    15% {
+      transform: rotate(0deg);
+    }
+
+    /* Start Vertical */
+    35%,
+    65% {
+      transform: rotate(-90deg);
+    }
+
+    /* Turn Horizontal & Pause */
+    85%,
+    100% {
+      transform: rotate(0deg);
+    }
+
+    /* Return Vertical */
+  }
+
+  .animate-phone-rotate {
+    animation: phone-turn 3s ease-in-out infinite;
+  }
+
+  @keyframes wiggle {
+
+    0%,
+    100% {
+      transform: rotate(-3deg);
+    }
+
+    50% {
+      transform: rotate(3deg);
+    }
+  }
+
+  .animate-wiggle {
+    animation: wiggle 1s ease-in-out infinite;
+  }
+}
