@@ -6,7 +6,7 @@ import {
     Image as ImageIcon, Type, Link as LinkIcon, Box,
     CreditCard, LayoutGrid, CheckCircle, Clock, ShoppingCart,
     Zap, Grid, Columns, Settings, Paintbrush, Sparkles, Video, Minus, FormInput, History, Play, TrendingUp, FileText,
-    List, ToggleLeft, Timer, Percent, MapPin, Code, Youtube, MessageSquare, Quote, ShieldCheck, ShoppingBag, MousePointerClick, ChevronDown, Award, Book, Mail, Globe, Palette, Layers, ChevronRight, MORE_VERTICAL
+    List, ToggleLeft, Timer, Percent, MapPin, Code, Youtube, MessageSquare, Quote, ShieldCheck, ShoppingBag, MousePointerClick, ChevronDown, Award, Book, Mail, Globe, Palette, Layers, ChevronRight, MORE_VERTICAL, Loader2, Check
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FunnelData, FunnelPage, FunnelSection, FunnelBlock, SavedBlock, FunnelRow, FunnelColumn, FunnelStyle } from '../types';
@@ -44,6 +44,44 @@ const DebouncedInput = ({ value, onChange, ...props }: any) => {
 
 const generateId = () => Math.random().toString(36).substr(2, 9);
 
+// Factory for creating new elements
+const createElement = (type: string): any => {
+    const baseStyle = { padding: '10px' };
+
+    switch (type) {
+        case 'section':
+            return {
+                id: generateId(),
+                type: 'section', // 'section' or specific type like 'hero'
+                style: { paddingY: 'lg', backgroundColor: '#ffffff' },
+                rows: [],
+                content: {}
+            };
+        case 'row':
+            return {
+                id: generateId(),
+                type: 'row',
+                style: { margin: '0 auto', width: '100%', maxWidth: '1200px' },
+                columns: [
+                    { id: generateId(), blocks: [], style: { padding: '10px' } } // Default 1 column
+                ]
+            };
+        case 'text':
+            return { id: generateId(), type: 'text', content: { text: 'نص جديد', align: 'center' }, style: { ...baseStyle } };
+        case 'paragraph':
+            return { id: generateId(), type: 'paragraph', content: { text: 'هذا نص فقرة تجريبي يمكن تعديله.', align: 'center' }, style: { ...baseStyle } };
+        case 'headline':
+            return { id: generateId(), type: 'headline', content: { text: 'عنوان رئيسي', align: 'center' }, style: { ...baseStyle, fontSize: '2rem', fontWeight: 'bold' } };
+        case 'button':
+            return { id: generateId(), type: 'button', content: { text: 'اضغط هنا', align: 'center', width: 'auto' }, style: { ...baseStyle, backgroundColor: '#7c3aed', color: '#fff', padding: '10px 20px', borderRadius: '5px' } };
+        case 'image':
+            return { id: generateId(), type: 'image', content: { url: 'https://placehold.co/600x400', align: 'center' }, style: { ...baseStyle, width: '100%' } };
+        default:
+            // Fallback for generic blocks
+            return { id: generateId(), type, content: { text: 'New Element' }, style: { ...baseStyle } };
+    }
+};
+
 // ------------------------------------------------------------------
 // DRAGGABLE HELPERS
 // ------------------------------------------------------------------
@@ -51,7 +89,10 @@ const DraggableItem = ({ type, label, icon, isSection }: { type: string, label: 
     return (
         <div
             draggable
-            onDragStart={(e) => e.dataTransfer.setData('dragType', type)}
+            onDragStart={(e) => {
+                e.dataTransfer.setData('dragType', type);
+                e.dataTransfer.effectAllowed = 'copy';
+            }}
             className={`flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-violet-50 dark:hover:bg-gray-700/50 cursor-grab group transition-colors ${isSection ? 'bg-gray-50 dark:bg-gray-900' : 'bg-white dark:bg-gray-800'}`}
         >
             <div className="text-gray-400 group-hover:text-violet-600">{icon}</div>
@@ -63,7 +104,6 @@ const DraggableItem = ({ type, label, icon, isSection }: { type: string, label: 
 // ------------------------------------------------------------------
 // SITE EDITOR TYPES
 // ------------------------------------------------------------------
-// Extended from FunnelData to support Site specifics
 export interface SiteData extends Omit<FunnelData, 'pages'> {
     pages: FunnelPage[];
     header: FunnelSection;
@@ -89,6 +129,10 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
     const [activeLeftTab, setActiveLeftTab] = useState<'pages' | 'elements' | 'design'>('pages');
     const [isPreviewMode, setIsPreviewMode] = useState(false);
 
+    // Actions State
+    const [isSaving, setIsSaving] = useState(false);
+    const [isPublished, setIsPublished] = useState(false);
+
     // Selection State
     const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
     const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
@@ -104,22 +148,186 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
     const activePage = site.pages.find(p => p.id === activePageId) || site.pages[0];
 
     // --- METHODS ---
+
+    // 1. Handle Drop logic
     const handleDrop = (e: React.DragEvent, targetSectionId?: string, targetRowId?: string, targetColumnId?: string) => {
         e.preventDefault();
         e.stopPropagation();
         const type = e.dataTransfer.getData('dragType');
         if (!type) return;
 
-        // Logic to add element (simplified adaptation from FunnelEditor)
-        // Check if dropping into Header/Footer
-        // ... (implementation details below)
+        console.log(`Dropping ${type} -> Section: ${targetSectionId}, Row: ${targetRowId}, Col: ${targetColumnId}`);
 
-        toast.info(`Dropped ${type} - Logic to be fully implemented similar to FunnelEditor`);
-        // For MVP, we will only log. Integrating the full logic requires 500+ lines of block generation.
-        // We will focus on Structure first.
+        const newElement = createElement(type);
+        const newSite = { ...site };
+
+        // Helper to find context
+        let currentSections: FunnelSection[] = [];
+
+        if (isGlobalSelection === 'header') {
+            currentSections = [newSite.header];
+        } else if (isGlobalSelection === 'footer') {
+            currentSections = [newSite.footer];
+        } else {
+            // Active Page
+            const pIndex = newSite.pages.findIndex(p => p.id === activePageId);
+            if (pIndex === -1) return;
+            currentSections = newSite.pages[pIndex].sections;
+        }
+
+        // --- SCENARIO A: Drop Block into Column ---
+        if (targetColumnId && targetRowId && targetSectionId) {
+            let dropped = false;
+
+            const visitRow = (row: FunnelRow) => {
+                if (row.id === targetRowId) {
+                    const col = row.columns.find(c => c.id === targetColumnId);
+                    if (col) {
+                        if (!col.blocks) col.blocks = [];
+                        col.blocks.push(newElement);
+                        dropped = true;
+                    }
+                }
+            };
+
+            const visitSection = (sec: FunnelSection) => {
+                if (sec.id === targetSectionId && sec.rows) {
+                    sec.rows.forEach(visitRow);
+                }
+            };
+
+            if (isGlobalSelection === 'header') visitSection(newSite.header);
+            else if (isGlobalSelection === 'footer') visitSection(newSite.footer);
+            else currentSections.forEach(visitSection);
+
+            if (dropped) {
+                toast.success('تمت إضافة العنصر');
+                setSite(newSite);
+                return;
+            }
+        }
+
+        // --- SCENARIO B: Drop Row into Section ---
+        if (targetSectionId && !targetRowId && type === 'row') {
+            let dropped = false;
+            const visitSection = (sec: FunnelSection) => {
+                if (sec.id === targetSectionId) {
+                    if (!sec.rows) sec.rows = [];
+                    sec.rows.push(newElement);
+                    dropped = true;
+                }
+            };
+
+            if (isGlobalSelection === 'header' && newSite.header.id === targetSectionId) visitSection(newSite.header);
+            else if (isGlobalSelection === 'footer' && newSite.footer.id === targetSectionId) visitSection(newSite.footer);
+            else currentSections.forEach(visitSection);
+
+            if (dropped) {
+                toast.success('تمت إضافة الصف');
+                setSite(newSite);
+                return;
+            }
+        }
+
+        // --- SCENARIO C: Drop New Section on Canvas (Main Page Only) ---
+        if (!targetSectionId && (type === 'section' || type === 'row')) {
+
+            // If dropping a 'row' on canvas root, wrap it in a section first
+            let sectionToAdd = newElement;
+            if (type === 'row') {
+                const wrapper = createElement('section');
+                wrapper.rows.push(newElement);
+                sectionToAdd = wrapper;
+            }
+
+            // Add to Active Page
+            const pIndex = newSite.pages.findIndex(p => p.id === activePageId);
+            if (pIndex !== -1) {
+                newSite.pages[pIndex].sections.push(sectionToAdd);
+                setSite(newSite);
+                toast.success('تمت إضافة قسم جديد');
+            }
+            return;
+        }
+
+        toast.error('يجب إضافة قسم أولاً (Section) قبل إضافة العناصر، أو الإفلات داخل قسم موجود.');
     };
 
-    // Helper to switch page
+    // 2. Actions
+    const handleSaveAction = async () => {
+        setIsSaving(true);
+        // Simulate API
+        setTimeout(() => {
+            onSave(site);
+            setIsSaving(false);
+            toast.success('تم حفظ التغييرات بنجاح');
+        }, 1000);
+    };
+
+    const handlePreviewAction = () => {
+        const previewWindow = window.open('', '_blank');
+        if (previewWindow) {
+            previewWindow.document.write(`
+                <html dir="rtl">
+                    <head><title>معاينة الموقع</title><style>body { font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; background: #f0f0f0; }</style></head>
+                    <body>
+                        <div style="text-align: center;">
+                            <h1>وضع المعاينة (تجريبي)</h1>
+                            <p>يتم عرض الصفحة: <strong>${activePage.name}</strong></p>
+                            <p style="color: #666;">سيتم عرض المحتوى الحقيقي هنا قريباً.</p>
+                        </div>
+                    </body>
+                </html>
+            `);
+            toast.info('تم فتح المعاينة في تبويب جديد');
+        }
+    };
+
+    const handlePublishAction = () => {
+        setIsPublished(true);
+        onPublish();
+        toast.success('تم نشر الموقع بنجاح! 🚀');
+    };
+
+    // 3. Page Management
+    const addNewPage = () => {
+        const newPage: FunnelPage = {
+            id: generateId(),
+            type: 'landing',
+            name: `صفحة ${site.pages.length + 1}`,
+            sections: []
+        };
+        setSite(prev => ({ ...prev, pages: [...prev.pages, newPage] }));
+        setActivePageId(newPage.id);
+        toast.success('تم إنشاء صفحة جديدة');
+    };
+
+    const deletePage = (pageId: string) => {
+        // Guard: Cannot delete the only page
+        if (site.pages.length <= 1) {
+            toast.error('لا يمكن حذف الصفحة الوحيدة في الموقع');
+            return;
+        }
+
+        // Assume first page is Home and protected
+        const pageIndex = site.pages.findIndex(p => p.id === pageId);
+        if (pageIndex === 0) {
+            toast.error('لا يمكن حذف الصفحة الرئيسية');
+            return;
+        }
+
+        if (!confirm('هل أنت متأكد من حذف هذه الصفحة؟')) return;
+
+        const newPages = site.pages.filter(p => p.id !== pageId);
+        setSite(prev => ({ ...prev, pages: newPages }));
+
+        // If we deleted the active page, switch to home
+        if (activePageId === pageId) {
+            setActivePageId(newPages[0].id);
+        }
+        toast.success('تم حذف الصفحة');
+    };
+
     const switchPage = (id: string) => {
         setActivePageId(id);
         setSelectedSectionId(null);
@@ -127,17 +335,6 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
         setIsGlobalSelection(null);
     };
 
-    // Helper to add new page
-    const addNewPage = () => {
-        const newPage: FunnelPage = {
-            id: generateId(),
-            type: 'landing', // Default
-            name: `New Page ${site.pages.length + 1}`,
-            sections: []
-        };
-        setSite(prev => ({ ...prev, pages: [...prev.pages, newPage] }));
-        setActivePageId(newPage.id);
-    };
 
     // --- RENDERERS ---
 
@@ -152,19 +349,21 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                 onClick={(e) => {
                     e.stopPropagation();
                     setIsGlobalSelection(type);
-                    setSelectedSectionId(section.id); // Also select as section for props
+                    setSelectedSectionId(section.id);
                 }}
+                onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                onDrop={(e) => handleDrop(e, section.id)} // Allow dropping rows directly if valid
             >
                 {/* Global Label */}
                 <div className="absolute top-0 right-1/2 translate-x-1/2 -translate-y-full bg-orange-500 text-white text-[10px] px-3 py-1 rounded-t opacity-0 group-hover:opacity-100 transition-opacity z-20 pointer-events-none font-bold shadow-sm">
                     قسم عام (Global {type === 'header' ? 'Header' : 'Footer'})
                 </div>
 
-                <div className="min-h-[100px] p-4 bg-white">
+                <div className="min-h-[100px] bg-white relative">
                     {/* Placeholder Content if empty */}
                     {(!section.rows || section.rows.length === 0) ? (
-                        <div className="flex items-center justify-center h-full border-2 border-dashed border-gray-200 rounded-lg text-gray-400 text-sm">
-                            {type === 'header' ? 'Header Area' : 'Footer Area'}
+                        <div className="flex items-center justify-center h-[100px] border-2 border-dashed border-gray-200 rounded-lg text-gray-400 text-sm m-4">
+                            {type === 'header' ? 'Header Area (Drop Row Here)' : 'Footer Area (Drop Row Here)'}
                         </div>
                     ) : (
                         <RowRenderer
@@ -174,7 +373,7 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                             selectedColumnId={selectedColumnId}
                             selectedBlockId={selectedBlockId}
                             isPreviewMode={isPreviewMode}
-                            now={new Date().toISOString()} // Mock
+                            now={Date.now()}
                             onHover={setHoveringElement}
                             onSelectRow={(e, rId) => setSelectedRowId(rId)}
                             onSelectColumn={(e, cId) => setSelectedColumnId(cId)}
@@ -217,14 +416,19 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                             {site.pages.map((page, idx) => (
                                 <div
                                     key={page.id}
-                                    onClick={() => switchPage(page.id)}
-                                    className={`flex items-center gap-2 p-2 rounded cursor-pointer ${activePageId === page.id ? 'bg-violet-50 text-violet-700 border border-violet-200' : 'hover:bg-gray-50'}`}
+                                    className={`flex items-center gap-2 p-2 rounded cursor-pointer group ${activePageId === page.id ? 'bg-violet-50 text-violet-700 border border-violet-200' : 'hover:bg-gray-50'}`}
                                 >
-                                    <Grid size={16} />
-                                    <span className="flex-1 text-sm font-medium">{page.name || `Page ${idx + 1}`}</span>
-                                    {site.pages.length > 1 && (
-                                        <Trash2 size={14} className="text-gray-300 hover:text-red-500" />
-                                    )}
+                                    <div className="flex-1 flex items-center gap-2" onClick={() => switchPage(page.id)}>
+                                        <Grid size={16} />
+                                        <span className="flex-1 text-sm font-medium">{page.name}</span>
+                                        {idx === 0 && <span className="text-[10px] bg-gray-100 text-gray-500 px-1 rounded">رئيسية</span>}
+                                    </div>
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); deletePage(page.id); }}
+                                        className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-50 hover:text-red-500 rounded transition-all"
+                                    >
+                                        <Trash2 size={14} />
+                                    </button>
                                 </div>
                             ))}
                         </div>
@@ -250,6 +454,7 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                             </h4>
                             <div className="grid grid-cols-2 gap-2">
                                 <DraggableItem type="text" label="نص" icon={<Type size={16} />} />
+                                <DraggableItem type="paragraph" label="فقرة" icon={<FileText size={16} />} />
                                 <DraggableItem type="headline" label="عنوان" icon={<Type size={20} />} />
                                 <DraggableItem type="image" label="صورة" icon={<ImageIcon size={16} />} />
                                 <DraggableItem type="button" label="زر" icon={<MousePointerClick size={16} />} />
@@ -284,14 +489,16 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
             <div className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 z-50 shadow-sm relative">
                 {/* Left Actions */}
                 <div className="flex items-center gap-2">
-                    <button onClick={onSave.bind(null, site)} className="flex items-center gap-2 px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition font-bold text-sm shadow-md shadow-violet-200">
-                        <Save size={16} /> حفظ
+                    <button onClick={handleSaveAction} disabled={isSaving} className="flex items-center gap-2 px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition font-bold text-sm shadow-md shadow-violet-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                        {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                        {isSaving ? 'جاري الحفظ...' : 'حفظ'}
                     </button>
-                    <button className="flex items-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm font-medium">
+                    <button onClick={handlePreviewAction} className="flex items-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm font-medium">
                         <Eye size={16} /> معاينة
                     </button>
-                    <button onClick={onPublish} className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-bold text-sm shadow-md shadow-green-200">
-                        <Globe size={16} /> نشر
+                    <button onClick={handlePublishAction} disabled={isPublished} className={`flex items-center gap-2 px-4 py-2 rounded-lg transition font-bold text-sm shadow-md ${isPublished ? 'bg-green-100 text-green-700 cursor-default' : 'bg-green-600 text-white hover:bg-green-700 shadow-green-200'}`}>
+                        {isPublished ? <Check size={16} /> : <Globe size={16} />}
+                        {isPublished ? 'تم النشر' : 'نشر'}
                     </button>
                 </div>
 
@@ -348,19 +555,25 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                 <div className="flex-1 bg-slate-100/50 relative overflow-hidden flex flex-col items-center">
 
                     <div className="w-full h-full overflow-y-auto p-8 relative flex flex-col items-center">
-                        <div className={`bg-white shadow-2xl transition-all duration-300 min-h-[800px] flex flex-col
-                            ${viewDevice === 'desktop' ? 'w-full max-w-[1200px]' : ''}
-                            ${viewDevice === 'tablet' ? 'w-[768px]' : ''}
-                            ${viewDevice === 'mobile' ? 'w-[375px]' : ''}
-                         `}>
+                        <div
+                            className={`bg-white shadow-2xl transition-all duration-300 min-h-[800px] flex flex-col
+                                ${viewDevice === 'desktop' ? 'w-full max-w-[1200px]' : ''}
+                                ${viewDevice === 'tablet' ? 'w-[768px]' : ''}
+                                ${viewDevice === 'mobile' ? 'w-[375px]' : ''}
+                            `}
+                        >
 
                             {/* 1. Global Header */}
                             {renderHeaderFooter(site.header, 'header')}
 
                             {/* 2. Page Content */}
-                            <div className="flex-1 min-h-[400px] bg-slate-50/30">
+                            <div
+                                className="flex-1 min-h-[400px] bg-slate-50/30 relative"
+                                onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                                onDrop={(e) => handleDrop(e)}
+                            >
                                 {activePage.sections.length === 0 ? (
-                                    <div className="h-full flex flex-col items-center justify-center p-12 border-2 border-dashed border-gray-200 m-4 rounded-xl text-gray-400">
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center p-12 border-2 border-dashed border-gray-200 m-8 rounded-xl text-gray-400 pointer-events-none">
                                         <LayoutGrid size={48} className="mb-4 opacity-50" />
                                         <p className="font-bold">الصفحة فارغة</p>
                                         <p className="text-sm">اسحب العناصر من القائمة الجانبية هنا</p>
@@ -379,8 +592,25 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                                             <RowRenderer
                                                 rows={section.rows || []}
                                                 sectionId={section.id}
-                                            // props...
+                                                selectedRowId={selectedRowId}
+                                                selectedColumnId={selectedColumnId}
+                                                selectedBlockId={selectedBlockId}
+                                                isPreviewMode={isPreviewMode}
+                                                now={Date.now()}
+                                                onHover={setHoveringElement}
+                                                onSelectRow={(e, rId) => setSelectedRowId(rId)}
+                                                onSelectColumn={(e, cId) => setSelectedColumnId(cId)}
+                                                onSelectBlock={(e, bId) => setSelectedBlockId(bId)}
+                                                onDeleteBlock={() => { }}
+                                                onDrop={handleDrop}
                                             />
+
+                                            {/* Selected Label */}
+                                            {selectedSectionId === section.id && (
+                                                <div className="absolute top-0 right-0 bg-violet-600 text-white text-[10px] px-2 py-0.5 rounded-bl opacity-100 z-20 pointer-events-none">
+                                                    Section Selected
+                                                </div>
+                                            )}
                                         </div>
                                     ))
                                 )}
