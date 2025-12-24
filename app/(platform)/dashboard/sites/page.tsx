@@ -10,6 +10,7 @@ const MOCK_SITES: any[] = [];
 export default function SitesPage() {
     // State to simulate having data or being empty
     const [sites, setSites] = useState(MOCK_SITES);
+    const [hasPayments, setHasPayments] = useState(false); // Mock state for payment settings
 
     // Toggle for demonstration purposes (you can remove this in production)
     const toggleEmptyState = () => {
@@ -146,7 +147,11 @@ export default function SitesPage() {
 
             {/* Launch Checklist */}
             <div className="mt-12 mb-8">
-                <LaunchChecklist hasCreatedSite={sites.length > 0} />
+                <LaunchChecklist
+                    hasCreatedSite={sites.length > 0}
+                    hasConfiguredPayments={hasPayments}
+                    siteIsPublished={false}
+                />
             </div>
         </div>
     );

@@ -13,23 +13,32 @@ interface Step {
 
 interface LaunchChecklistProps {
     hasCreatedSite?: boolean;
+    hasConfiguredPayments?: boolean;
+    siteIsPublished?: boolean;
 }
 
-export const LaunchChecklist = ({ hasCreatedSite = false }: LaunchChecklistProps) => {
+export const LaunchChecklist = ({
+    hasCreatedSite = false,
+    hasConfiguredPayments = false,
+    siteIsPublished = false
+}: LaunchChecklistProps) => {
     // State to track steps
     const [steps, setSteps] = useState<Step[]>([
         { id: 'create_site', label: 'أنشئ موقعك الأول', link: '/dashboard/sites', isCompleted: hasCreatedSite },
         { id: 'connect_domain', label: 'اربط نطاقك الخاص', link: '/dashboard/sites/demo/domains', isCompleted: false },
-        { id: 'add_payment', label: 'أضف وسيلة دفع', link: '/dashboard/settings', isCompleted: false },
-        { id: 'publish_site', label: 'انشر موقعك', onClick: () => handlePublish(), isCompleted: false },
+        { id: 'add_payment', label: 'أضف وسيلة دفع', link: '/dashboard/settings/payments', isCompleted: hasConfiguredPayments },
+        { id: 'publish_site', label: 'انشر موقعك', onClick: () => { }, isCompleted: siteIsPublished },
     ]);
 
     // Update steps when props change
     useEffect(() => {
-        setSteps(prev => prev.map(step =>
-            step.id === 'create_site' ? { ...step, isCompleted: hasCreatedSite } : step
-        ));
-    }, [hasCreatedSite]);
+        setSteps(prev => prev.map(step => {
+            if (step.id === 'create_site') return { ...step, isCompleted: hasCreatedSite };
+            if (step.id === 'add_payment') return { ...step, isCompleted: hasConfiguredPayments };
+            if (step.id === 'publish_site') return { ...step, isCompleted: siteIsPublished };
+            return step;
+        }));
+    }, [hasCreatedSite, hasConfiguredPayments, siteIsPublished]);
 
     const [isCelebration, setIsCelebration] = useState(false);
 
