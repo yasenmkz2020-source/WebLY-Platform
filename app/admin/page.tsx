@@ -1,7 +1,10 @@
 "use client";
+export const dynamic = 'force-dynamic';
+
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ShieldCheck, CheckCircle, XCircle, Search, Filter, Bell, DollarSign, MapPin, Copy, Calendar } from 'lucide-react';
+import { ShieldCheck, CheckCircle, XCircle, Search, Filter, Bell, DollarSign, MapPin, Copy, Calendar, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 
@@ -18,6 +21,7 @@ type UpgradeRequest = {
     id: string;
     user_id: string;
     plan_id: string;
+    target_plan?: string; // Fallback if DB uses this name
     payment_method: 'cash' | 'bank';
     phone: string;
     address: string;
@@ -36,6 +40,7 @@ export default function AdminDashboard() {
     const [requests, setRequests] = useState<UpgradeRequest[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const supabase = createClient();
+    const router = useRouter();
 
     // Access Check (Simple Client-Side)
     const currentUserEmail = 'yasinzlitni@gmail.com';
@@ -55,13 +60,37 @@ export default function AdminDashboard() {
         if (usersData) setUsers(usersData);
 
         // 2. Fetch Pending Requests
-        const { data: reqData, error: reqError } = await supabase
+        // 2. Fetch Pending Requests (Split Query for Robustness)
+        const { data: rawRequests, error: reqError } = await supabase
             .from('upgrade_requests')
-            .select('*, profiles(full_name, email)')
+            .select('*')
             .eq('status', 'PENDING')
             .order('created_at', { ascending: false });
 
-        if (reqData) setRequests(reqData as any);
+        if (rawRequests && rawRequests.length > 0) {
+            // Get user IDs
+            const userIds = rawRequests.map(r => r.user_id);
+
+            // Fetch Profiles
+            const { data: profiles, error: profError } = await supabase
+                .from('profiles')
+                .select('id, full_name, email, subscription_tier')
+                .in('id', userIds);
+
+            // Combine
+            const requestsWithProfiles = rawRequests.map(req => {
+                const profile = profiles?.find(p => p.id === req.user_id);
+                return {
+                    ...req,
+                    plan_id: req.plan_id || req.target_plan, // Handle column mismatch
+                    profiles: profile || { full_name: 'Unknown', email: 'No Email', subscription_tier: 'free' }
+                };
+            });
+
+            setRequests(requestsWithProfiles as any);
+        } else {
+            setRequests([]);
+        }
 
         setIsLoading(false);
     };
@@ -81,12 +110,13 @@ export default function AdminDashboard() {
             // 2. Update User Profile Plan
             const { error: profileError } = await supabase
                 .from('profiles')
-                .update({ subscription_tier: request.plan_id })
+                .update({ subscription_tier: request.plan_id || request.target_plan }) // Update correct column with fallback
                 .eq('id', request.user_id);
 
             if (profileError) throw profileError;
 
             toast.success('تم تفعيل الباقة بنجاح', { id: toastId });
+            router.refresh();
             fetchData(); // Refresh and remove row
         } catch (error: any) {
             toast.error('فشلت العملية: ' + error.message, { id: toastId });
@@ -104,6 +134,7 @@ export default function AdminDashboard() {
 
             if (error) throw error;
             toast.success('تم رفض الطلب.');
+            router.refresh();
             fetchData();
         } catch (error: any) {
             toast.error(error.message);
@@ -121,16 +152,32 @@ export default function AdminDashboard() {
         (user.email?.toLowerCase() || '').includes(searchTerm.toLowerCase())
     );
 
+    console.log('Requests Fetched:', requests);
+
     return (
         <div className="min-h-screen bg-slate-50 font-[IBM Plex Sans Arabic] p-8" dir="rtl">
 
             {/* Header */}
             <div className="max-w-7xl mx-auto mb-8 flex flex-col md:flex-row items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-black text-slate-900 flex items-center gap-2">
-                        <ShieldCheck className="text-indigo-600" size={32} />
-                        لوحة الإدارة العليا
-                    </h1>
+                    <div className="flex items-center gap-3">
+                        <h1 className="text-3xl font-black text-slate-900 flex items-center gap-2">
+                            <ShieldCheck className="text-indigo-600" size={32} />
+                            لوحة الإدارة العليا
+                        </h1>
+                        <button
+                            onClick={() => {
+                                setIsLoading(true);
+                                fetchData();
+                                router.refresh();
+                                toast.success('تم تحديث البيانات');
+                            }}
+                            className="bg-white p-2 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-500 hover:text-indigo-600 transition"
+                            title="تحديث البيانات"
+                        >
+                            <RefreshCw size={18} className={isLoading ? 'animate-spin' : ''} />
+                        </button>
+                    </div>
                     <p className="text-slate-500 mt-1">إدارة المستخدمين، الاشتراكات، وطلبات الدفع.</p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -213,7 +260,7 @@ export default function AdminDashboard() {
                                             <td className="px-6 py-4">
                                                 <div className="flex flex-col gap-1 items-start">
                                                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-black bg-indigo-100 text-indigo-700 uppercase">
-                                                        {req.plan_id}
+                                                        {req.plan_id || req.target_plan}
                                                     </span>
                                                     <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${req.payment_method === 'cash' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}`}>
                                                         {req.payment_method === 'cash' ? 'كاش (مندوب)' : 'Swift'}
@@ -325,8 +372,8 @@ export default function AdminDashboard() {
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${user.subscription_tier === 'vip' ? 'bg-indigo-100 text-indigo-700' :
-                                                    user.subscription_tier === 'business' ? 'bg-purple-100 text-purple-700' :
-                                                        'bg-slate-100 text-slate-600'
+                                                user.subscription_tier === 'business' ? 'bg-purple-100 text-purple-700' :
+                                                    'bg-slate-100 text-slate-600'
                                                 }`}>
                                                 {user.subscription_tier || 'free'}
                                             </span>
