@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X, Star, Zap, Crown, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
+import ComparisonTable from './ComparisonTable';
 
 interface PricingProps {
     currentTier?: string;
@@ -19,18 +20,11 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
     const plans = [
         {
             id: 'solo',
+            tierKey: 'solo',
             name: 'مُستقل (Solo)',
             price: 40,
-            annualPrice: 384, // 40 * 12 * 0.8 = 384
+            annualPrice: 384,
             description: 'مثالية للبداية وبناء أول موقع.',
-            features: [
-                'موقع إلكتروني واحد',
-                '3 أقماع مبيعات (Funnels)',
-                '5,000 زائر شهرياً',
-                'ربط نطاق خاص (Domain)',
-                'دعم فني عبر البريد',
-                'شهادة SSL مجانية'
-            ],
             icon: Zap,
             popular: false,
             buttonText: 'ابدأ مجاناً',
@@ -38,20 +32,11 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
         },
         {
             id: 'business',
+            tierKey: 'business',
             name: 'أعمال (Business)',
             price: 64,
-            annualPrice: 614, // 64 * 12 * 0.8 = 614.4
+            annualPrice: 614,
             description: 'للشركات التي تبحث عن النمو والتوسع.',
-            features: [
-                '3 مواقع إلكترونية',
-                '10 أقماع مبيعات (Funnels)',
-                '20,000 زائر شهرياً',
-                'إزالة شعار ويبلي',
-                'اختبار A/B للتحسين',
-                'تحليلات متقدمة',
-                'رفع قيمة الطلب (Order Bumps)',
-                '50 خطوة لكل قمع'
-            ],
             icon: ShieldCheck,
             popular: true,
             buttonText: 'ابدأ التجربة المجانية',
@@ -59,24 +44,46 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
         },
         {
             id: 'vip',
+            tierKey: 'vip',
             name: 'كبار الشخصيات (VIP)',
             price: 128,
-            annualPrice: 1229, // 128 * 12 * 0.8 = 1228.8
+            annualPrice: 1229,
             description: 'قوة غير محدودة للمسوقين المحترفين.',
-            features: [
-                '10 مواقع إلكترونية',
-                '50 قمع مبيعات',
-                '100,000 زائر شهرياً',
-                'تحليلات الزوار المباشرة (Live)',
-                'دعم فني ذو أولوية (VIP)',
-                'حسابات فريق (2 مستخدمين)',
-                'ربط Webhooks و API',
-                'أولوية في سرعة الخوادم'
-            ],
             icon: Star,
             popular: false,
             buttonText: 'اشترك الآن',
             buttonVariant: 'outline'
+        }
+    ];
+
+    const PRICING_FEATURES = [
+        {
+            tiers: { solo: 'موقع إلكتروني واحد', business: '3 مواقع إلكترونية', vip: '10 مواقع إلكترونية' }
+        },
+        {
+            tiers: { solo: '3 أقماع مبيعات', business: '10 أقماع مبيعات', vip: '50 قمع مبيعات' }
+        },
+        {
+            tiers: { solo: '5,000 زائر شهرياً', business: '20,000 زائر شهرياً', vip: '100,000 زائر شهرياً' }
+        },
+        {
+            label: 'ربط نطاق خاص (Domain)',
+            tiers: { solo: true, business: true, vip: true }
+        },
+        {
+            label: 'إزالة شعار ويبلي',
+            tiers: { solo: false, business: true, vip: true }
+        },
+        {
+            label: 'اختبار A/B للتحسين',
+            tiers: { solo: false, business: true, vip: true }
+        },
+        {
+            tiers: { solo: 'دعم عبر البريد', business: 'دعم فني أساسي', vip: 'دعم فني ذو أولوية (VIP)' }
+        },
+        {
+            label: 'حسابات فريق (2 مستخدمين)',
+            tiers: { solo: false, business: false, vip: true }
         }
     ];
 
@@ -178,19 +185,19 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
                     {plans.map((plan) => (
                         <div
                             key={plan.id}
-                            className={`relative flex flex-col p-6 rounded-2xl transition-all duration-300 ${plan.popular
-                                ? 'bg-white border-2 border-indigo-600 shadow-md z-10'
+                            className={`relative flex flex-col p-6 rounded-2xl transition-all duration-300 h-full ${plan.popular
+                                ? 'bg-white border-2 border-purple-600 shadow-md z-10'
                                 : 'bg-white border border-slate-100 shadow-sm hover:shadow-xl hover:scale-[1.02]'
                                 }`}
                         >
                             {plan.popular && (
-                                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white px-4 py-1 rounded-full text-xs font-bold shadow-sm tracking-wide whitespace-nowrap">
+                                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-purple-600 text-white px-4 py-1 rounded-full text-xs font-bold shadow-sm tracking-wide whitespace-nowrap">
                                     الأكثر طلباً 🔥
                                 </div>
                             )}
 
                             <div className="mb-4">
-                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${plan.popular ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-600'}`}>
+                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${plan.popular ? 'bg-purple-100 text-purple-600' : 'bg-slate-100 text-slate-600'}`}>
                                     <plan.icon size={18} strokeWidth={2.5} />
                                 </div>
                                 <h3 className="text-xl font-bold text-slate-900 mb-2">{plan.name}</h3>
@@ -212,14 +219,36 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
                                 )}
                             </div>
 
-                            <ul className="space-y-3 mb-6 flex-1">
-                                {plan.features.map((feature, idx) => (
-                                    <li key={idx} className="flex items-start gap-2.5">
-                                        <Check className={`w-4 h-4 mt-0.5 flex-shrink-0 ${plan.popular ? 'text-indigo-600' : 'text-slate-400'}`} />
-                                        <span className="text-slate-700 font-medium text-sm">{feature}</span>
-                                    </li>
-                                ))}
+                            <ul className="space-y-0 mb-6 flex-1">
+                                {PRICING_FEATURES.map((feature, idx) => {
+                                    // @ts-ignore
+                                    const value = feature.tiers[plan.tierKey];
+                                    const isIncluded = value !== false;
+                                    const displayText = typeof value === 'string' ? value : feature.label;
+
+                                    return (
+                                        <li key={idx} className="flex items-center h-10 border-b border-gray-50 text-sm">
+                                            {isIncluded ? (
+                                                <div className="flex items-center gap-2.5 w-full">
+                                                    <Check className={`w-4 h-4 shrink-0 ${plan.popular ? 'text-purple-600' : 'text-slate-600'}`} />
+                                                    <span className={`font-medium ${plan.popular ? 'text-slate-900' : 'text-slate-700'}`}>
+                                                        {displayText}
+                                                    </span>
+                                                </div>
+                                            ) : (
+                                                <div className="flex items-center gap-2.5 w-full text-slate-400">
+                                                    <X className="w-4 h-4 shrink-0 opacity-50" />
+                                                    <span className="font-light line-through decoration-slate-300">
+                                                        {feature.label || displayText}
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </li>
+                                    );
+                                })}
                             </ul>
+
+                            <div className="flex-1"></div>
 
                             <button
                                 onClick={() => onPlanSelect ? onPlanSelect(plan) : window.location.href = '/signup'}
@@ -227,7 +256,7 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
                                 className={`w-full py-3 rounded-xl font-bold text-sm transition-all duration-300 shadow-sm hover:shadow-md active:scale-95 flex items-center justify-center gap-2 ${currentTier === plan.id
                                     ? 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none'
                                     : plan.popular
-                                        ? 'bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800'
+                                        ? 'bg-purple-600 text-white hover:bg-purple-700 active:bg-purple-800'
                                         : 'bg-slate-50 text-slate-900 hover:bg-slate-100 border border-slate-200'
                                     }`}>
                                 {currentTier === plan.id ? 'الخطة الحالية' : currentTier ? 'التحويل لهذه الخطة' : plan.buttonText}
@@ -270,7 +299,7 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
                             </div>
                         </div>
 
-                        <div className="flex-shrink-0 w-full md:w-auto min-w-[300px] z-10 bg-slate-800/50 p-6 rounded-2xl border border-slate-700 backdrop-blur-sm text-center">
+                        <div className="shrink-0 w-full md:w-auto min-w-[300px] z-10 bg-slate-800/50 p-6 rounded-2xl border border-slate-700 backdrop-blur-sm text-center">
                             <p className="text-slate-400 text-sm mb-2">استثمارك السنوي</p>
                             <div className="flex items-baseline justify-center gap-1 mb-6">
                                 <span className="text-5xl font-black text-white">4,995</span>
@@ -294,6 +323,15 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
                             </button>
                         </div>
                     </div>
+                </div>
+
+                {/* Comparison Table Section */}
+                <div className="mt-24">
+                    <div className="text-center mb-10">
+                        <h2 className="text-3xl font-black text-slate-900 mb-4">مقارنة الباقات بالتفصيل</h2>
+                        <p className="text-slate-500 max-w-2xl mx-auto">قارن بين المميزات الدقيقة لكل باقة واختر الأنسب لاحتياجاتك</p>
+                    </div>
+                    <ComparisonTable />
                 </div>
 
             </div>

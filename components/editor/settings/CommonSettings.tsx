@@ -42,7 +42,7 @@ export const CommonSettings: React.FC<SettingProps> = ({ block, updateBlock }) =
                             <select
                                 value={style.paddingY || '0px'}
                                 onChange={(e) => handleStyleChange('paddingY', e.target.value)}
-                                className="w-full text-xs p-2 border rounded bg-gray-50 bg-white"
+                                className="w-full text-xs p-2 border rounded bg-white"
                             >
                                 <option value="0px">0px</option>
                                 <option value="sm">صغير (SM)</option>
@@ -60,7 +60,7 @@ export const CommonSettings: React.FC<SettingProps> = ({ block, updateBlock }) =
                             <select
                                 value={style.paddingX || '0px'}
                                 onChange={(e) => handleStyleChange('paddingX', e.target.value)}
-                                className="w-full text-xs p-2 border rounded bg-gray-50 bg-white"
+                                className="w-full text-xs p-2 border rounded bg-white"
                             >
                                 <option value="0px">0px</option>
                                 <option value="sm">صغير (SM)</option>

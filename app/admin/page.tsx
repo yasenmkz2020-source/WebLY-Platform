@@ -7,7 +7,11 @@ import Link from 'next/link';
 import { ShieldCheck, CheckCircle, XCircle, Search, Filter, Bell, DollarSign, MapPin, Copy, Calendar, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
+import StorageMonitor from '@/components/admin/StorageMonitor';
 import RequestsTable from '@/components/admin/RequestsTable';
+import RevenueStats from '@/components/admin/RevenueStats';
+
+
 
 // Types
 type UserProfile = {
@@ -87,11 +91,13 @@ export default function AdminDashboard() {
             </div>
 
 
+            {/* Revenue Stats (Top Row) */}
+            <div className="max-w-7xl mx-auto">
+                <RevenueStats />
+            </div>
 
-
-
-            {/* Stats Cards */}
-            <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            {/* Stats Cards (Bottom Row) */}
+            <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
                     <p className="text-slate-500 text-sm font-bold mb-2">إجمالي المستخدمين</p>
                     <p className="text-4xl font-black text-indigo-900">{users.length}</p>
@@ -102,6 +108,9 @@ export default function AdminDashboard() {
                         {users.filter(u => u.subscription_tier !== 'free').length}
                     </p>
                 </div>
+
+                {/* Storage Monitor */}
+                <StorageMonitor />
             </div>
 
             {/* --- INCOMING REQUESTS TABLE (NEW SECTION) --- */}

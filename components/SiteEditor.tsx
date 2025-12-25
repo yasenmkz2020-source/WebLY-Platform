@@ -873,7 +873,7 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                          bg-white shadow-2xl overflow-y-auto transition-all scrollbar-hide flex flex-col
                          ${viewDevice === 'desktop' ? 'w-full h-full' : ''}
                          ${viewDevice === 'tablet' ? 'w-[768px] h-[95%] rounded-xl border-8 border-slate-800' : ''}
-                         ${viewDevice === 'mobile' ? 'w-[375px] h-[95%] rounded-[2rem] border-8 border-slate-800' : ''}
+                         ${viewDevice === 'mobile' ? 'w-[375px] h-[95%] rounded-4xl border-8 border-slate-800' : ''}
                     `}>
                         {/* 1. Global Header */}
                         {renderHeaderFooter(site.header, 'header')}
