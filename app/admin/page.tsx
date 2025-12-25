@@ -1,5 +1,4 @@
-"use client";
-export const dynamic = 'force-dynamic';
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -11,6 +10,8 @@ import StorageMonitor from '@/components/admin/StorageMonitor';
 import RequestsTable from '@/components/admin/RequestsTable';
 import RevenueStats from '@/components/admin/RevenueStats';
 import UserInspector from '@/components/admin/UserInspector';
+import ExportButton from '@/components/admin/ExportButton';
+import SystemStatus from '@/components/admin/SystemStatus';
 
 
 
@@ -31,11 +32,20 @@ export default function AdminDashboard() {
     const supabase = createClient();
     const router = useRouter();
 
-    // Access Check (Simple Client-Side)
-    const currentUserEmail = 'yasinzlitni@gmail.com';
+    const ADMIN_EMAILS = ['yasinzlitni@gmail.com', 'admin@webly.ly'];
 
     useEffect(() => {
-        fetchData();
+        const checkAccess = async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user || user.email && !ADMIN_EMAILS.includes(user.email)) {
+                toast.error('غير مصرح لك بالدخول إلى هذه الصفحة');
+                router.replace('/dashboard');
+                return;
+            }
+            fetchData();
+        };
+
+        checkAccess();
     }, []);
 
     const fetchData = async () => {
@@ -92,9 +102,16 @@ export default function AdminDashboard() {
                 </div>
             </div>
 
+            <div className="max-w-7xl mx-auto mb-8">
+                <SystemStatus />
+            </div>
 
-            {/* Revenue Stats (Top Row) */}
-            <div className="max-w-7xl mx-auto">
+            {/* Revenue Stats & Export (Top Row) */}
+            <div className="max-w-7xl mx-auto mb-8">
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-black text-slate-800">الأداء المالي ونقاط البيع</h2>
+                    <ExportButton />
+                </div>
                 <RevenueStats />
             </div>
 

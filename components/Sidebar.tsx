@@ -3,7 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import { LayoutGrid, Layers, GitBranch, Zap, ShoppingBag, DollarSign, Users, Settings, LogOut, ChevronRight, Globe, Sparkles } from 'lucide-react';
+import { LayoutGrid, Layers, GitBranch, Zap, ShoppingBag, DollarSign, Users, Settings, LogOut, ChevronRight, Globe, Sparkles, ShieldCheck } from 'lucide-react';
 
 const navItems = [
     { icon: LayoutGrid, label: 'لوحة التحكم', href: '/dashboard' },
@@ -63,6 +63,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             <div className="flex-1">
                                 <p className="text-xs font-medium text-indigo-100">الخطة الحالية: مستقل</p>
                                 <p className="text-sm font-bold">ترقية الحساب 🚀</p>
+                            </div>
+                        </Link>
+                    )}
+
+                    {/* Admin Link */}
+                    {['yasinzlitni@gmail.com', 'admin@webly.ly'].includes(userEmail) && !sidebarHidden && (
+                        <Link
+                            href="/admin"
+                            className="group flex items-center justify-between px-3 py-3.5 rounded-xl transition-all duration-300 hover:-translate-y-0.5 mt-auto text-red-500 hover:bg-red-50 hover:text-red-700 border border-transparent hover:border-red-100"
+                        >
+                            <div className="flex items-center gap-3">
+                                <ShieldCheck size={22} strokeWidth={2} />
+                                <span className="text-sm font-bold">لوحة الإدارة</span>
                             </div>
                         </Link>
                     )}
