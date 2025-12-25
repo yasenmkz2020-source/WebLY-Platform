@@ -1,3 +1,4 @@
+'use client';
 
 import React from 'react';
 import {
@@ -8,7 +9,7 @@ import {
     Zap, Grid, Columns, Settings, Paintbrush, Sparkles, Video, Minus, FormInput, History, Play, TrendingUp, FileText,
     List, ToggleLeft, Timer, Percent, MapPin, Code, Youtube, MessageSquare, Quote, ShieldCheck, ShoppingBag, MousePointerClick, ChevronDown, Award, Book, Mail
 } from 'lucide-react';
-import { FunnelBlock } from '../types';
+import { FunnelBlock } from './types';
 import { FormInputBlock } from './blocks/FormInputBlock';
 import { ButtonBlock } from './blocks/ButtonBlock';
 import { FileDownloadBlock } from './blocks/FileDownloadBlock';
@@ -18,35 +19,48 @@ import { StableVideoEmbed } from './blocks/StableVideoEmbed';
 import { RowRenderer } from './RowRenderer';
 import { ErrorBoundary } from './ErrorBoundary';
 
+// Specialized Element Components
+import { TextElement } from './editor/elements/TextElement';
+import { ButtonElement } from './editor/elements/ButtonElement';
+import { ImageElement } from './editor/elements/ImageElement';
+import { VideoElement } from './editor/elements/VideoElement';
+
 // Shared Wrapper Component
 export const BlockWrapperComponent = React.memo(({
     children,
     block,
     isSelected,
     onSelect,
-    onDelete
+    onDelete,
+    isPreviewMode
 }: {
     children: React.ReactNode;
     block: FunnelBlock;
     isSelected: boolean;
     onSelect: (e: React.MouseEvent) => void;
     onDelete: (e: React.MouseEvent) => void;
-}) => (
-    <div
-        onClick={onSelect}
-        className={`relative group p-2 mb-2 transition-all cursor-pointer border border-transparent rounded
-            ${isSelected ? 'outline outline-2 outline-orange-500 bg-orange-50/50 z-20' : 'hover:outline hover:outline-1 hover:outline-orange-300'}
-        `}
-    >
-        {children}
-        {isSelected && (
-            <div className="absolute -top-5 left-0 bg-orange-500 text-white text-[10px] px-2 rounded-t font-bold flex items-center gap-2 z-30">
-                <span>{block.type}</span>
-                <span onClick={onDelete} className="cursor-pointer hover:text-red-200"><Trash2 size={10} /></span>
-            </div>
-        )}
-    </div>
-));
+    isPreviewMode?: boolean;
+}) => {
+    if (isPreviewMode) {
+        return <div className="relative">{children}</div>;
+    }
+    return (
+        <div
+            onClick={onSelect}
+            className={`relative group p-2 mb-2 transition-all cursor-pointer border border-transparent rounded
+                ${isSelected ? 'ring-2 ring-orange-500 bg-orange-50/50 z-20' : 'hover:ring-1 hover:ring-orange-300'}
+            `}
+        >
+            {children}
+            {isSelected && (
+                <div className="absolute -top-5 left-0 bg-orange-500 text-white text-[10px] px-2 rounded-t font-bold flex items-center gap-2 z-30">
+                    <span>{block.type}</span>
+                    <span onClick={onDelete} className="cursor-pointer hover:text-red-200"><Trash2 size={10} /></span>
+                </div>
+            )}
+        </div>
+    );
+});
 
 interface BlockRendererProps {
     block: FunnelBlock;
@@ -64,64 +78,58 @@ export const BlockRenderer = React.memo(({ block, isSelected, onSelect, onDelete
         switch (block.type) {
             case 'text':
             case 'paragraph':
-                return (
-                    <p className={`text-${block.content?.align || 'center'} whitespace-pre-wrap`} style={block.style as any}>
-                        {block.content?.text || 'Text Content'}
-                    </p>
-                );
             case 'headline':
-                return (
-                    <h2 className={`text-${block.content?.align || 'center'}`} style={block.style as any}>
-                        {block.content?.text || 'Headline'}
-                    </h2>
-                );
+                return <TextElement block={block} />;
             case 'button':
-                return (
-                    <ButtonBlock block={block} isPreviewMode={isPreviewMode} />
-                );
+                return <ButtonElement block={block} />;
             case 'image':
-                return (
-                    <div className={`text-${block.content.align || 'center'}`}>
-                        <img src={block.content.url} className="max-w-full h-auto inline-block" style={block.style as any} alt="img" />
-                    </div>
-                );
+                return <ImageElement block={block} />;
             case 'video':
-                return (
-                    <div className={`text-${block.style?.align || 'center'}`} style={{ ...block.style } as any}>
-                        <StableVideoEmbed
-                            videoUrl={block.content?.videoUrl || block.content?.url || ''}
-                            videoType={block.content?.videoType || 'auto'}
-                            autoplay={block.style?.autoplay || false}
-                            showControls={block.style?.showControls !== false}
-                            width={parseInt(block.style?.width as string) || 100}
-                            customThumbnail={block.content?.customThumbnail}
-                            playButtonStyle={block.style?.playButtonStyle}
-                            playButtonColor={block.style?.playButtonColor}
-                            playButtonBgColor={block.style?.playButtonBgColor}
-                            playButtonSize={block.style?.playButtonSize ? parseInt(block.style?.playButtonSize as string) : undefined}
-                            // Advanced Features
-                            timestampCta={block.content?.timestampCta}
-                            showEndScreen={block.action?.showEndScreen}
-                            endScreenTitle={block.action?.endScreenTitle}
-                            endScreenButtonText={block.action?.endScreenButtonText}
-                            endScreenRedirectUrl={block.action?.endScreenRedirectUrl}
-                        />
-                    </div>
-                );
+                return <VideoElement block={block} isPreviewMode={isPreviewMode} />;
+
             case 'divider':
-                return (
-                    <hr style={block.style as any} />
-                );
+                return <hr style={block.style as any} className="border-t border-gray-200 my-4 w-full" />;
             case 'spacer':
-                return (
-                    <div style={block.style as any}></div>
-                );
+                return <div style={{ height: block.style?.height || '20px', ...block.style } as any}></div>;
             case 'icon':
                 return (
-                    <div className={`text-${block.content.align || 'center'}`}>
-                        <div style={block.style as any}>
-                            <Sparkles size={48} />
+                    <div className={`text-${block.content.align || 'center'}`} style={block.style as any}>
+                        <div className="inline-block">
+                            {/* Placeholder for dynamic icon - normally would use a dynamic icon renderer */}
+                            <Sparkles size={block.style?.fontSize ? parseInt(block.style.fontSize as string) : 48} color={block.style?.color} />
                         </div>
+                    </div>
+                );
+
+            // --- FORM CONTAINER ---
+            case 'form':
+            case 'form-container' as any: // Cast because type might not be updated in TS yet
+                return (
+                    <div
+                        className={`relative w-full border border-dashed border-violet-200 bg-violet-50/10 rounded-xl p-4 min-h-[100px] ${!isPreviewMode ? 'hover:border-violet-400' : 'border-transparent'}`}
+                        style={block.style as any}
+                    >
+                        {/* Label */}
+                        {!isPreviewMode && (
+                            <div className="absolute top-0 right-0 bg-violet-100 text-violet-700 text-[9px] px-2 py-0.5 rounded-bl font-bold flex items-center gap-1 z-10 pointer-events-none">
+                                <FormInput size={10} />
+                                <span>Form</span>
+                            </div>
+                        )}
+
+                        {/* Recursive Row Renderer for Children */}
+                        {block.rows && block.rows.length > 0 ? (
+                            rowRendererProps ? (
+                                <RowRenderer {...rowRendererProps} rows={block.rows} />
+                            ) : <div>Missing Row Props provided to BlockRenderer</div>
+                        ) : (
+                            !isPreviewMode && (
+                                <div className="flex flex-col items-center justify-center p-6 text-violet-300">
+                                    <FormInput size={32} className="mb-2 opacity-50" />
+                                    <span className="text-xs">Drag Inputs & Buttons Here</span>
+                                </div>
+                            )
+                        )}
                     </div>
                 );
 
@@ -278,7 +286,7 @@ export const BlockRenderer = React.memo(({ block, isSelected, onSelect, onDelete
                     <div className="flex items-center justify-center gap-4 text-2xl font-mono font-bold py-4 dir-ltr" style={block.style as any}>
                         {[days, hours, mins, secs].map((t, i) => (
                             <div key={i} className="flex flex-col items-center">
-                                <span style={{ color: effectiveNumberColor }} className="p-3 bg-white/10 rounded-lg backdrop-blur mb-1 border border-white/20 min-w-[3rem] text-center">{t}</span>
+                                <span style={{ color: effectiveNumberColor }} className="p-3 bg-white/10 rounded-lg backdrop-blur mb-1 border border-white/20 min-w-12 text-center">{t}</span>
                                 <span style={{ color: effectiveLabelColor }} className="text-[10px] uppercase opacity-50">{[lDays, lHours, lMins, lSecs][i]}</span>
                             </div>
                         ))}
@@ -400,7 +408,7 @@ export const BlockRenderer = React.memo(({ block, isSelected, onSelect, onDelete
     };
 
     return (
-        <BlockWrapperComponent block={block} isSelected={isSelected} onSelect={onSelect} onDelete={onDelete}>
+        <BlockWrapperComponent block={block} isSelected={isSelected} onSelect={onSelect} onDelete={onDelete} isPreviewMode={isPreviewMode}>
             <ErrorBoundary fallback={
                 <div className="p-4 bg-gray-50 border border-gray-200 rounded text-center text-xs text-gray-500">
                     <p className="font-bold mb-1">تعذر تحميل العنصر</p>

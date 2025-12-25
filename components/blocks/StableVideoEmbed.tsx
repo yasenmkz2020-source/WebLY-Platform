@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import { Play } from 'lucide-react';
 
@@ -149,7 +151,7 @@ const VideoThumbnailOverlay = ({
                 <div className="absolute inset-0 rounded-inherit animate-ping opacity-20 bg-white" style={{ borderRadius: 'inherit' }} />
 
                 {/* Gloss effect */}
-                <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent rounded-t-inherit pointer-events-none" />
+                <div className="absolute top-0 left-0 right-0 h-1/2 bg-linear-to-b from-white/20 to-transparent rounded-t-inherit pointer-events-none" />
             </div>
         </div>
     );

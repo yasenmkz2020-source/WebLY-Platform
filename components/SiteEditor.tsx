@@ -1,47 +1,28 @@
-import React, { useState, useEffect, useRef } from 'react';
+
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import {
     Eye, Save, ArrowRight as ArrowRightIcon, ArrowLeft, Undo, Redo,
     Monitor, Smartphone, Tablet, X, Move, Trash2, Plus,
     Image as ImageIcon, Type, Link as LinkIcon, Box,
     CreditCard, LayoutGrid, Layout, CheckCircle, Clock, ShoppingCart,
-    Zap, Grid, Columns, Settings, Paintbrush, Sparkles, Video, Volume2, Minus, FormInput, PenTool, History, Play, TrendingUp, FileText,
-    List, ToggleLeft, Timer, Percent, MapPin, Code, Youtube, MessageSquare, Quote, ShieldCheck, ShoppingBag, MousePointerClick, ChevronDown, Award, Book, Mail, Globe, Palette, Layers, ChevronRight, MoreVertical, Loader2, Check
+    Zap, Grid, Columns, Settings, Paintbrush, Sparkles, Video, Volume2,
+    Minus, FormInput, PenTool, History, Play, TrendingUp, FileText,
+    List, ToggleLeft, Timer, Percent, MapPin, Code, Youtube, MessageSquare,
+    Quote, ShieldCheck, ShoppingBag, MousePointerClick, ChevronDown, Award,
+    Book, Mail, Globe, Palette, Layers, ChevronRight, MoreVertical, Loader2,
+    Check, Search, ChevronUp, Copy, Maximize2, Ban, EyeOff
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FunnelData, FunnelPage, FunnelSection, FunnelBlock, SavedBlock, FunnelRow, FunnelColumn, FunnelStyle } from '../types';
-import { FunnelAnalytics } from './FunnelAnalytics';
-import { SavedBlocksLibrary, saveToLibrary } from './SavedBlocksLibrary';
-import { FunnelHistoryPanel, saveHistorySnapshot } from './FunnelHistoryPanel';
+import { FunnelData, FunnelPage, FunnelSection, FunnelBlock, SavedBlock, FunnelRow, FunnelColumn, FunnelStyle } from './types';
 import { BlockRenderer } from './BlockRenderer';
-import { ColorPicker } from './ColorPicker';
-import { FloatingElementToolbar } from './FloatingElementToolbar';
 import { RowRenderer } from './RowRenderer';
-import { ErrorBoundary } from './ErrorBoundary';
+import { PropertiesPanel } from './editor/PropertiesPanel';
 import { toast } from 'sonner';
 
 // ------------------------------------------------------------------
 // UTILS
 // ------------------------------------------------------------------
-const DebouncedInput = ({ value, onChange, ...props }: any) => {
-    const [localValue, setLocalValue] = useState(value);
-
-    useEffect(() => {
-        setLocalValue(value);
-    }, [value]);
-
-    useEffect(() => {
-        const handler = setTimeout(() => {
-            if (localValue !== value) {
-                onChange(localValue);
-            }
-        }, 500);
-        return () => clearTimeout(handler);
-    }, [localValue, onChange, value]);
-
-    return <input {...props} value={localValue} onChange={e => setLocalValue(e.target.value)} />;
-};
-
 const generateId = () => Math.random().toString(36).substr(2, 9);
 
 // Factory for creating new elements
@@ -52,7 +33,7 @@ const createElement = (type: string): any => {
         case 'section':
             return {
                 id: generateId(),
-                type: 'section', // 'section' or specific type like 'hero'
+                type: 'section',
                 style: { paddingY: 'lg', backgroundColor: '#ffffff' },
                 rows: [],
                 content: {}
@@ -75,7 +56,17 @@ const createElement = (type: string): any => {
         case 'button':
             return { id: generateId(), type: 'button', content: { text: 'اضغط هنا', align: 'center', width: 'auto' }, style: { ...baseStyle, backgroundColor: '#7c3aed', color: '#fff', padding: '10px 20px', borderRadius: '5px' } };
         case 'image':
-            return { id: generateId(), type: 'image', content: { url: 'https://placehold.co/600x400', align: 'center' }, style: { ...baseStyle, width: '100%' } };
+            return { id: generateId(), type: 'image', content: { url: '', align: 'center' }, style: { ...baseStyle, width: '100%' } }; // Empty URL for placeholder
+        case 'video':
+            return { id: generateId(), type: 'video', content: { url: 'https://www.youtube.com/watch?v=ScMzIvxBSi4', align: 'center' }, style: { ...baseStyle, width: '100%' } };
+        case 'form':
+            return {
+                id: generateId(),
+                type: 'form',
+                style: { ...baseStyle, padding: '20px' },
+                rows: [], // Form acts as nested container
+                content: {}
+            };
         default:
             // Fallback for generic blocks
             return { id: generateId(), type, content: { text: 'New Element' }, style: { ...baseStyle } };
@@ -93,13 +84,53 @@ const DraggableItem = ({ type, label, icon, isSection }: { type: string, label: 
                 e.dataTransfer.setData('dragType', type);
                 e.dataTransfer.effectAllowed = 'copy';
             }}
-            className={`flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-violet-50 dark:hover:bg-gray-700/50 cursor-grab group transition-colors ${isSection ? 'bg-gray-50 dark:bg-gray-900' : 'bg-white dark:bg-gray-800'}`}
+            className={`
+                flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-violet-300
+                hover:shadow-md hover:shadow-violet-100 cursor-grab group transition-all bg-white select-none
+                active:cursor-grabbing active:scale-95
+            `}
         >
-            <div className="text-gray-400 group-hover:text-violet-600">{icon}</div>
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</span>
+            <div className={`
+                w-8 h-8 rounded-md flex items-center justify-center transition-colors
+                ${isSection ? 'bg-indigo-50 text-indigo-600' : 'bg-slate-50 text-slate-500 group-hover:bg-violet-50 group-hover:text-violet-600'}
+            `}>
+                {icon}
+            </div>
+            <span className="text-sm font-medium text-slate-700 group-hover:text-violet-700">{label}</span>
         </div>
     );
 };
+
+const AccordionItem = ({ title, children, defaultOpen = false }: { title: string, children: React.ReactNode, defaultOpen?: boolean }) => {
+    const [isOpen, setIsOpen] = useState(defaultOpen);
+    return (
+        <div className="border border-slate-200 rounded-lg overflow-hidden mb-3 bg-white">
+            <button
+                onClick={() => setIsOpen(!isOpen)}
+                className="w-full flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 transition-colors"
+            >
+                <span className="font-bold text-slate-700 text-sm">{title}</span>
+                <ChevronDown size={16} className={`text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+            </button>
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.div
+                        initial={{ height: 0 }}
+                        animate={{ height: "auto" }}
+                        exit={{ height: 0 }}
+                        className="overflow-hidden"
+                    >
+                        <div className="p-3 bg-white border-t border-slate-100">
+                            <div className="grid grid-cols-2 gap-2">
+                                {children}
+                            </div>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    )
+}
 
 // ------------------------------------------------------------------
 // SITE EDITOR TYPES
@@ -126,8 +157,11 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
     const [site, setSite] = useState<SiteData>(initialSite);
     const [activePageId, setActivePageId] = useState<string>(site.pages[0]?.id);
     const [viewDevice, setViewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-    const [activeLeftTab, setActiveLeftTab] = useState<'pages' | 'elements' | 'popups' | 'settings'>('elements');
+    const [activeLeftTab, setActiveLeftTab] = useState<'elements' | 'pages' | 'popups' | 'settings'>('elements');
     const [isPreviewMode, setIsPreviewMode] = useState(false);
+
+    // Filter/Search State
+    const [elementSearch, setElementSearch] = useState('');
 
     // Actions State
     const [isSaving, setIsSaving] = useState(false);
@@ -142,38 +176,202 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
 
     // Hover State
     const [hoveringElement, setHoveringElement] = useState<any>(null);
-    const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     // Computed
     const activePage = site.pages.find(p => p.id === activePageId) || site.pages[0];
+    const isSelectionActive = selectedBlockId || selectedRowId || selectedSectionId;
 
     // --- METHODS ---
 
+    // Find the currently selected element object from the state
+    const getSelectedElement = useMemo(() => {
+        if (!isSelectionActive) return null;
+
+        // Traverse helper
+        const findInRows = (rows: FunnelRow[]): any => {
+            for (const row of rows) {
+                if (selectedRowId === row.id && !selectedBlockId && !selectedColumnId) return row;
+                for (const col of row.columns) {
+                    // Columns aren't currently editable directly in properties per se, but blocks are
+                    if (col.blocks) {
+                        const foundBlock = col.blocks.find(b => b.id === selectedBlockId);
+                        if (foundBlock) return foundBlock;
+
+                        // Check recursive structures (like Form or Nested Group)
+                        for (const b of col.blocks) {
+                            if (b.rows) {
+                                const deep = findInRows(b.rows);
+                                if (deep) return deep;
+                            }
+                        }
+                    }
+                }
+            }
+            return null;
+        };
+
+        const findInSection = (section: FunnelSection): any => {
+            if (selectedSectionId === section.id && !selectedRowId) return section;
+            return section.rows ? findInRows(section.rows) : null;
+        };
+
+        // Scope Search
+        if (isGlobalSelection === 'header') return findInSection(site.header);
+        if (isGlobalSelection === 'footer') return findInSection(site.footer);
+
+        // Page Scope
+        // 1. Check direct page sections
+        if (activePage.sections) {
+            for (const sec of activePage.sections) {
+                const res = findInSection(sec);
+                if (res) return res;
+            }
+        }
+
+        return null;
+    }, [isSelectionActive, selectedSectionId, selectedRowId, selectedBlockId, isGlobalSelection, site, activePage]);
+
+
+    const handleElementUpdate = (updates: any) => {
+        // Fix: isSelectedElement typo -> selectedElement
+        if (!selectedElement) return;
+
+        // Recursive helper to traverse and update
+        const recursiveDeepUpdate = (nodes: any[], targetId: string, payload: any): any[] => {
+            return nodes.map((node) => {
+                // 1. Match Found
+                if (node.id === targetId) {
+                    const updatedNode = { ...node, ...payload };
+                    // Handle deep merges if specific keys are provided
+                    if (payload.style && node.style) {
+                        updatedNode.style = { ...node.style, ...payload.style };
+                    }
+                    if (payload.content && node.content) {
+                        updatedNode.content = { ...node.content, ...payload.content };
+                    }
+                    return updatedNode;
+                }
+
+                // 2. Traverse Children
+                const newNode = { ...node };
+                if (newNode.sections) newNode.sections = recursiveDeepUpdate(newNode.sections, targetId, payload);
+                if (newNode.rows) newNode.rows = recursiveDeepUpdate(newNode.rows, targetId, payload);
+                if (newNode.columns) newNode.columns = recursiveDeepUpdate(newNode.columns, targetId, payload);
+                if (newNode.blocks) newNode.blocks = recursiveDeepUpdate(newNode.blocks, targetId, payload);
+
+                // Nested groups
+                if (newNode.type === 'nested_group' && newNode.rows) {
+                    newNode.rows = recursiveDeepUpdate(newNode.rows, targetId, payload);
+                }
+
+                return newNode;
+            });
+        };
+
+        // Scope Selection
+        const newSite = { ...site };
+        const targetId = selectedElement.id;
+
+        if (isGlobalSelection === 'header') {
+            if (newSite.header.rows) {
+                newSite.header.rows = recursiveDeepUpdate(newSite.header.rows, targetId, updates);
+            }
+        } else if (isGlobalSelection === 'footer') {
+            if (newSite.footer.rows) {
+                newSite.footer.rows = recursiveDeepUpdate(newSite.footer.rows, targetId, updates);
+            }
+        } else {
+            // Update Active Page Only
+            const pIndex = newSite.pages.findIndex(p => p.id === activePageId);
+            if (pIndex !== -1) {
+                const newPage = { ...newSite.pages[pIndex] };
+                if (newPage.sections) {
+                    newPage.sections = recursiveDeepUpdate(newPage.sections, targetId, updates);
+                }
+                newSite.pages[pIndex] = newPage;
+            }
+        }
+
+        setSite(newSite);
+    };
+
+    const handleDeleteElement = () => {
+        if (!confirm('هل أنت متأكد من حذف هذا العنصر؟')) return;
+
+        const recursivelyDelete = (items: any[], idToDelete: string): any[] => {
+            return items.map(item => {
+                if (item.id === idToDelete) return null; // Mark for deletion
+
+                // Traverse down
+                const newItem = { ...item };
+                if (newItem.sections) newItem.sections = recursivelyDelete(newItem.sections, idToDelete);
+                if (newItem.rows) newItem.rows = recursivelyDelete(newItem.rows, idToDelete);
+                if (newItem.columns) newItem.columns = newItem.columns.map((c: any) => ({ ...c, blocks: recursivelyDelete(c.blocks || [], idToDelete) }));
+                // Handle form/nested
+                if (newItem.blocks) newItem.blocks = recursivelyDelete(newItem.blocks, idToDelete);
+
+                return newItem;
+            }).filter(i => i !== null);
+        };
+
+        // Scope
+        const newSite = { ...site };
+        if (isGlobalSelection === 'header') {
+            // Cannot delete global section itself effectively here, logic handles rows/blocks
+            // If selectedSectionId === header.id, we don't delete header, we just clear selection usually.
+            if (selectedSectionId === site.header.id && !selectedRowId) {
+                toast.error('لا يمكن حذف الرأس العام');
+                return;
+            }
+            newSite.header.rows = recursivelyDelete(newSite.header.rows || [], selectedRowId || selectedBlockId || '');
+        } else if (isGlobalSelection === 'footer') {
+            if (selectedSectionId === site.footer.id && !selectedRowId) {
+                toast.error('لا يمكن حذف التذييل العام');
+                return;
+            }
+            newSite.footer.rows = recursivelyDelete(newSite.footer.rows || [], selectedRowId || selectedBlockId || '');
+        } else {
+            const pIndex = newSite.pages.findIndex(p => p.id === activePageId);
+            if (pIndex !== -1) {
+                const newPage = { ...newSite.pages[pIndex] };
+                if (selectedSectionId && !selectedRowId) {
+                    newPage.sections = newPage.sections.filter(s => s.id !== selectedSectionId);
+                } else {
+                    newPage.sections = recursivelyDelete(newPage.sections, selectedRowId || selectedBlockId || '');
+                }
+                newSite.pages[pIndex] = newPage;
+            }
+        }
+
+        setSite(newSite);
+        clearSelection();
+        toast.success('تم الحذف');
+    };
+
+    const selectedElement = getSelectedElement;
+
     // 1. Handle Drop logic
-    const handleDrop = (e: React.DragEvent, targetSectionId?: string, targetRowId?: string, targetColumnId?: string) => {
+    const handleDrop = (e: React.DragEvent, targetSectionId?: string, targetRowId?: string, targetColumnId?: string, isGlobalZone: 'header' | 'footer' | 'content' | null = null) => {
         e.preventDefault();
         e.stopPropagation();
         const type = e.dataTransfer.getData('dragType');
         if (!type) return;
 
-        console.log(`Dropping ${type} -> Section: ${targetSectionId}, Row: ${targetRowId}, Col: ${targetColumnId}`);
+        console.log(`Dropping ${type}. GlobalZone: ${isGlobalZone}. TargetSection: ${targetSectionId}, Row: ${targetRowId}, Col: ${targetColumnId}`);
 
         const newElement = createElement(type);
         const newSite = { ...site };
 
-        // Helper to find context
-        let currentSections: FunnelSection[] = [];
-
-        if (isGlobalSelection === 'header') {
-            currentSections = [newSite.header];
-        } else if (isGlobalSelection === 'footer') {
-            currentSections = [newSite.footer];
+        // Helper to find context (updated to handle global zones properly)
+        // Determine context
+        if (isGlobalSelection === 'header' || isGlobalZone === 'header' || targetSectionId === newSite.header.id) {
+            // Header context
+        } else if (isGlobalSelection === 'footer' || isGlobalZone === 'footer' || targetSectionId === newSite.footer.id) {
+            // Footer context
         } else {
-            // Active Page
-            const pIndex = newSite.pages.findIndex(p => p.id === activePageId);
-            if (pIndex === -1) return;
-            currentSections = newSite.pages[pIndex].sections;
+            // Active Page context
         }
+
 
         // --- SCENARIO A: Drop Block into Column ---
         if (targetColumnId && targetRowId && targetSectionId) {
@@ -196,9 +394,13 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                 }
             };
 
-            if (isGlobalSelection === 'header') visitSection(newSite.header);
-            else if (isGlobalSelection === 'footer') visitSection(newSite.footer);
-            else currentSections.forEach(visitSection);
+            // We must traverse ALL potential places because targetSectionId is unique
+            if (newSite.header.id === targetSectionId) visitSection(newSite.header);
+            else if (newSite.footer.id === targetSectionId) visitSection(newSite.footer);
+            else {
+                const pIndex = newSite.pages.findIndex(p => p.id === activePageId);
+                if (pIndex !== -1) newSite.pages[pIndex].sections.forEach(visitSection);
+            }
 
             if (dropped) {
                 toast.success('تمت إضافة العنصر');
@@ -218,9 +420,12 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                 }
             };
 
-            if (isGlobalSelection === 'header' && newSite.header.id === targetSectionId) visitSection(newSite.header);
-            else if (isGlobalSelection === 'footer' && newSite.footer.id === targetSectionId) visitSection(newSite.footer);
-            else currentSections.forEach(visitSection);
+            if (newSite.header.id === targetSectionId) visitSection(newSite.header);
+            else if (newSite.footer.id === targetSectionId) visitSection(newSite.footer);
+            else {
+                const pIndex = newSite.pages.findIndex(p => p.id === activePageId);
+                if (pIndex !== -1) newSite.pages[pIndex].sections.forEach(visitSection);
+            }
 
             if (dropped) {
                 toast.success('تمت إضافة الصف');
@@ -229,34 +434,105 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
             }
         }
 
-        // --- SCENARIO C: Drop New Section on Canvas (Main Page Only) ---
-        if (!targetSectionId && (type === 'section' || type === 'row')) {
+        // --- SCENARIO C: Drop New Section on Canvas (or Row implicitly wrapping) ---
+        // This usually happens when dropping on the general canvas or zone empty area
+        if (!targetSectionId || (isGlobalZone && !targetSectionId)) {
 
-            // If dropping a 'row' on canvas root, wrap it in a section first
-            let sectionToAdd = newElement;
-            if (type === 'row') {
+            // Auto-wrapping Logic
+            let sectionToAdd: FunnelSection | any = newElement;
+
+            // 1. If dropping a basic element (not section/row), wrap it in Section > Row > Column
+            if (type !== 'section' && type !== 'row') {
+                const wrapperSection = createElement('section');
+                const wrapperRow = createElement('row');
+                // createElement('row') ensures columns[0] exists
+                if (wrapperRow.columns && wrapperRow.columns.length > 0) {
+                    wrapperRow.columns[0].blocks.push(newElement);
+                }
+                wrapperSection.rows.push(wrapperRow);
+
+                sectionToAdd = wrapperSection;
+
+                // Auto-select the newly created element for immediate editing
+                // We need to wait for state update, but we can set the IDs now since we generated them
+                setTimeout(() => {
+                    setSelectedSectionId(wrapperSection.id);
+                    setSelectedRowId(wrapperRow.id);
+                    setSelectedBlockId(newElement.id);
+                }, 100);
+
+                toast.success('تم إنشاء قسم جديد وتغليف العنصر تلقائياً');
+            }
+            // 2. If dropping a Row, wrap in Section
+            else if (type === 'row') {
                 const wrapper = createElement('section');
                 wrapper.rows.push(newElement);
                 sectionToAdd = wrapper;
+                toast.success('تم إضافة صف جديد');
+            }
+            else {
+                // It is a Section
+                toast.success('تم إضافة قسم جديد');
             }
 
-            // Add to Active Page
+            if (isGlobalZone === 'header') {
+                // Header/Footer are existing sections, so we append ROWS to them.
+                // We cannot append a SECTION to a SECTION.
+                // We only allow adding Rows or Elements (wrapped in rows) to Header/Footer.
+
+                if (type === 'section') {
+                    toast.error('الرأس (Header) هو قسم بحد ذاته. الرجاء إضافة صفوف (Rows) أو عناصر بداخله.');
+                    return;
+                }
+
+                let rowToAdd = newElement;
+
+                // If it was a basic element, we wrapped it in Sec->Row. We need that Row.
+                if (type !== 'row' && type !== 'section') {
+                    // We used the logic above to make 'sectionToAdd'.
+                    // sectionToAdd is the wrapper section.
+                    // The row is sectionToAdd.rows[0].
+                    rowToAdd = sectionToAdd.rows[0];
+                }
+
+                if (!newSite.header.rows) newSite.header.rows = [];
+                newSite.header.rows.push(rowToAdd);
+                setSite(newSite);
+                return;
+            }
+
+            if (isGlobalZone === 'footer') {
+                if (type === 'section') {
+                    toast.error('التذييل (Footer) هو قسم بحد ذاته. الرجاء إضافة صفوف (Rows) أو عناصر بداخله.');
+                    return;
+                }
+
+                let rowToAdd = newElement;
+                if (type !== 'row' && type !== 'section') {
+                    rowToAdd = sectionToAdd.rows[0];
+                }
+
+                if (!newSite.footer.rows) newSite.footer.rows = [];
+                newSite.footer.rows.push(rowToAdd);
+                setSite(newSite);
+                return;
+            }
+
+            // Normal Page Content
             const pIndex = newSite.pages.findIndex(p => p.id === activePageId);
             if (pIndex !== -1) {
                 newSite.pages[pIndex].sections.push(sectionToAdd);
                 setSite(newSite);
-                toast.success('تمت إضافة قسم جديد');
             }
             return;
         }
 
-        toast.error('يجب إضافة قسم أولاً (Section) قبل إضافة العناصر، أو الإفلات داخل قسم موجود.');
+        toast.error('حدث خطأ أثناء الإفلات. تأكد من المكان الصحيح.');
     };
 
     // 2. Actions
     const handleSaveAction = async () => {
         setIsSaving(true);
-        // Simulate API
         setTimeout(() => {
             onSave(site);
             setIsSaving(false);
@@ -267,26 +543,41 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
     const handlePreviewAction = () => {
         const previewWindow = window.open('', '_blank');
         if (previewWindow) {
-            previewWindow.document.write(`
-                <html dir="rtl">
-                    <head><title>معاينة الموقع</title><style>body { font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; background: #f0f0f0; }</style></head>
-                    <body>
-                        <div style="text-align: center;">
-                            <h1>وضع المعاينة (تجريبي)</h1>
-                            <p>يتم عرض الصفحة: <strong>${activePage.name}</strong></p>
-                            <p style="color: #666;">سيتم عرض المحتوى الحقيقي هنا قريباً.</p>
-                        </div>
-                    </body>
-                </html>
-            `);
-            toast.info('تم فتح المعاينة في تبويب جديد');
+            previewWindow.document.write('<h1>Preview Loading...</h1>');
+            toast.info('تم فتح المعاينة');
         }
     };
 
+
     const handlePublishAction = () => {
         setIsPublished(true);
+        // Simulate Save
+        onSave(site);
+
+        // Show Success
+        toast.custom((t) => (
+            <div className="bg-white border-2 border-green-500 rounded-xl p-4 shadow-2xl flex items-start gap-4 max-w-md animate-in fade-in slide-in-from-top-5">
+                <div className="bg-green-100 p-2 rounded-full text-green-600">
+                    <CheckCircle size={32} />
+                </div>
+                <div>
+                    <h3 className="font-bold text-lg mb-1">مبروك! موقعك منشور الآن</h3>
+                    <p className="text-gray-500 text-sm mb-3">يمكن للزوار الآن الوصول إلى موقعك عبر الرابط التالي:</p>
+                    <div className="bg-gray-50 p-2 rounded border border-gray-200 text-xs font-mono text-gray-600 mb-3 break-all">
+                        https://webly.ly/preview/{site.id || 'demo'}
+                    </div>
+                    <div className="flex gap-2">
+                        <Link href={`/preview/${site.id || 'demo'}`} target="_blank" className="bg-violet-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-violet-700 flex items-center gap-2">
+                            <ArrowRightIcon size={14} />
+                            زيارة الموقع
+                        </Link>
+                        <button onClick={() => toast.dismiss(t)} className="text-gray-400 hover:text-gray-600 px-3 py-2 text-xs font-bold">إغلاق</button>
+                    </div>
+                </div>
+            </div>
+        ), { duration: 10000 }); // Long duration
+
         onPublish();
-        toast.success('تم نشر الموقع بنجاح! 🚀');
     };
 
     // 3. Page Management
@@ -303,35 +594,43 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
     };
 
     const deletePage = (pageId: string) => {
-        // Guard: Cannot delete the only page
         if (site.pages.length <= 1) {
-            toast.error('لا يمكن حذف الصفحة الوحيدة في الموقع');
+            toast.error('لا يمكن حذف الصفحة الوحيدة');
             return;
         }
-
-        // Assume first page is Home and protected
         const pageIndex = site.pages.findIndex(p => p.id === pageId);
         if (pageIndex === 0) {
             toast.error('لا يمكن حذف الصفحة الرئيسية');
             return;
         }
-
-        if (!confirm('هل أنت متأكد من حذف هذه الصفحة؟')) return;
+        if (!confirm('هل أنت متأكد؟')) return;
 
         const newPages = site.pages.filter(p => p.id !== pageId);
         setSite(prev => ({ ...prev, pages: newPages }));
-
-        // If we deleted the active page, switch to home
-        if (activePageId === pageId) {
-            setActivePageId(newPages[0].id);
-        }
+        if (activePageId === pageId) setActivePageId(newPages[0].id);
         toast.success('تم حذف الصفحة');
     };
 
     const switchPage = (id: string) => {
         setActivePageId(id);
-        setSelectedSectionId(null);
+        clearSelection();
+    };
+
+    const togglePageSetting = (pageId: string, setting: 'hideHeader' | 'hideFooter') => {
+        const newPages = site.pages.map(p => {
+            if (p.id === pageId) {
+                return { ...p, [setting]: !p[setting] };
+            }
+            return p;
+        });
+        setSite({ ...site, pages: newPages });
+    };
+
+    const clearSelection = () => {
         setSelectedBlockId(null);
+        setSelectedSectionId(null);
+        setSelectedRowId(null);
+        setSelectedColumnId(null);
         setIsGlobalSelection(null);
     };
 
@@ -339,31 +638,52 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
     // --- RENDERERS ---
 
     const renderHeaderFooter = (section: FunnelSection, type: 'header' | 'footer') => {
+        const isHidden = type === 'header' ? activePage.hideHeader : activePage.hideFooter;
+        if (isHidden) {
+            return (
+                <div className="w-full h-8 bg-stripes-gray opacity-50 flex items-center justify-center text-[10px] text-slate-400 select-none border-y border-slate-200">
+                    <EyeOff size={12} className="mr-2" />
+                    {type === 'header' ? 'الرأس مخفي في هذه الصفحة' : 'التذييل مخفي في هذه الصفحة'}
+                </div>
+            )
+        }
+
         const isSelected = isGlobalSelection === type;
 
         return (
             <div
-                className={`relative group w-full transition-all border-b border-gray-100/50
+                className={`
+                    relative group w-full transition-all border-b border-gray-100/50
                     ${isSelected ? 'outline-2 outline-orange-500 z-10' : 'hover:outline-2 hover:outline-orange-200'}
                 `}
                 onClick={(e) => {
                     e.stopPropagation();
                     setIsGlobalSelection(type);
                     setSelectedSectionId(section.id);
+                    toast.info(
+                        type === 'header' ? 'تنبيه: أنت تعدل رأس الصفحة العام' : 'تنبيه: أنت تعدل تذييل الصفحة العام',
+                        { description: 'التغييرات هنا ستؤثر على كل صفحات الموقع.' }
+                    );
                 }}
                 onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
-                onDrop={(e) => handleDrop(e, section.id)} // Allow dropping rows directly if valid
+                onDrop={(e) => handleDrop(e, section.id, undefined, undefined, type)}
             >
-                {/* Global Label */}
-                <div className="absolute top-0 right-1/2 translate-x-1/2 -translate-y-full bg-orange-500 text-white text-[10px] px-3 py-1 rounded-t opacity-0 group-hover:opacity-100 transition-opacity z-20 pointer-events-none font-bold shadow-sm">
-                    قسم عام (Global {type === 'header' ? 'Header' : 'Footer'})
+                {/* Global Label Tag */}
+                <div className={`
+                    absolute top-0 right-4 -translate-y-px bg-orange-500 text-white text-[10px] px-3 py-1 rounded-b-md shadow-sm z-20 font-bold flex items-center gap-1
+                    transition-transform duration-200
+                    ${isSelected || isGlobalSelection === type ? 'translate-y-0' : '-translate-y-full group-hover:translate-y-0'}
+                `}>
+                    <Globe size={10} />
+                    {type === 'header' ? 'رأس الصفحة (عام)' : 'تذييل الصفحة (عام)'}
                 </div>
 
-                <div className="min-h-[100px] bg-white relative">
-                    {/* Placeholder Content if empty */}
+                <div className="min-h-[100px] relative bg-white">
                     {(!section.rows || section.rows.length === 0) ? (
-                        <div className="flex items-center justify-center h-[100px] border-2 border-dashed border-gray-200 rounded-lg text-gray-400 text-sm m-4">
-                            {type === 'header' ? 'Header Area (Drop Row Here)' : 'Footer Area (Drop Row Here)'}
+                        <div className="flex flex-col items-center justify-center h-[120px] border-2 border-dashed border-orange-200/50 rounded-lg m-4 bg-orange-50/50 text-orange-400 text-sm gap-2">
+                            <Layout size={24} className="opacity-50" />
+                            <span>{type === 'header' ? 'منطقة الرأس (Global Header)' : 'منطقة التذييل (Global Footer)'}</span>
+                            <span className="text-xs opacity-70">اسحب "صف" (Row) هنا لإضافة محتوى</span>
                         </div>
                     ) : (
                         <RowRenderer
@@ -379,7 +699,7 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                             onSelectColumn={(e, cId) => setSelectedColumnId(cId)}
                             onSelectBlock={(e, bId) => setSelectedBlockId(bId)}
                             onDeleteBlock={() => { }}
-                            onDrop={handleDrop}
+                            onDrop={(e, sid, rid, cid) => handleDrop(e, sid || section.id, rid, cid, type)}
                         />
                     )}
                 </div>
@@ -388,153 +708,119 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
     };
 
     const renderRightSidebar = () => {
-        // Contextual: Show Properties if an element is selected
-        if (selectedBlockId || selectedSectionId || selectedRowId) {
+        // --- 1. PROPERTIES MODE ---
+        if (isSelectionActive && selectedElement) {
+            const type = selectedBlockId ? 'block' : selectedRowId ? 'row' : 'section';
+
             return (
-                <div className="w-[300px] bg-white border-r border-gray-200 flex flex-col h-full dark:bg-gray-800 dark:border-gray-700 overflow-hidden shrink-0 z-20 shadow-xl">
-                    <div className="flex items-center gap-2 p-4 border-b border-gray-100 bg-slate-50">
-                        <button
-                            onClick={() => {
-                                setSelectedBlockId(null);
-                                setSelectedRowId(null);
-                                setSelectedSectionId(null);
-                            }}
-                            className="p-1 hover:bg-slate-200 rounded text-slate-500"
-                        >
-                            <ArrowLeft size={18} />
-                        </button>
-                        <span className="font-bold text-slate-700 text-sm">خصائص العنصر</span>
-                    </div>
-                    <div className="p-4 flex-1 overflow-y-auto">
-                        <div className="bg-blue-50 text-blue-800 p-4 rounded-lg text-sm mb-4">
-                            <h4 className="font-bold mb-1">الإعدادات (Live Mock)</h4>
-                            <p>هنا تظهر إعدادات العنصر المحدد.</p>
-                            <div className="mt-2 text-xs font-mono bg-blue-100/50 p-2 rounded">
-                                ID: {selectedBlockId || selectedRowId || selectedSectionId}
-                            </div>
-                        </div>
-                        {/* Mock Controls */}
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-xs font-bold text-slate-500 mb-1">الهوامش (Padding)</label>
-                                <input type="range" className="w-full accent-violet-600" />
-                            </div>
-                            <div>
-                                <label className="block text-xs font-bold text-slate-500 mb-1">اللون الخلفي</label>
-                                <div className="flex gap-2">
-                                    <div className="w-6 h-6 rounded-full bg-red-500 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 cursor-pointer"></div>
-                                    <div className="w-6 h-6 rounded-full bg-blue-500 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 cursor-pointer"></div>
-                                    <div className="w-6 h-6 rounded-full bg-green-500 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 cursor-pointer"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )
+                <PropertiesPanel
+                    element={selectedElement}
+                    elementType={type}
+                    onUpdate={handleElementUpdate}
+                    onClose={clearSelection}
+                    onDelete={handleDeleteElement}
+                />
+            );
         }
 
+        // --- 2. MAIN TABS MODE ---
         return (
-            <div className="w-[300px] bg-white border-r border-gray-200 flex flex-col h-full dark:bg-gray-800 dark:border-gray-700 overflow-hidden shrink-0 z-20">
-                {/* Tabs */}
-                <div className="flex border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 sticky top-0 z-10">
-                    <button onClick={() => setActiveLeftTab('elements')} className={`flex-1 py-3 flex flex-col items-center gap-1 border-b-2 transition-colors ${activeLeftTab === 'elements' ? 'border-violet-600 text-violet-600 bg-white' : 'border-transparent text-gray-500 hover:bg-gray-100'}`}>
-                        <Box size={18} />
-                        <span className="text-[10px] font-bold">العناصر</span>
-                    </button>
-                    <button onClick={() => setActiveLeftTab('pages')} className={`flex-1 py-3 flex flex-col items-center gap-1 border-b-2 transition-colors ${activeLeftTab === 'pages' ? 'border-violet-600 text-violet-600 bg-white' : 'border-transparent text-gray-500 hover:bg-gray-100'}`}>
-                        <FileText size={18} />
-                        <span className="text-[10px] font-bold">الصفحات</span>
-                    </button>
-                    <button onClick={() => setActiveLeftTab('popups')} className={`flex-1 py-3 flex flex-col items-center gap-1 border-b-2 transition-colors ${activeLeftTab === 'popups' ? 'border-violet-600 text-violet-600 bg-white' : 'border-transparent text-gray-500 hover:bg-gray-100'}`}>
-                        <MessageSquare size={18} />
-                        <span className="text-[10px] font-bold">النوافذ</span>
-                    </button>
-                    <button onClick={() => setActiveLeftTab('settings')} className={`flex-1 py-3 flex flex-col items-center gap-1 border-b-2 transition-colors ${activeLeftTab === 'settings' ? 'border-violet-600 text-violet-600 bg-white' : 'border-transparent text-gray-500 hover:bg-gray-100'}`}>
-                        <Settings size={18} />
-                        <span className="text-[10px] font-bold">الإعدادات</span>
-                    </button>
+            <div className="w-[320px] bg-white border-r border-gray-200 flex flex-col h-full overflow-hidden shrink-0 z-20">
+                {/* Fixed Sticky Tabs */}
+                <div className="flex bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
+                    {['elements', 'pages', 'popups', 'settings'].map(tab => (
+                        <button
+                            key={tab}
+                            onClick={() => setActiveLeftTab(tab as any)}
+                            className={`flex-1 py-4 flex flex-col items-center gap-1.5 transition-all relative
+                                ${activeLeftTab === tab ? 'text-violet-600 bg-violet-50/50' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'}
+                            `}
+                        >
+                            {tab === 'elements' && <Box size={20} />}
+                            {tab === 'pages' && <Layers size={20} />}
+                            {tab === 'popups' && <MessageSquare size={20} />}
+                            {tab === 'settings' && <Settings size={20} />}
+                            <span className="text-[11px] font-bold">
+                                {tab === 'elements' ? 'العناصر' : tab === 'pages' ? 'الصفحات' : tab === 'popups' ? 'النوافذ' : 'الإعدادات'}
+                            </span>
+                            {activeLeftTab === tab && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-violet-600"></span>}
+                        </button>
+                    ))}
                 </div>
 
-                {/* Content */}
-                <div className="flex-1 overflow-y-auto p-4 bg-slate-50/50">
+                {/* Tab Content Area */}
+                <div className="flex-1 overflow-y-auto bg-slate-50 p-4 custom-scrollbar">
 
-                    {/* 1. ELEMENTS TAB (The Core) */}
+                    {/* A. ELEMENTS TAB */}
                     {activeLeftTab === 'elements' && (
-                        <div className="space-y-6">
-                            {/* Layout Group */}
-                            <div>
-                                <h4 className="text-xs font-bold text-slate-400 uppercase mb-3 px-1">التخطيط (Layout)</h4>
-                                <div className="grid grid-cols-2 gap-2">
-                                    <DraggableItem type="section" label="قسم" icon={<Layout size={18} />} isSection />
-                                    <DraggableItem type="row" label="صف" icon={<Columns size={18} />} isSection />
-                                </div>
+                        <div className="space-y-4 animate-in fade-in slide-in-from-left-2 duration-300">
+                            {/* Search */}
+                            <div className="relative mb-2">
+                                <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                                <input
+                                    type="text"
+                                    placeholder="بحث عن عنصر..."
+                                    value={elementSearch}
+                                    onChange={(e) => setElementSearch(e.target.value)}
+                                    className="w-full pl-4 pr-9 py-2.5 rounded-lg border border-slate-200 text-sm focus:border-violet-500 outline-none"
+                                />
                             </div>
-
-                            {/* Text Group */}
-                            <div>
-                                <h4 className="text-xs font-bold text-slate-400 uppercase mb-3 px-1">النصوص</h4>
-                                <div className="grid grid-cols-2 gap-2">
-                                    <DraggableItem type="text" label="نص" icon={<Type size={18} />} />
-                                    <DraggableItem type="headline" label="عنوان" icon={<Type size={22} />} />
-                                    <DraggableItem type="paragraph" label="فقرة" icon={<FileText size={18} />} />
-                                    <DraggableItem type="list" label="قائمة" icon={<List size={18} />} />
-                                </div>
-                            </div>
-
-                            {/* Media Group */}
-                            <div>
-                                <h4 className="text-xs font-bold text-slate-400 uppercase mb-3 px-1">الوسائط</h4>
-                                <div className="grid grid-cols-2 gap-2">
-                                    <DraggableItem type="image" label="صورة" icon={<ImageIcon size={18} />} />
-                                    <DraggableItem type="video" label="فيديو" icon={<Video size={18} />} />
-                                    <DraggableItem type="audio" label="صوت" icon={<Volume2 size={18} />} />
-                                </div>
-                            </div>
-
-                            {/* Forms & Actions */}
-                            <div>
-                                <h4 className="text-xs font-bold text-slate-400 uppercase mb-3 px-1">التفاعل</h4>
-                                <div className="grid grid-cols-2 gap-2">
-                                    <DraggableItem type="button" label="زر" icon={<MousePointerClick size={18} />} />
-                                    <DraggableItem type="form" label="نموذج" icon={<FormInput size={18} />} />
-                                    <DraggableItem type="input" label="حقل إدخال" icon={<PenTool size={18} />} />
-                                </div>
-                            </div>
+                            <AccordionItem title="التخطيط (Layout)" defaultOpen={true}>
+                                <DraggableItem type="section" label="قسم" icon={<Layout size={18} />} isSection />
+                                <DraggableItem type="row" label="صف" icon={<Columns size={18} />} isSection />
+                            </AccordionItem>
+                            <AccordionItem title="النصوص والوسائط" defaultOpen={true}>
+                                <DraggableItem type="headline" label="عنوان" icon={<Type size={22} />} />
+                                <DraggableItem type="text" label="نص" icon={<Type size={18} />} />
+                                <DraggableItem type="image" label="صورة" icon={<ImageIcon size={18} />} />
+                                <DraggableItem type="video" label="فيديو" icon={<Video size={18} />} />
+                            </AccordionItem>
+                            <AccordionItem title="التفاعل" defaultOpen={false}>
+                                <DraggableItem type="button" label="زر" icon={<MousePointerClick size={18} />} />
+                                <DraggableItem type="form" label="نموذج" icon={<FormInput size={18} />} />
+                            </AccordionItem>
                         </div>
                     )}
 
-                    {/* 2. PAGES TAB */}
+                    {/* B. PAGES TAB */}
                     {activeLeftTab === 'pages' && (
-                        <div className="space-y-3">
-                            <div className="flex items-center justify-between mb-2 px-1">
-                                <h3 className="text-xs font-bold text-slate-500 uppercase">هيكل الموقع</h3>
-                                <button onClick={addNewPage} className="p-1.5 hover:bg-violet-100 text-violet-600 rounded-lg transition-colors" title="إضافة صفحة">
-                                    <Plus size={16} />
-                                </button>
+                        <div className="space-y-4 animate-in fade-in slide-in-from-left-2 duration-300">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">هيكل الموقع</h3>
+                                <button onClick={addNewPage} className="text-violet-600 bg-violet-50 hover:bg-violet-100 p-1.5 rounded-lg"><Plus size={16} /></button>
                             </div>
-                            <div className="space-y-1">
+
+                            <div className="space-y-2">
                                 {site.pages.map((page, idx) => (
-                                    <div
-                                        key={page.id}
-                                        className={`flex items-center gap-2 p-3 rounded-xl cursor-pointer group transition-all border ${activePageId === page.id ? 'bg-white border-violet-200 shadow-sm' : 'border-transparent hover:bg-white hover:border-slate-200'}`}
-                                    >
-                                        <div className="flex-1 flex items-center gap-3" onClick={() => switchPage(page.id)}>
-                                            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${activePageId === page.id ? 'bg-violet-100 text-violet-600' : 'bg-slate-100 text-slate-400'}`}>
-                                                <FileText size={14} />
+                                    <div key={page.id} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                                        {/* Page Row */}
+                                        <div
+                                            onClick={() => switchPage(page.id)}
+                                            className={`p-3 cursor-pointer flex items-center justify-between hover:bg-slate-50 transition-colors ${activePageId === page.id ? 'bg-violet-50/50 border-b border-violet-100' : ''}`}
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <span className={`w-6 h-6 rounded flex items-center justify-center text-[10px] font-bold ${activePageId === page.id ? 'bg-violet-600 text-white' : 'bg-slate-200 text-slate-500'}`}>{idx + 1}</span>
+                                                <span className={`text-sm font-bold ${activePageId === page.id ? 'text-violet-900' : 'text-slate-700'}`}>{page.name}</span>
                                             </div>
-                                            <div className="flex flex-col">
-                                                <span className={`text-sm font-bold ${activePageId === page.id ? 'text-violet-700' : 'text-slate-700'}`}>{page.name}</span>
-                                                {idx === 0 && <span className="text-[10px] text-slate-400">الصفحة الرئيسية</span>}
+                                            <div className="flex gap-1">
+                                                {idx !== 0 && (
+                                                    <button onClick={(e) => { e.stopPropagation(); deletePage(page.id) }} className="text-slate-400 hover:text-red-500 p-1"><Trash2 size={14} /></button>
+                                                )}
                                             </div>
                                         </div>
-                                        {idx !== 0 && (
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); deletePage(page.id); }}
-                                                className="opacity-0 group-hover:opacity-100 p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                                                title="حذف"
-                                            >
-                                                <Trash2 size={16} />
-                                            </button>
+
+                                        {/* Page Settings (Visible for Active Page Only or can be collapsible) */}
+                                        {activePageId === page.id && (
+                                            <div className="bg-slate-50 p-3 border-t border-slate-100 grid grid-cols-2 gap-2">
+                                                <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none hover:text-violet-700">
+                                                    <input type="checkbox" checked={page.hideHeader || false} onChange={() => togglePageSetting(page.id, 'hideHeader')} className="rounded border-slate-300 text-violet-600 focus:ring-violet-500 accent-violet-600 w-3.5 h-3.5" />
+                                                    إخفاء الرأس (Header)
+                                                </label>
+                                                <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none hover:text-violet-700">
+                                                    <input type="checkbox" checked={page.hideFooter || false} onChange={() => togglePageSetting(page.id, 'hideFooter')} className="rounded border-slate-300 text-violet-600 focus:ring-violet-500 accent-violet-600 w-3.5 h-3.5" />
+                                                    إخفاء التذييل (Footer)
+                                                </label>
+                                            </div>
                                         )}
                                     </div>
                                 ))}
@@ -542,55 +828,13 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                         </div>
                     )}
 
-                    {/* 3. POPUPS TAB (Future) */}
-                    {activeLeftTab === 'popups' && (
-                        <div className="text-center py-12 px-4">
-                            <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
-                                <MessageSquare size={32} />
-                            </div>
-                            <h3 className="font-bold text-slate-700 mb-2">النوافذ المنبثقة</h3>
-                            <p className="text-xs text-slate-500 leading-relaxed mb-6">
-                                قم بإنشاء نوافذ منبثقة (Popups) لعرض العروض الخاصة أو جمع البيانات.
-                            </p>
-                            <button className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold w-full opacity-50 cursor-not-allowed">
-                                إنشاء نافذة جديدة (قريباً)
-                            </button>
+                    {/* C. POPUPS & D. SETTINGS (Simplified) */}
+                    {(activeLeftTab === 'popups' || activeLeftTab === 'settings') && (
+                        <div className="text-center py-10 opacity-50">
+                            <Settings size={32} className="mx-auto mb-2 text-slate-300" />
+                            <p className="text-sm">قريباً...</p>
                         </div>
                     )}
-
-                    {/* 4. SETTINGS TAB */}
-                    {activeLeftTab === 'settings' && (
-                        <div className="space-y-6">
-                            <div className="bg-slate-100 p-3 rounded-lg border border-slate-200">
-                                <h4 className="font-bold text-slate-700 text-sm mb-4">إعدادات عامة</h4>
-                                <div className="space-y-4">
-                                    <div>
-                                        <label className="text-xs font-bold text-slate-500 block mb-2">عنوان الموقع (SEO Title)</label>
-                                        <input type="text" className="w-full p-2 border border-slate-300 rounded text-sm outline-none focus:border-violet-500" placeholder="My Awesome Site" />
-                                    </div>
-                                    <div>
-                                        <label className="text-xs font-bold text-slate-500 block mb-2">الأيقونة (Favicon)</label>
-                                        <div className="h-20 border-2 border-dashed border-slate-300 rounded flex items-center justify-center text-slate-400 cursor-pointer hover:bg-slate-50">
-                                            <ImageIcon size={20} />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="bg-slate-100 p-3 rounded-lg border border-slate-200">
-                                <h4 className="font-bold text-slate-700 text-sm mb-4">التصميم العام</h4>
-                                <div>
-                                    <label className="text-xs font-bold text-slate-500 block mb-2">نوع الخط</label>
-                                    <select className="w-full p-2 border border-slate-300 rounded text-sm bg-white outline-none">
-                                        <option>Cairo (Arabic)</option>
-                                        <option>Tajawal</option>
-                                        <option>Inter (English)</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
                 </div>
             </div>
         );
@@ -598,122 +842,52 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
 
     return (
         <div className="h-screen w-full flex flex-col bg-slate-50 overflow-hidden font-sans rtl" dir="rtl">
-            {/* Mobile Rotate Overlay */}
-            <div className="fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur flex flex-col items-center justify-center text-white p-8 text-center lg:hidden portrait:flex landscape:hidden">
-                <Smartphone className="w-16 h-16 text-violet-500 animate-phone-rotate mb-6" />
-                <h2 className="text-2xl font-bold mb-3">يرجى تدوير هاتفك</h2>
-                <p className="text-slate-300 max-w-xs leading-relaxed">للحصول على أفضل تجربة تعديل، يرجى استخدام الوضع الأفقي.</p>
-            </div>
-            {/* 1. TOP NAVIGATION */}
-            <div className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 z-50 shadow-sm relative">
-                {/* Left Actions */}
-                <div className="flex items-center gap-2">
-                    <Link
-                        href={`/dashboard/sites/${site.id || 'demo'}/domains`}
-                        className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
-                        title="إعدادات الموقع"
-                        target="_blank"
-                    >
-                        <Settings size={20} />
-                    </Link>
-                    <div className="h-6 w-px bg-slate-200 mx-1 hidden md:block"></div>
-
-                    <button onClick={handleSaveAction} disabled={isSaving} className="flex items-center gap-2 px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition font-bold text-sm shadow-md shadow-violet-200 disabled:opacity-50 disabled:cursor-not-allowed">
-                        {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-                        {isSaving ? 'جاري الحفظ...' : 'حفظ'}
-                    </button>
-                    <button onClick={handlePreviewAction} className="flex items-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm font-medium">
-                        <Eye size={16} /> معاينة
-                    </button>
-                    <button onClick={handlePublishAction} disabled={isPublished} className={`flex items-center gap-2 px-4 py-2 rounded-lg transition font-bold text-sm shadow-md ${isPublished ? 'bg-green-100 text-green-700 cursor-default' : 'bg-green-600 text-white hover:bg-green-700 shadow-green-200'}`}>
-                        {isPublished ? <Check size={16} /> : <Globe size={16} />}
-                        {isPublished ? 'تم النشر' : 'نشر'}
-                    </button>
-                </div>
-
-                {/* Center: Page Switcher */}
-                <div className="absolute left-1/2 -translate-x-1/2">
-                    <div className="relative group">
-                        <button className="flex items-center gap-2 px-6 py-2 bg-gray-50 hover:bg-gray-100 rounded-full border border-gray-200 text-sm font-bold min-w-[200px] justify-center transition-all">
-                            <Grid size={16} className="text-gray-400" />
-                            {activePage.name}
-                            <ChevronDown size={14} className="text-gray-400 group-hover:rotate-180 transition-transform" />
-                        </button>
-                        {/* Dropdown */}
-                        <div className="absolute top-full mt-2 w-full bg-white border border-gray-100 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all p-1 z-50">
-                            {site.pages.map(p => (
-                                <button key={p.id} onClick={() => switchPage(p.id)} className={`w-full text-right px-4 py-2 text-sm rounded hover:bg-violet-50 hover:text-violet-700 ${activePageId === p.id ? 'font-bold text-violet-700' : 'text-gray-600'}`}>
-                                    {p.name}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Right: Back */}
+            {/* TOP NAVIGATION */}
+            <div className="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-4 z-50 shadow-sm shrink-0">
                 <div className="flex items-center gap-4">
-                    {/* Device Toggles */}
-                    <div className="flex bg-gray-100 rounded-lg p-1 gap-1 mr-4">
-                        {['desktop', 'tablet', 'mobile'].map((d) => (
-                            <button
-                                key={d}
-                                onClick={() => setViewDevice(d as any)}
-                                className={`p-1.5 rounded-md transition-all ${viewDevice === d ? 'bg-violet-50 text-violet-600 shadow-sm' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-200'}`}
-                            >
-                                {d === 'desktop' && <Monitor size={16} />}
-                                {d === 'tablet' && <Tablet size={16} />}
-                                {d === 'mobile' && <Smartphone size={16} />}
-                            </button>
-                        ))}
-                    </div>
-                    <button onClick={onBack} className="text-gray-400 hover:text-gray-800 transition-colors">
-                        <div className="flex items-center gap-2 text-sm font-bold">
-                            الي لوحة التحكم <ArrowRightIcon size={16} />
-                        </div>
+                    <button onClick={onBack} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowRightIcon size={18} className="text-slate-500" /></button>
+                    <span className="font-bold text-slate-800">محرر الموقع (Global Sections)</span>
+                </div>
+                <div className="flex items-center bg-slate-100 rounded-lg p-1">
+                    <button onClick={() => setViewDevice('desktop')} className={`p-1.5 rounded ${viewDevice === 'desktop' ? 'bg-white shadow text-violet-600' : 'text-slate-400'}`}><Monitor size={16} /></button>
+                    <button onClick={() => setViewDevice('tablet')} className={`p-1.5 rounded ${viewDevice === 'tablet' ? 'bg-white shadow text-violet-600' : 'text-slate-400'}`}><Tablet size={16} /></button>
+                    <button onClick={() => setViewDevice('mobile')} className={`p-1.5 rounded ${viewDevice === 'mobile' ? 'bg-white shadow text-violet-600' : 'text-slate-400'}`}><Smartphone size={16} /></button>
+                </div>
+                <div className="flex gap-2">
+                    <button onClick={handleSaveAction} disabled={isSaving} className="px-4 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-sm font-bold shadow-sm hover:bg-slate-200 disabled:opacity-50">
+                        {isSaving ? 'جاري الحفظ...' : 'حفظ مسودة'}
+                    </button>
+                    <button onClick={handlePublishAction} className="px-5 py-1.5 bg-violet-600 text-white rounded-lg text-sm font-bold shadow hover:bg-violet-700 flex items-center gap-2">
+                        {isPublished ? <CheckCircle size={16} /> : <Globe size={16} />}
+                        <span>{isPublished ? 'تم النشر' : 'نشر الموقع'}</span>
                     </button>
                 </div>
             </div>
 
-            {/* 2. MAIN WORKSPACE */}
+            {/* MAIN WORKSPACE */}
             <div className="flex-1 flex overflow-hidden">
-
-                {/* Right Sidebar (Management) */}
                 {renderRightSidebar()}
 
-                {/* Canvas Area */}
-                <div className="flex-1 bg-gray-100 relative overflow-hidden flex flex-col items-center justify-center">
-
+                <div className="flex-1 bg-slate-100/50 relative overflow-hidden flex flex-col items-center justify-center" onClick={() => { if (isSelectionActive) clearSelection(); }}>
                     <div className={`
-                         relative flex flex-col bg-white shadow-2xl overflow-y-auto transition-all duration-500 ease-in-out scrollbar-hide
-                         ${viewDevice === 'desktop' ? 'w-full h-full rounded-none border-none' : ''}
-                         ${viewDevice === 'tablet' ? 'w-[768px] h-[95%] border-[12px] border-gray-800 rounded-[2rem] my-4 ring-4 ring-gray-900/10' : ''}
-                         ${viewDevice === 'mobile' ? 'w-[375px] h-[95%] border-[12px] border-gray-800 rounded-[3rem] my-4 ring-4 ring-gray-900/10' : ''}
+                         bg-white shadow-2xl overflow-y-auto transition-all scrollbar-hide flex flex-col
+                         ${viewDevice === 'desktop' ? 'w-full h-full' : ''}
+                         ${viewDevice === 'tablet' ? 'w-[768px] h-[95%] rounded-xl border-8 border-slate-800' : ''}
+                         ${viewDevice === 'mobile' ? 'w-[375px] h-[95%] rounded-[2rem] border-8 border-slate-800' : ''}
                     `}>
-
-                        {/* Device Notch/Camera Simulation */}
-                        {(viewDevice === 'tablet' || viewDevice === 'mobile') && (
-                            <div className="sticky top-0 left-0 right-0 h-0 flex justify-center z-50 pointer-events-none">
-                                <div className="w-32 h-6 bg-gray-800 rounded-b-xl flex items-center justify-center gap-2">
-                                    <div className="w-12 h-1 bg-gray-700 rounded-full"></div>
-                                    <div className="w-1.5 h-1.5 bg-gray-900 rounded-full border border-gray-600/50"></div>
-                                </div>
-                            </div>
-                        )}
-
                         {/* 1. Global Header */}
                         {renderHeaderFooter(site.header, 'header')}
 
                         {/* 2. Page Content */}
                         <div
-                            className="flex-1 min-h-[400px] bg-slate-50/30 relative"
+                            className="flex-1 bg-slate-50/10 min-h-[300px] relative"
                             onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
-                            onDrop={(e) => handleDrop(e)}
+                            onDrop={(e) => handleDrop(e, undefined, undefined, undefined, 'content')}
                         >
                             {activePage.sections.length === 0 ? (
-                                <div className="absolute inset-0 flex flex-col items-center justify-center p-12 border-2 border-dashed border-gray-200 m-8 rounded-xl text-gray-400 pointer-events-none">
-                                    <LayoutGrid size={48} className="mb-4 opacity-50" />
-                                    <p className="font-bold">الصفحة فارغة</p>
-                                    <p className="text-sm">اسحب العناصر من القائمة الجانبية هنا</p>
+                                <div className="p-12 text-center text-slate-300 pointer-events-none mt-10">
+                                    <LayoutGrid size={48} className="mx-auto mb-4 opacity-50" />
+                                    <p>محتوى الصفحة فارغ</p>
                                 </div>
                             ) : (
                                 activePage.sections.map(section => (
@@ -724,7 +898,7 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                                             setSelectedSectionId(section.id);
                                             setIsGlobalSelection(null);
                                         }}
-                                        className={`relative group ${selectedSectionId === section.id ? 'outline-2 outline-violet-500 z-10' : 'hover:outline-2 hover:outline-blue-200'}`}
+                                        className={`relative group transition-all ${selectedSectionId === section.id ? 'outline-2 outline-violet-500 z-10' : 'hover:outline-2 hover:outline-blue-200'}`}
                                     >
                                         <RowRenderer
                                             rows={section.rows || []}
@@ -739,15 +913,8 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                                             onSelectColumn={(e, cId) => setSelectedColumnId(cId)}
                                             onSelectBlock={(e, bId) => setSelectedBlockId(bId)}
                                             onDeleteBlock={() => { }}
-                                            onDrop={handleDrop}
+                                            onDrop={(e, sid, rid, cid) => handleDrop(e, sid || section.id, rid, cid, 'content')}
                                         />
-
-                                        {/* Selected Label */}
-                                        {selectedSectionId === section.id && (
-                                            <div className="absolute top-0 right-0 bg-violet-600 text-white text-[10px] px-2 py-0.5 rounded-bl opacity-100 z-20 pointer-events-none">
-                                                Section Selected
-                                            </div>
-                                        )}
                                     </div>
                                 ))
                             )}
@@ -757,10 +924,8 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                         {renderHeaderFooter(site.footer, 'footer')}
 
                     </div>
-                    <div className="h-20"></div> {/* Bottom spacer */}
                 </div>
             </div>
-
         </div>
     );
 };

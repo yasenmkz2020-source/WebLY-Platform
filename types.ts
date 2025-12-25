@@ -39,7 +39,7 @@ export type FunnelBlockType =
   | 'pdf' | 'html-embed' | 'background-video' | 'audio' | 'file'
   // Forms & Funnel
   | 'input' | 'textarea' | 'select' | 'checkbox' | 'radio' | 'datepicker'
-  | 'multi-step-form' | 'popup-optin' | 'popup-exit' | 'order-bump' | 'upsell-block' | 'payment-form' | 'order-summary' | 'nested_group';
+  | 'multi-step-form' | 'popup-optin' | 'popup-exit' | 'order-bump' | 'upsell-block' | 'payment-form' | 'order-summary' | 'nested_group' | 'form';
 
 export interface FunnelBlock {
   id: string;

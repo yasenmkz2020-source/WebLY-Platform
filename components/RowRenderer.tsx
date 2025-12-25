@@ -1,4 +1,6 @@
 
+'use client';
+
 import React from 'react';
 import { FunnelRow, FunnelSection } from '../types';
 import { BlockRenderer } from './BlockRenderer';
@@ -121,7 +123,7 @@ export const RowRenderer: React.FC<RowRendererProps> = React.memo(({
                                     <div
                                         key={block.id}
                                         id={block.id} // Set ID for anchor
-                                        className={`relative rounded-sm mb-2 ${!isPreviewMode ? 'group/block hover:outline hover:outline-2 hover:outline-orange-400' : ''}`}
+                                        className={`relative rounded-sm mb-2 ${!isPreviewMode ? 'group/block hover:outline-2 hover:outline-orange-400' : ''}`}
                                         onMouseOver={(e) => {
                                             if (isPreviewMode) return;
                                             e.stopPropagation();
