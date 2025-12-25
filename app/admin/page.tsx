@@ -10,6 +10,7 @@ import { createClient } from '@/lib/supabase/client';
 import StorageMonitor from '@/components/admin/StorageMonitor';
 import RequestsTable from '@/components/admin/RequestsTable';
 import RevenueStats from '@/components/admin/RevenueStats';
+import UserInspector from '@/components/admin/UserInspector';
 
 
 
@@ -26,6 +27,7 @@ export default function AdminDashboard() {
     const [isLoading, setIsLoading] = useState(true);
     const [users, setUsers] = useState<UserProfile[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
+    const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
     const supabase = createClient();
     const router = useRouter();
 
@@ -153,7 +155,11 @@ export default function AdminDashboard() {
                                 </tr>
                             ) : (
                                 filteredUsers.map((user) => (
-                                    <tr key={user.id} className="hover:bg-slate-50/50 transition-colors">
+                                    <tr
+                                        key={user.id}
+                                        onClick={() => setSelectedUser(user)}
+                                        className="hover:bg-slate-50 transition-colors cursor-pointer group"
+                                    >
                                         <td className="px-6 py-4">
                                             <div className="font-bold text-slate-900">{user.full_name || 'No Name'}</div>
                                             <div className="text-xs text-slate-400 font-mono">{user.email}</div>
@@ -177,6 +183,10 @@ export default function AdminDashboard() {
                 </div>
             </div>
 
+            {/* User Inspector Modal */}
+            {selectedUser && (
+                <UserInspector user={selectedUser} onClose={() => setSelectedUser(null)} />
+            )}
         </div>
     );
 }
