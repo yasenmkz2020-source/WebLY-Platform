@@ -4,7 +4,12 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X, Star, Zap, Crown, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
 
-const PricingSection = () => {
+interface PricingProps {
+    currentTier?: string;
+    onPlanSelect?: (plan: any) => void;
+}
+
+const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
     const [isAnnual, setIsAnnual] = useState(false);
 
     // Exchange rates placeholder for future expansion
@@ -72,19 +77,20 @@ const PricingSection = () => {
     ];
 
     const elitePlan = {
-        id: 'elite',
-        name: 'النخبة (Elite VIP+)',
-        price: 250,
-        annualPrice: 2400, // 250 * 12 * 0.8 = 2400
-        description: 'شراكة استراتيجية لنمو هائل، مع فريق دعم مخصص.',
+        id: 'vip_plus',
+        name: 'VIP+',
+        price: 4995, // Annual only
+        annualPrice: 4995,
+        description: 'باقة كبار الشخصيات بلس (Exclusive VIP Plus Access)',
         features: [
-            'مدير حساب مخصص لك',
-            'إعداد كامل للموقع (Done-For-You)',
-            'زوار غير محدودين',
-            'وصول كامل للـ API',
-            'دعم هاتفي 24/7',
-            'جلسات استشارية شهرية',
-            'خيارات White Label'
+            'مواقع غير محدودة',
+            'أقماع بيع (Funnels) غير محدودة',
+            'زيارات غير محدودة',
+            'تصميم موقعك بالكامل مجاناً',
+            'DDoS Protection (حماية متقدمة)',
+            'Priority Support 24/7 (دعم فني ذو أولوية)',
+            'API Access (وصول كامل للـ API)',
+            'والمزيد...'
         ],
         icon: Crown,
         buttonText: 'تواصل مع المبيعات'
@@ -104,73 +110,57 @@ const PricingSection = () => {
                     </p>
 
                     {/* Toggle */}
-                    <div className="flex items-center justify-center gap-6 mb-8">
-                        <span className={`text-lg font-bold transition-colors ${!isAnnual ? 'text-slate-900' : 'text-slate-400'}`}>
-                            شهري
-                        </span>
+                    <div className="flex flex-col items-center gap-4 mb-10">
+                        {/* Top Row: Labels */}
+                        <div className="flex items-center gap-12">
+                            <motion.span
+                                onClick={() => setIsAnnual(false)}
+                                animate={{
+                                    scale: !isAnnual ? 1.2 : 0.9,
+                                    opacity: !isAnnual ? 1 : 0.5,
+                                    color: !isAnnual ? '#4f46e5' : '#94a3b8'
+                                }}
+                                className="text-lg font-bold cursor-pointer"
+                            >
+                                شهري
+                            </motion.span>
 
-                        <button
-                            onClick={() => setIsAnnual(!isAnnual)}
-                            className="relative w-20 h-10 bg-indigo-600 rounded-full p-1 cursor-pointer focus:outline-none focus:ring-4 focus:ring-indigo-200 transition-colors"
-                            aria-level={isAnnual ? 2 : 1} // simple aria fix
-                        >
-                            <motion.div
-                                className="w-8 h-8 bg-white rounded-full shadow-md"
-                                layout
-                                transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                                style={{
-                                    // In RTL, left/right logic can be tricky with absolute positioning if not handled carefully.
-                                    // Instead of animating 'left' or 'right', we can use flex alignment or verify layout prop.
-                                    // We will explicitly control feature x offset? 
-                                    // Actually, framer-motion `layout` prop handles flex changes automatically if justify-content changes.
-                                    // Let's use flex container on parent.
-                                }}
-                            />
-                            <div className={`absolute inset-0 flex items-center px-1 ${isAnnual ? 'justify-start' : 'justify-end'}`}>
-                                {/* Invisible spacer to drive the layout animation if we were using justify-content, 
-                      but actually `motion.div` works best with layout prop if the parent changes justify-content.
-                      Let's rework the parent button to use flex. */}
+                            <div className="relative">
+                                {/* Badge */}
+                                <motion.div
+                                    animate={{ y: [0, -3, 0] }}
+                                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                                    className="absolute -top-8 left-1/2 -translate-x-1/2 bg-yellow-100 text-yellow-700 text-xs font-bold px-2 py-1 rounded-full shadow-sm whitespace-nowrap"
+                                >
+                                    وفر 20%
+                                    <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-yellow-100 rotate-45"></div>
+                                </motion.div>
+
+                                <motion.span
+                                    onClick={() => setIsAnnual(true)}
+                                    initial={false}
+                                    animate={{
+                                        scale: isAnnual ? 1.2 : 0.9,
+                                        opacity: isAnnual ? 1 : 0.5,
+                                        color: isAnnual ? '#4f46e5' : '#94a3b8'
+                                    }}
+                                    className="text-lg font-bold cursor-pointer inline-block"
+                                >
+                                    سنوي
+                                </motion.span>
                             </div>
-                        </button>
-                        {/* The actual implementing of the toggle correctly with Framer Motion: */}
-                        <div
-                            className="relative flex items-center p-1 w-20 h-10 bg-indigo-600 rounded-full cursor-pointer"
-                            onClick={() => setIsAnnual(!isAnnual)}
-                        >
-                            <motion.div
-                                className="w-8 h-8 bg-white rounded-full shadow-sm z-10"
-                                layout
-                                transition={{ type: "spring", stiffness: 700, damping: 30 }}
-                                // 'mr-auto' pushes it to the left (end in RTL) when isAnnual is true?
-                                // RTL: mr-auto -> pushes to Left.
-                                // isAnnual=true (Yearly) -> We want circle on the Left? Or Right?
-                                // Usually Right = On/True in many UIs, but in RTL layout, flows start Right.
-                                // Let's assume standard: Monthly (Left/Start) -> Yearly (Right/End).
-                                // In RTL: Start is Right. So Monthly is Right. Yearly is Left.
-                                // If isAnnual(true), we want it on the Left.
-                                style={{
-                                    marginRight: isAnnual ? 'auto' : '0',
-                                    marginLeft: isAnnual ? '0' : 'auto',
-                                }}
-                            />
                         </div>
 
-                        <div className="flex items-center gap-2">
-                            <span className={`text-lg font-bold transition-colors ${isAnnual ? 'text-slate-900' : 'text-slate-400'}`}>
-                                سنوي
-                            </span>
-                            <motion.span
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{
-                                    duration: 0.5,
-                                    repeat: Infinity,
-                                    repeatType: "reverse"
-                                }}
-                                className="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-green-100 text-green-700 border border-green-200"
-                            >
-                                وفر 20%
-                            </motion.span>
+                        {/* Bottom Row: Switch */}
+                        <div
+                            onClick={() => setIsAnnual(!isAnnual)}
+                            className={`flex items-center p-1 w-16 h-8 rounded-full cursor-pointer transition-colors duration-300 ${isAnnual ? 'bg-indigo-600 justify-end' : 'bg-gray-300 justify-start'}`}
+                        >
+                            <motion.div
+                                layout
+                                transition={{ type: "spring", stiffness: 700, damping: 30 }}
+                                className="w-6 h-6 bg-white rounded-full shadow-md"
+                            />
                         </div>
                     </div>
                 </div>
@@ -184,8 +174,8 @@ const PricingSection = () => {
                         <div
                             key={plan.id}
                             className={`relative flex flex-col p-8 rounded-3xl transition-all duration-300 ${plan.popular
-                                    ? 'bg-white border-2 border-indigo-600 shadow-2xl scale-105 z-10'
-                                    : 'bg-white border border-slate-100 shadow-lg hover:shadow-xl hover:-translate-y-1'
+                                ? 'bg-white border-2 border-indigo-600 shadow-2xl scale-105 z-10'
+                                : 'bg-white border border-slate-100 shadow-lg hover:shadow-xl hover:-translate-y-1'
                                 }`}
                         >
                             {plan.popular && (
@@ -199,7 +189,7 @@ const PricingSection = () => {
                                     <plan.icon size={24} strokeWidth={2.5} />
                                 </div>
                                 <h3 className="text-2xl font-black text-slate-900 mb-2">{plan.name}</h3>
-                                <p className="text-slate-500 text-sm h-10">{plan.description}</p>
+                                <p className="text-slate-500 text-sm h-10 leading-relaxed">{plan.description}</p>
                             </div>
 
                             <div className="mb-8">
@@ -217,7 +207,7 @@ const PricingSection = () => {
                                 )}
                             </div>
 
-                            <ul className="space-y-4 mb-8 flex-1">
+                            <ul className="space-y-4 mb-8 flex-1 gap-y-2">
                                 {plan.features.map((feature, idx) => (
                                     <li key={idx} className="flex items-start gap-3">
                                         <Check className={`w-5 h-5 mt-0.5 flex-shrink-0 ${plan.popular ? 'text-indigo-600' : 'text-slate-400'}`} />
@@ -226,12 +216,17 @@ const PricingSection = () => {
                                 ))}
                             </ul>
 
-                            <button className={`w-full py-4 rounded-xl font-bold transition-all duration-200 flex items-center justify-center gap-2 ${plan.popular
-                                    ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-200'
-                                    : 'bg-slate-50 text-slate-900 hover:bg-slate-100 border border-slate-200'
-                                }`}>
-                                {plan.buttonText}
-                                {plan.popular && <ArrowRight size={18} />}
+                            <button
+                                onClick={() => onPlanSelect ? onPlanSelect(plan) : window.location.href = '/signup'}
+                                disabled={currentTier === plan.id}
+                                className={`w-full py-4 rounded-xl font-bold transition-all duration-300 shadow-md hover:shadow-xl hover:scale-105 flex items-center justify-center gap-2 ${currentTier === plan.id
+                                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none hover:shadow-none hover:scale-100'
+                                    : plan.popular
+                                        ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-200'
+                                        : 'bg-slate-50 text-slate-900 hover:bg-slate-100 border border-slate-200'
+                                    }`}>
+                                {currentTier === plan.id ? 'الخطة الحالية' : currentTier ? 'التحويل لهذه الخطة' : plan.buttonText}
+                                {plan.popular && currentTier !== plan.id && <ArrowRight size={18} />}
                             </button>
                         </div>
                     ))}
@@ -248,16 +243,17 @@ const PricingSection = () => {
                         <div className="flex-1 z-10 text-center md:text-right">
                             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-yellow-500 text-sm font-bold mb-6">
                                 <Crown size={16} />
-                                <span>خطة النخبة الحصرية</span>
+                                <span dir="ltr">VIP+ Plan</span>
+                                <span className="mr-2 bg-yellow-500 text-slate-900 text-[10px] px-2 py-0.5 rounded-full">خطة سنوية فقط</span>
                             </div>
                             <h3 className="text-3xl md:text-4xl font-black text-white mb-4">
                                 {elitePlan.name}
                             </h3>
-                            <p className="text-lg text-slate-400 mb-8 max-w-xl">
+                            <p className="text-lg text-slate-400 mb-8 max-w-xl leading-relaxed">
                                 {elitePlan.description}
                             </p>
 
-                            <div className="flex flex-wrap gap-x-8 gap-y-4 justify-center md:justify-start">
+                            <div className="flex flex-wrap gap-x-8 gap-y-6 justify-center md:justify-start">
                                 {elitePlan.features.map((feature, idx) => (
                                     <div key={idx} className="flex items-center gap-3 text-white/90">
                                         <div className="p-1 rounded-full bg-yellow-500/10">
@@ -272,23 +268,24 @@ const PricingSection = () => {
                         <div className="flex-shrink-0 w-full md:w-auto min-w-[300px] z-10 bg-slate-800/50 p-6 rounded-2xl border border-slate-700 backdrop-blur-sm text-center">
                             <p className="text-slate-400 text-sm mb-2">استثمارك السنوي</p>
                             <div className="flex items-baseline justify-center gap-1 mb-6">
-                                <span className="text-5xl font-black text-white">
-                                    {isAnnual ? Math.round(elitePlan.annualPrice / 12) : elitePlan.price}
-                                </span>
+                                <span className="text-5xl font-black text-white">4,995</span>
                                 <span className="text-2xl font-bold text-yellow-500">د.ل</span>
-                                <span className="text-slate-500">/ شهر</span>
+                                <span className="text-slate-500">/ سنوياً</span>
                             </div>
                             <p className="text-xs text-slate-500 mb-6">
-                                {isAnnual
-                                    ? `يتم دفع ${elitePlan.annualPrice} د.ل سنوياً`
-                                    : 'يتم دفع الاشتراك شهرياً'
-                                }
+                                يتم دفع 4,995 د.ل سنوياً (شامل كل شيء)
                             </p>
 
-                            <button className="w-full py-4 px-8 bg-white text-slate-900 hover:bg-slate-100 rounded-xl font-bold text-lg transition-all shadow-lg flex items-center justify-center gap-2 group">
-                                <Sparkles size={20} className="text-yellow-600" />
-                                <span>{elitePlan.buttonText}</span>
-                                <ArrowRight size={18} className="group-hover:-translate-x-1 transition-transform" />
+                            <button
+                                onClick={() => onPlanSelect ? onPlanSelect(elitePlan) : window.location.href = '/signup'}
+                                disabled={currentTier === elitePlan.id}
+                                className={`w-full py-4 px-8 rounded-xl font-bold text-lg transition-all duration-300 shadow-md hover:shadow-xl hover:scale-105 flex items-center justify-center gap-2 group ${currentTier === elitePlan.id
+                                    ? 'bg-slate-700 text-slate-500 cursor-not-allowed shadow-none hover:shadow-none hover:scale-100'
+                                    : 'bg-white text-slate-900 hover:bg-slate-100'
+                                    }`}>
+                                <Sparkles size={20} className={currentTier === elitePlan.id ? "text-slate-500" : "text-yellow-600"} />
+                                <span>{currentTier === elitePlan.id ? 'الخطة الحالية' : elitePlan.buttonText}</span>
+                                {currentTier !== elitePlan.id && <ArrowRight size={18} className="group-hover:-translate-x-1 transition-transform" />}
                             </button>
                         </div>
                     </div>

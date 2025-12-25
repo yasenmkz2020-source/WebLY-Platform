@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Star, Zap, Crown, ShieldCheck, ArrowRight, Sparkles, X, CreditCard, Banknote, MapPin, Phone, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
+import PricingSection from '@/components/landing/PricingSection';
 
 export default function UpgradePage() {
     const [isAnnual, setIsAnnual] = useState(false);
@@ -14,58 +15,28 @@ export default function UpgradePage() {
     const [loading, setLoading] = useState(false);
     const router = useRouter();
 
-    // Mock User State (Replace with real data hook later)
-    const currentPlan = 'solo'; // 'solo', 'business', 'vip', 'elite'
+    const [currentPlan, setCurrentPlan] = useState<string>('free'); // Default to free if fetching fails
     const subscriptionEndDate = new Date();
     subscriptionEndDate.setDate(subscriptionEndDate.getDate() + 15); // Mock: 15 days remaining
+
+    useEffect(() => {
+        const fetchProfile = async () => {
+            const supabase = createClient();
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+                const { data } = await supabase.from('profiles').select('subscription_tier').eq('id', user.id).single();
+                if (data && data.subscription_tier) setCurrentPlan(data.subscription_tier);
+            }
+        };
+        fetchProfile();
+    }, []);
 
     // --- FORM STATE ---
     const [paymentMethod, setPaymentMethod] = useState<'cash' | 'bank'>('cash');
     const [phoneNumber, setPhoneNumber] = useState('');
     const [address, setAddress] = useState('');
 
-    const plans = [
-        {
-            id: 'solo',
-            name: 'مُستقل (Solo)',
-            price: 50,
-            annualPrice: 480,
-            description: 'مثالية للبداية وبناء أول موقع.',
-            features: ['موقع إلكتروني واحد', 'قمع مبيعات واحد', '5,000 زائر شهرياً', 'دعم فني أساسي'],
-            icon: Zap,
-            popular: false,
-        },
-        {
-            id: 'business',
-            name: 'أعمال (Business)',
-            price: 80,
-            annualPrice: 768,
-            description: 'للشركات التي تبحث عن النمو والتوسع.',
-            features: ['3 مواقع إلكترونية', '5 أقماع مبيعات', 'ربط نطاق خاص', '20,000 زائر شهرياً', 'اختبار A/B'],
-            icon: ShieldCheck,
-            popular: true,
-        },
-        {
-            id: 'vip',
-            name: 'كبار الشخصيات (VIP)',
-            price: 160,
-            annualPrice: 1536,
-            description: 'قوة غير محدودة للمسوقين المحترفين.',
-            features: ['مواقع غير محدودة', 'أقماع غير محدودة', 'دعم VIP', 'إزالة العلامة المائية', '100,000 زائر'],
-            icon: Star,
-            popular: false,
-        }
-    ];
 
-    const elitePlan = {
-        id: 'elite',
-        name: 'النخبة (Elite VIP+)',
-        price: 250,
-        annualPrice: 2400,
-        description: 'شراكة استراتيجية لنمو هائل، مع فريق دعم مخصص.',
-        features: ['مدير حساب مخصص', 'إعداد كامل للموقع', 'زوار غير محدودين', 'وصول API', 'دعم هاتفي 24/7'],
-        icon: Crown,
-    };
 
     // --- LOGIC ---
     const handleUpgradeClick = (plan: any) => {
@@ -137,15 +108,7 @@ export default function UpgradePage() {
                     أنت حالياً على خطة <span className="font-bold text-indigo-600">مُستقل (Solo)</span>. تمتع بميزات أكثر عند الترقية.
                 </p>
 
-                {/* Toggle */}
-                <div className="flex items-center justify-center gap-6 mb-8">
-                    <span className={`text-lg font-bold transition-colors ${!isAnnual ? 'text-slate-900' : 'text-slate-400'}`}>شهري</span>
-                    <button
-                        onClick={() => setIsAnnual(!isAnnual)}
-                        className="relative w-16 h-8 bg-indigo-600 rounded-full cursor-pointer transition-colors"
-                    >
-                        <div className={`absolute top-1 w-6 h-6 bg-white rounded-full shadow-md transition-all duration-300 ${isAnnual ? 'left-1' : 'right-1'}`} />
-                    </button>
+                <div className="hidden">
                     <div className="flex items-center gap-2">
                         <span className={`text-lg font-bold transition-colors ${isAnnual ? 'text-slate-900' : 'text-slate-400'}`}>سنوي</span>
                         <span className="px-2 py-0.5 rounded-full text-xs font-black bg-green-100 text-green-700 border border-green-200 animate-pulse">وفر 20%</span>
@@ -154,83 +117,7 @@ export default function UpgradePage() {
             </div>
 
             {/* --- PRICING GRID --- */}
-            <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-                {plans.map((plan) => {
-                    const isCurrent = currentPlan === plan.id;
-                    const price = isAnnual ? Math.round(plan.annualPrice / 12) : plan.price;
-
-                    return (
-                        <div key={plan.id} className={`relative flex flex-col p-8 rounded-3xl transition-all ${plan.popular ? 'bg-white border-2 border-indigo-600 shadow-xl' : 'bg-white border border-slate-200 shadow-sm opacity-90 hover:opacity-100'}`}>
-                            {plan.popular && <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-indigo-600 text-white px-4 py-1 rounded-full text-sm font-bold">الأكثر طلباً</div>}
-
-                            <div className="mb-4">
-                                <h3 className="text-2xl font-black text-slate-900">{plan.name}</h3>
-                            </div>
-
-                            <div className="mb-6">
-                                <span className="text-4xl font-black text-slate-900">{price}</span>
-                                <span className="text-lg text-slate-500 font-bold"> د.ل</span>
-                                <span className="text-sm text-slate-400">/شهر</span>
-                            </div>
-
-                            <ul className="mb-8 space-y-3 flex-1">
-                                {plan.features.map((feat, i) => (
-                                    <li key={i} className="flex gap-2 text-sm text-slate-600 font-medium">
-                                        <Check className="w-5 h-5 text-indigo-500 shrink-0" /> {feat}
-                                    </li>
-                                ))}
-                            </ul>
-
-                            <button
-                                onClick={() => !isCurrent && handleUpgradeClick(plan)}
-                                disabled={isCurrent}
-                                className={`w-full py-3 rounded-xl font-bold flex justify-center items-center gap-2 ${isCurrent
-                                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                                        : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-200'
-                                    }`}
-                            >
-                                {isCurrent ? 'الخطة الحالية' : 'ترقية لهذه الخطة'}
-                                {!isCurrent && <ArrowRight size={18} />}
-                            </button>
-                        </div>
-                    );
-                })}
-            </div>
-
-            {/* --- ELITE CARD --- */}
-            <div className="max-w-7xl mx-auto mb-20">
-                <div className="bg-slate-900 rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between text-white shadow-2xl relative overflow-hidden">
-                    <div className="relative z-10 max-w-2xl">
-                        <div className="flex items-center gap-2 text-yellow-500 mb-4">
-                            <Crown className="fill-yellow-500" />
-                            <span className="font-bold uppercase tracking-widest text-sm">خطة النخبة</span>
-                        </div>
-                        <h2 className="text-3xl font-black mb-4">هل تحتاج إلى المزيد؟</h2>
-                        <p className="text-slate-300 mb-8 text-lg">احصل على مدير حساب خاص، إعداد كامل للموقع، ودعم فني عبر الهاتف 24/7.</p>
-                        <div className="flex flex-wrap gap-4">
-                            {elitePlan.features.map((f, i) => (
-                                <span key={i} className="flex items-center gap-2 text-sm font-bold bg-white/10 px-3 py-1.5 rounded-lg">
-                                    <Check size={14} className="text-yellow-500" /> {f}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-                    <div className="relative z-10 mt-8 md:mt-0 w-full md:w-auto min-w-[280px] bg-white/5 backdrop-blur-sm p-6 rounded-2xl border border-white/10 text-center">
-                        <div className="text-4xl font-black mb-1">{isAnnual ? Math.round(elitePlan.annualPrice / 12) : elitePlan.price} <span className="text-lg text-yellow-500">د.ل</span></div>
-                        <button
-                            onClick={() => handleUpgradeClick(elitePlan)}
-                            className="w-full mt-6 py-3 bg-white text-slate-900 font-bold rounded-xl hover:bg-slate-100 transition flex items-center justify-center gap-2"
-                        >
-                            <Sparkles size={18} className="text-yellow-600" />
-                            ترقية للنخبة
-                        </button>
-                    </div>
-
-                    {/* Background Glows */}
-                    <div className="absolute top-0 right-0 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
-                    <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/3"></div>
-                </div>
-            </div>
+            <PricingSection currentTier={currentPlan} onPlanSelect={handleUpgradeClick} />
 
             {/* --- UPGRADE MODAL --- */}
             <AnimatePresence>
