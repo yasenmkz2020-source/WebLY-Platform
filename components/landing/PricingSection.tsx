@@ -20,15 +20,16 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
         {
             id: 'solo',
             name: 'مُستقل (Solo)',
-            price: 50,
-            annualPrice: 480, // 50 * 12 * 0.8 = 480 (20% off)
+            price: 40,
+            annualPrice: 384, // 40 * 12 * 0.8 = 384
             description: 'مثالية للبداية وبناء أول موقع.',
             features: [
                 'موقع إلكتروني واحد',
-                'قمع مبيعات واحد (Funnel)',
+                '3 أقماع مبيعات (Funnels)',
                 '5,000 زائر شهرياً',
-                'دعم فني أساسي',
-                'لوحة تحكم بالعربية'
+                'ربط نطاق خاص (Domain)',
+                'دعم فني عبر البريد',
+                'شهادة SSL مجانية'
             ],
             icon: Zap,
             popular: false,
@@ -38,17 +39,18 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
         {
             id: 'business',
             name: 'أعمال (Business)',
-            price: 80,
-            annualPrice: 768, // 80 * 12 * 0.8 = 768
+            price: 64,
+            annualPrice: 614, // 64 * 12 * 0.8 = 614.4
             description: 'للشركات التي تبحث عن النمو والتوسع.',
             features: [
                 '3 مواقع إلكترونية',
-                '5 أقماع مبيعات (Funnels)',
-                'ربط نطاق خاص (Domain)',
+                '10 أقماع مبيعات (Funnels)',
                 '20,000 زائر شهرياً',
+                'إزالة شعار ويبلي',
                 'اختبار A/B للتحسين',
                 'تحليلات متقدمة',
-                'إزالة شعار المنصة'
+                'رفع قيمة الطلب (Order Bumps)',
+                '50 خطوة لكل قمع'
             ],
             icon: ShieldCheck,
             popular: true,
@@ -58,16 +60,18 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
         {
             id: 'vip',
             name: 'كبار الشخصيات (VIP)',
-            price: 160,
-            annualPrice: 1536, // 160 * 12 * 0.8 = 1536
+            price: 128,
+            annualPrice: 1229, // 128 * 12 * 0.8 = 1228.8
             description: 'قوة غير محدودة للمسوقين المحترفين.',
             features: [
-                'مواقع غير محدودة',
-                'أقماع غير محدودة',
-                'دعم فني ذو أولوية (VIP)',
-                'إزالة العلامة المائية',
+                '10 مواقع إلكترونية',
+                '50 قمع مبيعات',
                 '100,000 زائر شهرياً',
-                'تحليلات الزوار المباشرة'
+                'تحليلات الزوار المباشرة (Live)',
+                'دعم فني ذو أولوية (VIP)',
+                'حسابات فريق (2 مستخدمين)',
+                'ربط Webhooks و API',
+                'أولوية في سرعة الخوادم'
             ],
             icon: Star,
             popular: false,
@@ -87,6 +91,7 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
             'أقماع بيع (Funnels) غير محدودة',
             'زيارات غير محدودة',
             'تصميم موقعك بالكامل مجاناً',
+            'مدير حساب مخصص',
             'DDoS Protection (حماية متقدمة)',
             'Priority Support 24/7 (دعم فني ذو أولوية)',
             'API Access (وصول كامل للـ API)',
@@ -169,48 +174,48 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
                 <div className="h-8"></div>
 
                 {/* Grid 1: Top 3 Plans */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12 max-w-6xl mx-auto">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-6xl mx-auto">
                     {plans.map((plan) => (
                         <div
                             key={plan.id}
-                            className={`relative flex flex-col p-8 rounded-3xl transition-all duration-300 ${plan.popular
-                                ? 'bg-white border-2 border-indigo-600 shadow-2xl scale-105 z-10'
-                                : 'bg-white border border-slate-100 shadow-lg hover:shadow-xl hover:-translate-y-1'
+                            className={`relative flex flex-col p-6 rounded-2xl transition-all duration-300 ${plan.popular
+                                ? 'bg-white border-2 border-indigo-600 shadow-md z-10'
+                                : 'bg-white border border-slate-100 shadow-sm hover:shadow-xl hover:scale-[1.02]'
                                 }`}
                         >
                             {plan.popular && (
-                                <div className="absolute -top-5 left-1/2 -translate-x-1/2 bg-indigo-600 text-white px-6 py-1.5 rounded-full text-sm font-bold shadow-lg tracking-wide whitespace-nowrap">
+                                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white px-4 py-1 rounded-full text-xs font-bold shadow-sm tracking-wide whitespace-nowrap">
                                     الأكثر طلباً 🔥
                                 </div>
                             )}
 
-                            <div className="mb-6">
-                                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-6 ${plan.popular ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-600'}`}>
-                                    <plan.icon size={24} strokeWidth={2.5} />
+                            <div className="mb-4">
+                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${plan.popular ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-600'}`}>
+                                    <plan.icon size={18} strokeWidth={2.5} />
                                 </div>
-                                <h3 className="text-2xl font-black text-slate-900 mb-2">{plan.name}</h3>
-                                <p className="text-slate-500 text-sm h-10 leading-relaxed">{plan.description}</p>
+                                <h3 className="text-xl font-bold text-slate-900 mb-2">{plan.name}</h3>
+                                <p className="text-slate-500 text-sm h-10 leading-snug">{plan.description}</p>
                             </div>
 
-                            <div className="mb-8">
+                            <div className="mb-6">
                                 <div className="flex items-baseline gap-1">
-                                    <span className="text-5xl font-black text-slate-900">
+                                    <span className="text-4xl font-extrabold text-slate-900">
                                         {isAnnual ? Math.round(plan.annualPrice / 12) : plan.price}
                                     </span>
-                                    <span className="text-xl font-bold text-slate-600">د.ل</span>
-                                    <span className="text-slate-400">/ شهرياً</span>
+                                    <span className="text-lg font-bold text-slate-600">د.ل</span>
+                                    <span className="text-slate-400 text-sm">/ شهرياً</span>
                                 </div>
                                 {isAnnual && (
-                                    <p className="text-xs text-green-600 font-bold mt-2">
+                                    <p className="text-xs text-green-600 font-bold mt-1">
                                         تدفع {plan.annualPrice} د.ل سنوياً (وفرت 20%)
                                     </p>
                                 )}
                             </div>
 
-                            <ul className="space-y-4 mb-8 flex-1 gap-y-2">
+                            <ul className="space-y-3 mb-6 flex-1">
                                 {plan.features.map((feature, idx) => (
-                                    <li key={idx} className="flex items-start gap-3">
-                                        <Check className={`w-5 h-5 mt-0.5 flex-shrink-0 ${plan.popular ? 'text-indigo-600' : 'text-slate-400'}`} />
+                                    <li key={idx} className="flex items-start gap-2.5">
+                                        <Check className={`w-4 h-4 mt-0.5 flex-shrink-0 ${plan.popular ? 'text-indigo-600' : 'text-slate-400'}`} />
                                         <span className="text-slate-700 font-medium text-sm">{feature}</span>
                                     </li>
                                 ))}
@@ -219,14 +224,14 @@ const PricingSection = ({ currentTier, onPlanSelect }: PricingProps) => {
                             <button
                                 onClick={() => onPlanSelect ? onPlanSelect(plan) : window.location.href = '/signup'}
                                 disabled={currentTier === plan.id}
-                                className={`w-full py-4 rounded-xl font-bold transition-all duration-300 shadow-md hover:shadow-xl hover:scale-105 flex items-center justify-center gap-2 ${currentTier === plan.id
-                                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none hover:shadow-none hover:scale-100'
+                                className={`w-full py-3 rounded-xl font-bold text-sm transition-all duration-300 shadow-sm hover:shadow-md active:scale-95 flex items-center justify-center gap-2 ${currentTier === plan.id
+                                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none'
                                     : plan.popular
-                                        ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-200'
+                                        ? 'bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800'
                                         : 'bg-slate-50 text-slate-900 hover:bg-slate-100 border border-slate-200'
                                     }`}>
                                 {currentTier === plan.id ? 'الخطة الحالية' : currentTier ? 'التحويل لهذه الخطة' : plan.buttonText}
-                                {plan.popular && currentTier !== plan.id && <ArrowRight size={18} />}
+                                {plan.popular && currentTier !== plan.id && <ArrowRight size={16} />}
                             </button>
                         </div>
                     ))}
