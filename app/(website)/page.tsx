@@ -3,6 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Rocket, CheckCircle, Zap, Layout, Users, ChevronLeft, Play, CreditCard, ArrowRight, Menu, Facebook, Instagram, Linkedin } from 'lucide-react';
+import PricingSection from '@/components/landing/PricingSection';
 
 export default function WebsiteHome() {
     return (
@@ -162,6 +163,11 @@ export default function WebsiteHome() {
                     </div>
                 </div>
             </section>
+
+            {/* Pricing Section */}
+            <div id="pricing">
+                <PricingSection />
+            </div>
 
             {/* Footer Professional - Final Fix */}
             <footer className="w-full bg-slate-100 border-t border-slate-300 pt-16 pb-8 mt-auto">

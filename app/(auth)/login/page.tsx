@@ -1,21 +1,36 @@
-"use client";
-import React, { useState } from 'react';
+'use client'
+import { createClient } from '@/lib/supabase/client';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { toast } from 'sonner';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 import { Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
     const router = useRouter();
-    const [isLoading, setIsLoading] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const supabase = createClient();
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
-        // Simulate API call
-        setTimeout(() => {
-            router.push('/dashboard');
-        }, 1500);
+        setLoading(true);
+
+        const { error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+        });
+
+        if (error) {
+            toast.error('Invalid login credentials');
+            setLoading(false);
+            return;
+        }
+
+        router.refresh();
+        router.push('/dashboard');
     };
 
     return (
@@ -30,7 +45,7 @@ export default function LoginPage() {
             </div>
 
             {/* Login Form */}
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleLogin} className="space-y-5">
                 <div className="space-y-2">
                     <label className="text-sm font-bold text-slate-700 block text-right" htmlFor="email">
                         البريد الإلكتروني
@@ -46,6 +61,8 @@ export default function LoginPage() {
                             placeholder="name@company.com"
                             className="w-full bg-white border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 block p-3 pr-10 outline-none transition-all shadow-sm"
                             dir="ltr"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
                         />
                     </div>
                 </div>
@@ -71,16 +88,18 @@ export default function LoginPage() {
                             placeholder="••••••••"
                             className="w-full bg-white border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 block p-3 pr-10 outline-none transition-all shadow-sm"
                             dir="ltr"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
                         />
                     </div>
                 </div>
 
                 <button
                     type="submit"
-                    disabled={isLoading}
+                    disabled={loading}
                     className="w-full text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 font-bold rounded-xl text-lg px-5 py-3.5 mr-2 mb-2 focus:outline-none transition-all shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 group"
                 >
-                    {isLoading ? (
+                    {loading ? (
                         <Loader2 size={24} className="animate-spin" />
                     ) : (
                         <>

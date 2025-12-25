@@ -3,7 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import { LayoutGrid, Layers, GitBranch, Zap, ShoppingBag, DollarSign, Users, Settings, LogOut, ChevronRight, Globe } from 'lucide-react';
+import { LayoutGrid, Layers, GitBranch, Zap, ShoppingBag, DollarSign, Users, Settings, LogOut, ChevronRight, Globe, Sparkles } from 'lucide-react';
 
 const navItems = [
     { icon: LayoutGrid, label: 'لوحة التحكم', href: '/dashboard' },
@@ -53,6 +53,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 {/* Navigation Links */}
                 <nav className="flex-1 p-3 space-y-2 overflow-y-auto custom-scrollbar">
+
+                    {/* Upgrade Badge - Mock Logic: Show if not VIP */}
+                    {!sidebarHidden && (
+                        <Link href="/upgrade" className="mb-4 flex items-center gap-3 p-3 bg-linear-to-r from-indigo-600 to-purple-600 rounded-xl text-white shadow-lg shadow-indigo-200 transform transition hover:scale-105">
+                            <div className="p-1.5 bg-white/20 rounded-lg">
+                                <Sparkles size={18} className="text-yellow-300" />
+                            </div>
+                            <div className="flex-1">
+                                <p className="text-xs font-medium text-indigo-100">الخطة الحالية: مستقل</p>
+                                <p className="text-sm font-bold">ترقية الحساب 🚀</p>
+                            </div>
+                        </Link>
+                    )}
+
                     {navItems.map((item) => {
                         const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
                         return (

@@ -1,20 +1,42 @@
-"use client";
-import React, { useState } from 'react';
+'use client'
+import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { toast } from 'sonner';
 import Link from 'next/link';
 import Image from 'next/image';
 
 export default function SignupPage() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
+    const [fullName, setFullName] = useState('');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const supabase = createClient();
 
-    const handleSignup = (e: React.FormEvent) => {
+    const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
-        // Simulate API delay, account creation, and then redirect to Dashboard
-        setTimeout(() => {
-            router.push('/dashboard');
-        }, 1500);
+
+        const { data, error } = await supabase.auth.signUp({
+            email: email,
+            password: password, // from state
+            options: {
+                data: {
+                    full_name: fullName, // from state
+                },
+            },
+        });
+
+        if (error) {
+            toast.error(error.message);
+            setLoading(false);
+            return;
+        }
+
+        // 2. Success!
+        toast.success('Account created! Please check your email.');
+        router.push('/dashboard');
     };
 
     return (
@@ -26,18 +48,39 @@ export default function SignupPage() {
                     <p className="text-slate-500">ابدأ تجربتك المجانية لمدة 14 يوماً بدون بطاقة ائتمان.</p>
                 </div>
 
-                <form onSubmit={handleSignup} className="space-y-4">
+                <form onSubmit={handleRegister} className="space-y-4">
                     <div>
                         <label className="block text-sm font-bold text-slate-700 mb-1">الاسم الكامل</label>
-                        <input type="text" placeholder="أحمد علي" className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition-all" required />
+                        <input
+                            type="text"
+                            placeholder="أحمد علي"
+                            className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition-all"
+                            required
+                            value={fullName}
+                            onChange={(e) => setFullName(e.target.value)}
+                        />
                     </div>
                     <div>
                         <label className="block text-sm font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
-                        <input type="email" placeholder="name@example.com" className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition-all" required />
+                        <input
+                            type="email"
+                            placeholder="name@example.com"
+                            className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition-all"
+                            required
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                        />
                     </div>
                     <div>
                         <label className="block text-sm font-bold text-slate-700 mb-1">كلمة المرور</label>
-                        <input type="password" placeholder="••••••••" className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition-all" required />
+                        <input
+                            type="password"
+                            placeholder="••••••••"
+                            className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition-all"
+                            required
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                        />
                     </div>
                     <button disabled={loading} className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-lg transition-all flex justify-center items-center gap-2">
                         {loading ? 'جاري إنشاء الحساب...' : 'أنشئ حسابي'}
