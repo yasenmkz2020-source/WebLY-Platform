@@ -1,9 +1,10 @@
 "use client";
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { LayoutGrid, Layers, GitBranch, Zap, ShoppingBag, DollarSign, Users, Settings, LogOut, ChevronRight, Globe, Sparkles, ShieldCheck } from 'lucide-react';
+import { createBrowserClient } from '@supabase/ssr';
 
 const navItems = [
     { icon: LayoutGrid, label: 'لوحة التحكم', href: '/dashboard' },
@@ -23,6 +24,7 @@ interface SidebarProps {
     sidebarHidden?: boolean;
     userAvatar?: string;
     userEmail?: string;
+    subscription_tier?: string;
     onLogout?: () => void;
     onToggleSidebar?: () => void;
     onShowFunnelHub?: () => void;
@@ -34,11 +36,46 @@ export const Sidebar: React.FC<SidebarProps> = ({
     sidebarHidden = false,
     userAvatar,
     userEmail = 'yasin@example.com',
+    subscription_tier,
     onLogout,
     onToggleSidebar,
     onShowFunnelHub,
 }) => {
     const pathname = usePathname();
+    const [tier, setTier] = useState<string>(subscription_tier || 'free');
+    const [currentEmail, setCurrentEmail] = useState<string>(userEmail || '');
+
+    // Sync prop to state
+    useEffect(() => {
+        if (subscription_tier) setTier(subscription_tier);
+        if (userEmail) setCurrentEmail(userEmail);
+    }, [subscription_tier, userEmail]);
+
+    // Fetch subscription tier and email if not provided
+    useEffect(() => {
+        if (!subscription_tier || !userEmail) {
+            const fetchProfile = async () => {
+                const supabase = createBrowserClient(
+                    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+                    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+                );
+
+                const { data: { user } } = await supabase.auth.getUser();
+                if (user) {
+                    if (!userEmail) setCurrentEmail(user.email || '');
+
+                    if (!subscription_tier) {
+                        const { data } = await supabase.from('profiles').select('subscription_tier').eq('id', user.id).single();
+                        if (data) setTier(data.subscription_tier);
+                    }
+                }
+            };
+            fetchProfile();
+        }
+    }, [subscription_tier, userEmail]);
+
+    const admins = ['yasinzlitni@gmail.com', 'admin@webly.ly', 'plan_business@webly.com'];
+    const isAdmin = admins.includes(currentEmail);
 
     return (
         <>
@@ -54,28 +91,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {/* Navigation Links */}
                 <nav className="flex-1 p-3 space-y-2 overflow-y-auto custom-scrollbar">
 
-                    {/* Upgrade Badge - Mock Logic: Show if not VIP */}
-                    {!sidebarHidden && (
+                    {/* Upgrade Badge - HIDE for VIP+ Users */}
+                    {!sidebarHidden && tier !== 'vip_plus' && (
                         <Link href="/upgrade" className="mb-4 flex items-center gap-3 p-3 bg-linear-to-r from-indigo-600 to-purple-600 rounded-xl text-white shadow-lg shadow-indigo-200 transform transition hover:scale-105">
                             <div className="p-1.5 bg-white/20 rounded-lg">
                                 <Sparkles size={18} className="text-yellow-300" />
                             </div>
                             <div className="flex-1">
-                                <p className="text-xs font-medium text-indigo-100">الخطة الحالية: مستقل</p>
+                                <p className="text-xs font-medium text-indigo-100">الخطة الحالية: {tier === 'vip' ? 'VIP' : 'مستقل'}</p>
                                 <p className="text-sm font-bold">ترقية الحساب 🚀</p>
-                            </div>
-                        </Link>
-                    )}
-
-                    {/* Admin Link */}
-                    {['yasinzlitni@gmail.com', 'admin@webly.ly'].includes(userEmail) && !sidebarHidden && (
-                        <Link
-                            href="/admin"
-                            className="group flex items-center justify-between px-3 py-3.5 rounded-xl transition-all duration-300 hover:-translate-y-0.5 mt-auto text-red-500 hover:bg-red-50 hover:text-red-700 border border-transparent hover:border-red-100"
-                        >
-                            <div className="flex items-center gap-3">
-                                <ShieldCheck size={22} strokeWidth={2} />
-                                <span className="text-sm font-bold">لوحة الإدارة</span>
                             </div>
                         </Link>
                     )}
@@ -99,6 +123,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             </Link>
                         );
                     })}
+
+                    {/* Admin Link - Rendered at bottom of list */}
+                    {isAdmin && !sidebarHidden && (
+                        <Link
+                            href="/admin"
+                            className="group flex items-center justify-between px-3 py-3.5 rounded-xl transition-all duration-300 hover:-translate-y-0.5 mt-4 text-red-600 hover:bg-red-50 hover:text-red-700 border border-transparent hover:border-red-100"
+                        >
+                            <div className="flex items-center gap-3">
+                                <ShieldCheck size={22} strokeWidth={2} />
+                                <span className="text-sm font-bold">لوحة الإدارة</span>
+                            </div>
+                        </Link>
+                    )}
                 </nav>
 
                 {/* Bottom Actions */}
@@ -123,6 +160,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <LogOut size={22} strokeWidth={1.5} />
                         {!sidebarHidden && <span>تسجيل خروج</span>}
                     </button>
+                </div>
+
+                {/* DEBUG SECTION - DELETE LATER */}
+                <div className="mt-auto p-4 bg-red-100 border-t-2 border-red-500 text-red-900 text-xs font-mono break-all z-50" dir="ltr">
+                    <strong>🔍 DEBUG:</strong><br />
+                    Detected: "{currentEmail || 'EMPTY'}"<br />
+                    Is Admin?: {isAdmin ? 'YES' : 'NO'}<br />
+                    List: {JSON.stringify(admins)}
                 </div>
             </aside>
 

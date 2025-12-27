@@ -3,49 +3,67 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bell, ChevronDown, Mail, CreditCard, Settings, HelpCircle, LogOut, Crown, Globe } from 'lucide-react';
+import { Bell, ChevronDown, Mail, CreditCard, Settings, HelpCircle, LogOut, Crown, Globe, ShieldCheck } from 'lucide-react';
+import { createBrowserClient } from '@supabase/ssr';
 
 // Define menu structure
-const menuItems = [
-    {
-        label: 'لوحة التحكم',
-        href: '/dashboard',
-        subItems: [
-            { label: 'الرئيسية', href: '/dashboard' },
-            { label: 'لوحة المسوقين', href: '/affiliates' },
-        ]
-    },
-    {
-        label: 'المواقع',
-        href: '/funnels',
-        subItems: [
-            { label: 'المواقع الإلكترونية', href: '/dashboard/sites', icon: Globe },
-            { label: 'الأقماع', href: '/funnels' },
-            { label: 'الإعدادات', href: '/settings' },
-        ]
-    },
-    {
-        label: 'العملاء',
-        href: '/contacts',
-        subItems: [
-            { label: 'جهات الاتصال', href: '/contacts' },
-            { label: 'الوسوم', href: '/contacts' },
-        ]
-    },
-    {
-        label: 'المبيعات',
-        href: '/sales',
-        subItems: [
-            { label: 'المعاملات', href: '/sales' },
-            { label: 'الاشتراكات', href: '/sales' },
-        ]
-    },
-];
+// Define menu structure inside component to avoid mutation
+// const menuItems = ... (Moved inside)
+
+const ADMINS = ['yasinzlitni@gmail.com', 'admin@webly.ly', 'plan_business@webly.com'];
 
 export const TopNavigation = () => {
     const pathname = usePathname();
-
     const router = useRouter();
+    const [userEmail, setUserEmail] = React.useState('');
+
+    React.useEffect(() => {
+        const supabase = createBrowserClient(
+            process.env.NEXT_PUBLIC_SUPABASE_URL!,
+            process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+        );
+        const getUser = async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) setUserEmail(user.email || '');
+        };
+        getUser();
+    }, []);
+
+    const menuItems = [
+        {
+            label: 'لوحة التحكم',
+            href: '/dashboard',
+            subItems: [
+                { label: 'الرئيسية', href: '/dashboard' },
+                { label: 'لوحة المسوقين', href: '/affiliates' },
+            ]
+        },
+        {
+            label: 'المواقع',
+            href: '/funnels',
+            subItems: [
+                { label: 'المواقع الإلكترونية', href: '/dashboard/sites', icon: Globe },
+                { label: 'الأقماع', href: '/funnels' },
+                { label: 'الإعدادات', href: '/settings' },
+            ]
+        },
+        {
+            label: 'العملاء',
+            href: '/contacts',
+            subItems: [
+                { label: 'جهات الاتصال', href: '/contacts' },
+                { label: 'الوسوم', href: '/contacts' },
+            ]
+        },
+        {
+            label: 'المبيعات',
+            href: '/sales',
+            subItems: [
+                { label: 'المعاملات', href: '/sales' },
+                { label: 'الاشتراكات', href: '/sales' },
+            ]
+        },
+    ];
 
     const handleLogout = () => {
         // In a real app, clear tokens/session here
@@ -154,9 +172,6 @@ export const TopNavigation = () => {
                         <div className="flex items-center gap-8 h-full">
                             {menuItems.map((item) => {
                                 // Active State Logic:
-                                // For Dashboard, we want to be careful not to match everything if the logic was broader, 
-                                // but here we ensure it matches '/dashboard' exactly OR its specific sub-items (like /affiliates).
-                                // For others (e.g. /funnels), startsWith is appropriate.
                                 const isActive = item.href === '/dashboard'
                                     ? pathname === '/dashboard' || item.subItems.some(sub => pathname.startsWith(sub.href))
                                     : pathname.startsWith(item.href) || item.subItems.some(sub => pathname.startsWith(sub.href));
@@ -198,6 +213,17 @@ export const TopNavigation = () => {
                                     </div>
                                 );
                             })}
+
+                            {/* Admin Panel Link */}
+                            {ADMINS.includes(userEmail) && (
+                                <Link
+                                    href="/admin"
+                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-lg transition-all text-red-600 font-bold hover:bg-red-50"
+                                >
+                                    <ShieldCheck size={18} />
+                                    الإدارة
+                                </Link>
+                            )}
                         </div>
                     </div>
 

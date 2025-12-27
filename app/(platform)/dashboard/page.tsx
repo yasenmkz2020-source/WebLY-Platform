@@ -4,7 +4,7 @@ import { Plus, Users, DollarSign, Box, Clock, Rocket, ChevronDown, HelpCircle, P
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar, PolarAngleAxis } from 'recharts';
 import { useSearchParams, useRouter } from 'next/navigation';
 // 👇 CHANGED: Import from the new @supabase/ssr package
-import { createBrowserClient } from '@supabase/ssr'; 
+import { createBrowserClient } from '@supabase/ssr';
 import Link from 'next/link';
 
 // ... (Keep your helper functions like getLast7Days, data30Days, data90Days exactly the same) ...
@@ -43,7 +43,7 @@ export default function Dashboard() {
 
     const searchParams = useSearchParams();
     const router = useRouter();
-    
+
     // ... (The rest of your code stays EXACTLY the same) ...
     // UI State
     const [isStatusOpen, setIsStatusOpen] = React.useState(false);
@@ -87,7 +87,7 @@ export default function Dashboard() {
                     .order('created_at', { ascending: false })
                     .limit(1)
                     .single();
-                
+
                 if (requestData) setPendingRequest(requestData);
 
             } catch (error) {
@@ -101,7 +101,7 @@ export default function Dashboard() {
     }, [supabase]);
 
     // ... (Keep the rest of the render logic, charts, and return statement exactly as before) ...
-    
+
     // Memoize the 7-day data so it doesn't change on re-renders
     const data7Days = React.useMemo(() => getLast7Days(), []);
 
@@ -137,7 +137,7 @@ export default function Dashboard() {
                     <div>
                         <h3 className="font-bold text-amber-900">طلب الترقية قيد المراجعة</h3>
                         <p className="text-sm text-amber-700 mt-1">
-                            طلبك للترقية إلى باقة <span className="font-bold">{pendingRequest.target_plan}</span> قيد الانتظار. 
+                            طلبك للترقية إلى باقة <span className="font-bold">{pendingRequest.target_plan}</span> قيد الانتظار.
                             سيقوم مندوب التوصيل بالتواصل معك قريباً على الرقم <span dir="ltr" className="font-mono">{pendingRequest.phone_number}</span> لاستلام المبلغ.
                         </p>
                     </div>
@@ -196,7 +196,7 @@ export default function Dashboard() {
                 <div id="tour-sales-card" className="bg-gradient-to-br from-violet-600 to-fuchsia-600 rounded-2xl p-6 text-white shadow-xl shadow-violet-500/20 flex flex-col justify-center relative overflow-hidden h-40 group hover:scale-[1.02] transition-transform duration-300">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none z-0"></div>
                     <div className="absolute bottom-0 left-0 w-24 h-24 bg-black/10 rounded-full blur-xl -ml-5 -mb-5 pointer-events-none z-0"></div>
-                    
+
                     {/* Sparkline Chart */}
                     <div className="absolute inset-0 z-0 opacity-30 translate-y-8">
                         <ResponsiveContainer width="100%" height="100%">
@@ -260,7 +260,7 @@ export default function Dashboard() {
                         عرض الكل
                     </Link>
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     {/* 1. Create New Card */}
                     <Link href="/dashboard/sites/new" className="group flex flex-col items-center justify-center gap-3 p-6 rounded-xl border-2 border-dashed border-slate-200 hover:border-violet-400 hover:bg-violet-50 transition-all min-h-[160px] cursor-pointer">
@@ -281,7 +281,7 @@ export default function Dashboard() {
                                     <Box className="text-slate-300" size={32} />
                                 )}
                             </div>
-                            
+
                             <div className="p-3 flex-1 flex flex-col justify-between">
                                 <div>
                                     <h4 className="font-bold text-slate-800 text-sm truncate">{site.name}</h4>
@@ -290,7 +290,7 @@ export default function Dashboard() {
                                     </a>
                                 </div>
                                 <div className="mt-3 flex justify-end gap-2">
-                                    <Link href={`/editor/${site.id}`} className="flex-1 bg-white border border-slate-200 hover:border-violet-300 text-slate-600 hover:text-violet-600 text-xs py-1.5 rounded-lg flex items-center justify-center gap-1 transition-colors font-medium">
+                                    <Link href={`/editor/site/${site.id}`} className="flex-1 bg-white border border-slate-200 hover:border-violet-300 text-slate-600 hover:text-violet-600 text-xs py-1.5 rounded-lg flex items-center justify-center gap-1 transition-colors font-medium">
                                         <Edit size={12} />
                                         تعديل
                                     </Link>
@@ -298,7 +298,7 @@ export default function Dashboard() {
                             </div>
                         </div>
                     ))}
-                    
+
                     {/* Empty State Fillers (if less than 3 sites) */}
                     {sites.length === 0 && (
                         <div className="hidden lg:flex flex-col items-center justify-center text-center p-4 opacity-50 col-span-2">
