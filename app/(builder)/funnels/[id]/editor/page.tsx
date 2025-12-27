@@ -11,12 +11,19 @@ export default function FunnelEditorPage() {
     const params = useParams();
     const router = useRouter();
     const searchParams = useSearchParams();
-    const id = params.id as string;
+    
+    // --- THE FIX IS HERE ---
+    // Since folder is named [id], we must grab params.id
+    const id = params.id as string; 
+    
     const [funnel, setFunnel] = useState<FunnelData | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const load = async () => {
+            // Safety check: ensure ID exists before calling API
+            if (!id) return; 
+            
             try {
                 const data = await funnelService.getFullFunnel(id);
                 if (data) {
@@ -106,7 +113,7 @@ export default function FunnelEditorPage() {
             <FunnelEditor
                 funnel={funnel}
                 onSave={handleSave}
-                onBack={() => router.push('/dashboard')}
+                onBack={() => router.push('/dashboard')} // Ensure this takes you back to dashboard
                 onPublish={handlePublish}
             />
         </div>

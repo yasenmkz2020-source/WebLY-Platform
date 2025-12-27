@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+// import Image from 'next/image'; // <--- Commented out to use standard img tag
 import { usePathname, useRouter } from 'next/navigation';
 import { Bell, ChevronDown, Mail, CreditCard, Settings, HelpCircle, LogOut, Crown, Globe, ShieldCheck, User, List } from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
@@ -274,7 +274,12 @@ export const TopNavigation = () => {
                     {/* Left Side (Last Child in RTL): Brand Logo */}
                     <div className="shrink-0 flex items-center pl-6">
                         <Link href="/dashboard" className='flex items-center'>
-                            <Image src='/logo.png' alt='Webly' width={180} height={56} priority className="h-10 md:h-14 w-auto object-contain" />
+                            {/* FIXED: Using standard img tag instead of Next.js Image for reliability */}
+                            <img 
+                                src="/logo.png" 
+                                alt="Webly" 
+                                className="h-10 md:h-14 w-auto object-contain" 
+                            />
                         </Link>
                     </div>
                 </div>

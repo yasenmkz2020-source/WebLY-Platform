@@ -6,14 +6,10 @@ import { CreateFunnelModal } from '@/components/CreateFunnelModal';
 import { funnelService } from '@/services/funnelService';
 import { useRouter } from 'next/navigation';
 
-import { AnimatePresence } from 'framer-motion';
-import { StatsOverlay } from '@/components/funnels/StatsOverlay';
-
 export default function FunnelsPage() {
     const [funnels, setFunnels] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const [hoveredFunnelId, setHoveredFunnelId] = useState<string | null>(null);
     const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
     const router = useRouter();
 
@@ -58,6 +54,10 @@ export default function FunnelsPage() {
         }
     };
 
+    // Helper to navigate to funnel dashboard
+    const handleRowClick = (funnelId: string) => {
+        router.push(`/funnels/${funnelId}`);
+    };
 
     return (
         <div>
@@ -101,9 +101,8 @@ export default function FunnelsPage() {
                         {funnels.map(funnel => (
                             <tr
                                 key={funnel.id}
-                                className="hover:bg-slate-50/50 transition-colors group relative"
-                                onMouseEnter={() => setHoveredFunnelId(funnel.id)}
-                                onMouseLeave={() => setHoveredFunnelId(null)}
+                                onClick={() => handleRowClick(funnel.id)}
+                                className="hover:bg-slate-50/80 transition-colors group relative cursor-pointer"
                             >
                                 <td className="p-4 relative">
                                     <div className="flex items-center gap-3">
@@ -115,26 +114,6 @@ export default function FunnelsPage() {
                                             <p className="text-xs text-slate-400">{funnel.domain}</p>
                                         </div>
                                     </div>
-
-                                    {/* Stats Overlay appearing on hover */}
-                                    <AnimatePresence>
-                                        {hoveredFunnelId === funnel.id && (
-                                            <div className="absolute top-1/2 left-full -translate-y-1/2 z-50 pointer-events-none pl-4">
-                                                {/* Using left-full because parent is TD. In RTL left-full might be tricky. 
-                                                     Let's check direction. If page is RTL, left-full goes to the left? No, left is absolute left. 
-                                                     "left-full" in RTL LTR logic: 100% left. 
-                                                     Since dir="rtl" is usually set on body, 'left' is still physically left.
-                                                     Wait, in RTL mode:
-                                                     Start is Right. End is Left.
-                                                     If I want it "Next to the row", presumably to the left of the table (since table is RTL, columns start Right).
-                                                     So I want it to the LEFT of the last column?
-                                                     Or right of the first column?
-                                                     Let's use a simpler approach: attached to the NAME column (first column on right), so show it to the RIGHT? No that's off screen?
-                                                     Let's show it near the PERFORMANCE column.
-                                                 */}
-                                            </div>
-                                        )}
-                                    </AnimatePresence>
                                 </td>
                                 <td className="p-4 text-center">
                                     {funnel.status === 'active' &&
@@ -153,21 +132,14 @@ export default function FunnelsPage() {
                                 <td className="p-4 text-center relative">
                                     <p className="font-bold text-slate-800 text-sm">{funnel.revenue}</p>
                                     <p className="text-xs text-slate-400">{funnel.orders} طلب</p>
-
-                                    {/* Let's try anchoring to the Performance cell instead, it's more central. */}
-                                    <AnimatePresence>
-                                        {hoveredFunnelId === funnel.id && (
-                                            // Centered 
-                                            <div className="absolute top-full left-1/2 -translate-x-1/2 z-100 pt-2 pointer-events-none">
-                                                <StatsOverlay stats={funnel.stats} />
-                                            </div>
-                                        )}
-                                    </AnimatePresence>
                                 </td>
                                 <td className="p-4 text-center text-sm text-slate-500">{funnel.date}</td>
                                 <td className="p-4 text-left relative">
                                     <button
-                                        onClick={(e) => { e.stopPropagation(); setOpenDropdownId(openDropdownId === funnel.id ? null : funnel.id); }}
+                                        onClick={(e) => { 
+                                            e.stopPropagation(); // Stop click from triggering row navigation
+                                            setOpenDropdownId(openDropdownId === funnel.id ? null : funnel.id); 
+                                        }}
                                         className="text-slate-400 hover:text-slate-600 p-2 rounded-full hover:bg-slate-100 transition-colors"
                                     >
                                         <MoreVertical size={18} />
@@ -175,10 +147,14 @@ export default function FunnelsPage() {
 
                                     {openDropdownId === funnel.id && (
                                         <>
-                                            <div className="fixed inset-0 z-40" onClick={() => setOpenDropdownId(null)} />
+                                            <div className="fixed inset-0 z-40" onClick={(e) => {
+                                                e.stopPropagation();
+                                                setOpenDropdownId(null);
+                                            }} />
                                             <div className="absolute top-10 left-4 w-40 bg-white rounded-xl shadow-xl border border-slate-100 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                                                 <Link
                                                     href={`/funnels/${funnel.id}/settings`}
+                                                    onClick={(e) => e.stopPropagation()}
                                                     className="flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-purple-50 hover:text-purple-600 transition-colors"
                                                 >
                                                     <Settings size={16} />

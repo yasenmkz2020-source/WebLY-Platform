@@ -1,99 +1,64 @@
 
 import React from 'react';
-import { SiteEngine } from '@/components/site/SiteEngine';
 import { notFound } from 'next/navigation';
-import { FunnelData } from '@/components/types';
+import { createClient } from '@/lib/supabase/server';
 
-// Mock DB Lookup
-const getSiteByDomain = async (domain: string): Promise<FunnelData | null> => {
-    // Simulate DB delay
-    await new Promise(resolve => setTimeout(resolve, 300));
-    console.log(`Looking up site for domain: ${domain}`);
-
-    // LOGIC: Parse domain to finding 'subdomain' if it's a subdomain of root
-    // e.g. ahmed.localhost:3000 -> ahmed
-    // e.g. custom.com -> custom.com
-
-    // For Demo: If domain starts with 'ahmed', return mocked site
-    if (domain.startsWith('ahmed') || domain.startsWith('demo')) {
-        return {
-            id: 'site_123',
-            name: 'موقع أحمد',
-            brandColor: '#7c3aed',
-            template: 'business',
-            productName: 'منتج رائع',
-            productDescription: 'وصف',
-            price: 1,
-            createdAt: new Date().toISOString(),
-            pages: [
-                {
-                    id: 'p1',
-                    type: 'landing',
-                    name: 'الرئيسية',
-                    sections: [
-                        {
-                            id: 's1',
-                            type: 'hero',
-                            style: { backgroundColor: '#eff6ff', paddingY: '100px', textAlign: 'center' },
-                            content: {},
-                            rows: [
-                                {
-                                    id: 'r1',
-                                    type: 'row',
-                                    style: {},
-                                    columns: [
-                                        {
-                                            id: 'c1',
-                                            blocks: [
-                                                { id: 'b1', type: 'headline', content: { text: 'أهلاً بك في موقع أحمد!', align: 'center' }, style: { fontSize: '42px', color: '#1e3a8a' } },
-                                                { id: 'b2', type: 'paragraph', content: { text: `هذا الموقع يتم عرضه عبر النطاق الفرعي: ${domain}`, align: 'center' }, style: { fontSize: '18px', color: '#64748b' } }
-                                            ],
-                                            style: {}
-                                        }
-                                    ]
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
-        } as any;
-    }
-
-    return null;
-};
-
-export default async function PublicSitePage({ params }: { params: Promise<{ domain: string }> }) {
-    // Await params for Next.js 15+
+// Server Component for Dynamic Subdomain Resolution
+export default async function SitePage({ params }: { params: Promise<{ domain: string }> }) {
+    // 1. Await Params (Next.js 15+ Requirement)
     const resolvedParams = await params;
-    // Decode domain because Next.js might encode it in URL
     const domain = decodeURIComponent(resolvedParams.domain);
 
-    const site = await getSiteByDomain(domain);
+    // 2. Database Lookup
+    const supabase = await createClient();
 
-    if (!site) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50 font-sans">
-                <div className="text-center">
-                    <h1 className="text-4xl font-bold text-gray-800 mb-2">404</h1>
-                    <p className="text-gray-500">لم يتم العثور على الموقع: {domain}</p>
-                </div>
-            </div>
-        );
+    // Logic: 
+    // If domain includes 'localhost', we treat the subdomain part as the identifier (e.g. 'ahmed' from 'ahmed.localhost')
+    // If custom domain, we query by full domain.
+    let subdomain = domain;
+    if (domain.includes('localhost') || domain.includes('webly.ly')) {
+        subdomain = domain.split('.')[0];
     }
 
-    const activePage = site.pages[0]; // Logic for multi-page routing would go here (checking url pathname)
+    // Query Funnels or Sites table
+    const { data: funnel, error } = await supabase
+        .from('funnels')
+        .select('*')
+        .or(`subdomain.eq.${subdomain},custom_domain.eq.${domain}`)
+        .single();
 
+    // 3. Handling Results
+    if (error || !funnel) {
+        console.warn(`Site not found for domain: ${domain} (subdomain: ${subdomain})`);
+        notFound(); // Renders the closest not-found.tsx
+    }
+
+    // 4. Render Wrapper
     return (
-        <main className="min-h-screen bg-white font-sans text-right" dir="rtl">
-            {/* Header */}
-            {(site as any).header && <SiteEngine sections={[(site as any).header]} />}
+        <div dir="rtl" className="min-h-screen flex flex-col items-center justify-center bg-gray-50 font-sans p-4">
+            <div className="bg-white p-10 rounded-2xl shadow-xl text-center max-w-lg w-full border border-gray-100">
+                <div className="w-16 h-16 bg-violet-100 text-violet-600 rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-6">
+                    {funnel.name.substring(0, 1)}
+                </div>
 
-            {/* Content */}
-            <SiteEngine sections={activePage.sections} />
+                <h1 className="text-3xl font-extrabold text-gray-900 mb-2">
+                    {funnel.name}
+                </h1>
 
-            {/* Footer */}
-            {(site as any).footer && <SiteEngine sections={[(site as any).footer]} />}
-        </main>
+                <div className="h-px bg-gray-100 w-full my-6"></div>
+
+                <p className="text-xl text-gray-600">
+                    أهلاً بك في العالم! 🌍
+                    <br />
+                    <span className="text-sm text-gray-400 mt-2 block">
+                        (Hello World)
+                    </span>
+                </p>
+
+                <div className="mt-8 pt-6 border-t border-gray-50 text-xs text-gray-400">
+                    معرف القمع: {funnel.id}
+                </div>
+            </div>
+        </div>
     );
 }

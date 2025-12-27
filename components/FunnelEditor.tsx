@@ -270,20 +270,21 @@ const FunnelEditorContent: React.FC<FunnelEditorProps> = ({ onBack, onPublish })
                                         onDrop={(e) => handleDrop(e, section.id)}
                                     >
                                         {/* Rows */}
-                                        {section.rows?.map(row => (
-                                            <RowRenderer
-                                                key={row.id}
-                                                row={row}
-                                                selectedRowId={selectedElementType === 'row' && selectedElementId === row.id ? row.id : null}
-                                                selectedColumnId={selectedElementType === 'column' && selectedElementId ? selectedElementId : null}
-                                                selectedBlockId={selectedElementType === 'block' && selectedElementId ? selectedElementId : null}
-                                                onSelectRow={(id) => actions.selectElement(id, 'row')}
-                                                onSelectColumn={(id) => actions.selectElement(id, 'column')}
-                                                onSelectBlock={(id) => actions.selectElement(id, 'block')}
-                                                onDropBlock={(e, colId) => handleDrop(e, section.id, row.id, colId)}
-                                                isPreview={isPreviewMode}
-                                            />
-                                        ))}
+                                        <RowRenderer
+                                            rows={section.rows || []}
+                                            sectionId={section.id}
+                                            selectedRowId={selectedElementType === 'row' ? selectedElementId : null}
+                                            selectedColumnId={selectedElementType === 'column' ? selectedElementId : null}
+                                            selectedBlockId={selectedElementType === 'block' ? selectedElementId : null}
+                                            onSelectRow={(e, id) => actions.selectElement(id, 'row')}
+                                            onSelectColumn={(e, id) => actions.selectElement(id, 'column')}
+                                            onSelectBlock={(e, id) => actions.selectElement(id, 'block')}
+                                            onDeleteBlock={(e) => { e.stopPropagation(); actions.deleteElement(selectedElementId || ''); }}
+                                            onDrop={(e, sid, rid, cid) => handleDrop(e, sid || section.id, rid, cid)}
+                                            onHover={setHoveringElement}
+                                            isPreviewMode={isPreviewMode}
+                                            now={Date.now()}
+                                        />
 
                                         {/* Direct Blocks */}
                                         <div className="container mx-auto px-4">
@@ -292,8 +293,11 @@ const FunnelEditorContent: React.FC<FunnelEditorProps> = ({ onBack, onPublish })
                                                     key={block.id}
                                                     block={block}
                                                     isSelected={selectedElementId === block.id}
-                                                    onClick={(e) => { e.stopPropagation(); actions.selectElement(block.id, 'block'); }}
-                                                    isHovered={false}
+                                                    onSelect={(e) => actions.selectElement(block.id, 'block')}
+                                                    onDelete={(e) => actions.deleteElement(block.id)}
+                                                    now={Date.now()}
+                                                    isPreviewMode={isPreviewMode}
+
                                                 />
                                             ))}
                                         </div>

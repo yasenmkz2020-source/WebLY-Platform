@@ -207,7 +207,9 @@ export const funnelService = {
                 template: 'business',
                 productName: 'Example Product',
                 productDescription: '',
-                price: 0,
+                price: metadata.price || 0,
+                type: metadata.type || 'lead',
+                headline: metadata.headline,
                 createdAt: metadata.createdAt,
                 pages: pages
             };

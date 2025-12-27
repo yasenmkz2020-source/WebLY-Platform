@@ -1,231 +1,175 @@
-import React, { useState, useEffect } from 'react';
-import { Search, Filter, ArrowUpDown, Loader2, Plus, Sparkles, Archive, Trash2, X, CheckSquare } from 'lucide-react';
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { 
+    Search, Filter, ArrowUpDown, Loader2, Plus, Archive, Trash2, X,
+    MoreVertical, CheckCircle, Edit 
+} from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Funnel } from '../funnelTypes';
 import { funnelService } from '../services/funnelService';
-import { FunnelRow } from './FunnelRow';
 
-interface FunnelListProps {
-    onCreateClick: () => void;
-    onNavigate: (funnel: Funnel) => void;
-    refreshTrigger?: number; // Prop to force refresh from parent
-}
+// --- INTERNAL ROW COMPONENT (Guaranteed to load) ---
+const InternalFunnelRow: React.FC<{
+    funnel: Funnel;
+    onRefresh: () => void;
+    selected: boolean;
+    onToggleSelect?: () => void;
+}> = ({ funnel, onRefresh, selected, onToggleSelect }) => {
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const menuRef = useRef<HTMLDivElement>(null);
+    const router = useRouter();
 
-export const FunnelList: React.FC<FunnelListProps> = ({ onCreateClick, onNavigate, refreshTrigger }) => {
-    const [funnels, setFunnels] = useState<Funnel[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState('');
-    const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'draft' | 'inactive'>('all');
-    const [sortBy, setSortBy] = useState<'name' | 'date'>('date');
+    // The URL we want to go to
+    const targetUrl = `/funnels/${funnel.id}/editor`;
 
-    // Bulk Actions
-    const [selectedIds, setSelectedIds] = useState<string[]>([]);
-    const [showArchived, setShowArchived] = useState(false);
-
+    // Close menu on click outside
     useEffect(() => {
-        loadFunnels();
-    }, [refreshTrigger]);
+        const handleClickOutside = (event: MouseEvent) => {
+            if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+                setIsMenuOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
-    const loadFunnels = async () => {
-        setIsLoading(true);
-        try {
-            const data = await funnelService.getFunnels();
-            setFunnels(data);
-        } catch (error) {
-            console.error(error);
-        } finally {
-            setIsLoading(false);
-        }
+    // Force navigation function
+    const handleNavigate = () => {
+        router.push(targetUrl);
     };
 
-    const filteredFunnels = funnels
-        .filter(f => f.name.toLowerCase().includes(searchTerm.toLowerCase()))
-        .filter(f => statusFilter === 'all' || f.status === statusFilter)
-        .filter(f => showArchived ? f.isArchived : !f.isArchived)
-        .sort((a, b) => {
-            if (sortBy === 'name') return a.name.localeCompare(b.name);
-            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        });
+    return (
+        <motion.tr
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="group border-b border-gray-100 hover:bg-violet-50 transition-colors"
+        >
+            <td className="py-4 pl-4 pr-6">
+                <div className="flex items-center gap-4">
+                    {/* Checkbox */}
+                    {onToggleSelect && (
+                        <div 
+                            onClick={(e) => { e.stopPropagation(); onToggleSelect(); }} 
+                            className="cursor-pointer text-gray-400 hover:text-violet-600 z-10"
+                        >
+                            <div className={`w-5 h-5 rounded border flex items-center justify-center ${selected ? 'bg-violet-600 border-violet-600' : 'border-gray-300'}`}>
+                                {selected && <CheckCircle size={14} className="text-white" />}
+                            </div>
+                        </div>
+                    )}
+                    
+                    {/* --- CLICKABLE AREA (Wrapped in Link for Pointer Cursor) --- */}
+                    <Link 
+                        href={targetUrl} 
+                        className="flex items-center gap-4 flex-1 group cursor-pointer"
+                        title="Click to Edit Funnel"
+                    >
+                        {/* Icon */}
+                        <div className="w-10 h-10 rounded-lg bg-violet-100 flex items-center justify-center text-violet-600 font-bold group-hover:bg-violet-600 group-hover:text-white transition-all">
+                            {funnel.name ? funnel.name.substring(0, 2) : 'Fu'}
+                        </div>
+                        
+                        {/* Name */}
+                        <div>
+                            <h4 className="font-bold text-gray-900 group-hover:text-violet-600 group-hover:underline text-lg transition-colors">
+                                {funnel.name}
+                            </h4>
+                            <span className="text-xs text-gray-500 dir-ltr block text-right hover:no-underline">
+                                {funnel.domain}
+                            </span>
+                        </div>
+                    </Link>
+                    {/* --------------------------------------------------------- */}
+                </div>
+            </td>
+
+            <td className="py-4 px-4 text-center">
+                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600">
+                    {funnel.status}
+                </span>
+            </td>
+
+            <td className="hidden md:table-cell text-center text-gray-500">{funnel.stepsCount || 0}</td>
+            <td className="hidden lg:table-cell text-center text-gray-500">{funnel.revenue || 0}</td>
+            <td className="hidden sm:table-cell text-center text-gray-500" dir="ltr">
+                {new Date(funnel.createdAt).toLocaleDateString()}
+            </td>
+
+            <td className="py-4 pl-6 pr-4 relative">
+                <div ref={menuRef}>
+                    <button onClick={(e) => { e.stopPropagation(); setIsMenuOpen(!isMenuOpen); }} className="p-2 text-gray-400 hover:text-violet-600">
+                        <MoreVertical size={20} />
+                    </button>
+                    {isMenuOpen && (
+                        <div className="absolute left-6 top-10 w-48 bg-white shadow-xl border border-gray-100 z-50 rounded-xl p-1">
+                            {/* Menu Edit Button */}
+                            <button onClick={handleNavigate} className="w-full flex items-center gap-2 px-3 py-2 text-sm font-bold text-gray-700 hover:bg-gray-50 text-right">
+                                <Edit size={16} className="text-violet-500"/> تعديل التصميم
+                            </button>
+                            <button onClick={async () => {
+                                if(confirm('Delete?')) { await funnelService.deleteFunnel(funnel.id); onRefresh(); }
+                            }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 text-right">
+                                <Trash2 size={16} /> حذف
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </td>
+        </motion.tr>
+    );
+};
+
+// --- MAIN LIST COMPONENT ---
+export const FunnelList: React.FC<{
+    onCreateClick: () => void;
+    onNavigate: (funnel: Funnel) => void;
+    refreshTrigger?: number;
+}> = ({ onCreateClick, refreshTrigger }) => {
+    const [funnels, setFunnels] = useState<Funnel[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const load = async () => {
+            try {
+                const data = await funnelService.getFunnels();
+                setFunnels(data);
+            } catch (e) { console.error(e); } 
+            finally { setIsLoading(false); }
+        };
+        load();
+    }, [refreshTrigger]);
 
     return (
-        <div>
-            {/* Header / Actions Bar */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-
-                {/* Search */}
-                <div className="relative flex-1 max-w-md">
-                    <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                    <input
-                        type="text"
-                        placeholder="ابحث عن قمع..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-4 pr-10 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none transition-all"
-                    />
-                </div>
-
-                {/* Filters */}
-                <div className="flex gap-2 text-sm overflow-x-auto md:overflow-visible pb-1 md:pb-0 hide-scrollbar pt-2.5 relative">
-                    <select
-                        value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value as any)}
-                        className="px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer"
-                    >
-                        <option value="all">كل الحالات</option>
-                        <option value="active">نشط</option>
-                        <option value="draft">مسودة</option>
-                        <option value="inactive">غير نشط</option>
-                    </select>
-
-                    <button
-                        onClick={() => setSortBy(sortBy === 'date' ? 'name' : 'date')}
-                        className="px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2 whitespace-nowrap"
-                    >
-                        <ArrowUpDown size={16} />
-                        {sortBy === 'date' ? 'الأحدث' : 'الاسم'}
-                    </button>
-
-                    <button
-                        onClick={onCreateClick}
-                        data-tour-target="create-funnel-btn"
-                        className="flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-violet-200 dark:shadow-none transition-all hover:-translate-y-0.5 whitespace-nowrap ml-auto md:ml-0"
-                    >
-                        <Plus size={20} />
-                        <span className="hidden sm:inline">إنشاء قمع</span>
-                    </button>
-                </div>
-            </div>
-
-            {/* Bulk Action Sticky Bar */}
-            <AnimatePresence>
-                {selectedIds.length > 0 && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
-                        className="sticky top-4 z-20 bg-gray-900 text-white p-4 rounded-xl shadow-2xl flex items-center justify-between mb-6"
-                    >
-                        <div className="flex items-center gap-4 font-bold">
-                            <span className="bg-white/20 px-3 py-1 rounded-lg text-sm">{selectedIds.length} محدد</span>
-                            <button onClick={() => setSelectedIds([])} className="text-gray-400 hover:text-white flex items-center gap-1 text-sm">
-                                <X size={16} /> إلغاء
-                            </button>
-                        </div>
-                        <div className="flex gap-3">
-                            <button
-                                onClick={async () => {
-                                    if (window.confirm(`هل أنت متأكد من ${showArchived ? 'استعادة' : 'أرشفة'} ${selectedIds.length} عنصر؟`)) {
-                                        setIsLoading(true);
-                                        // Mock update loop - in real app, use bulk API
-                                        for (const id of selectedIds) {
-                                            // We need to bypass the mock service limitation or add a method. 
-                                            // Ideally funnelService should have bulkArchive. For now, simulate:
-                                            // We can't actually change the file data easily here without a real backend update for extra props.
-                                            // Assuming we use local state manipulation for the demo or a loop update if service supports updates.
-                                            // Since updateFunnel isn't fully shown, we will implement client-side simulation + service refresh.
-                                            await funnelService.updateFunnel(id, { isArchived: !showArchived } as any);
-                                        }
-                                        await loadFunnels();
-                                        setSelectedIds([]);
-                                        setIsLoading(false);
-                                    }
-                                }}
-                                className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
-                            >
-                                <Archive size={18} />
-                                {showArchived ? 'استعادة' : 'أرشفة'}
-                            </button>
-                            <button
-                                onClick={async () => {
-                                    if (window.confirm(`هل أنت متأكد من حذف ${selectedIds.length} عنصر نهائياً؟`)) {
-                                        setIsLoading(true);
-                                        for (const id of selectedIds) await funnelService.deleteFunnel(id);
-                                        await loadFunnels();
-                                        setSelectedIds([]);
-                                        setIsLoading(false);
-                                    }
-                                }}
-                                className="flex items-center gap-2 px-4 py-2 bg-red-500/80 hover:bg-red-600 rounded-lg transition-colors"
-                            >
-                                <Trash2 size={18} />
-                                حذف
-                            </button>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* Archive Toggle Tab */}
-            <div className="flex gap-6 border-b border-gray-200 dark:border-gray-700 mb-6">
-                <button
-                    onClick={() => { setShowArchived(false); setSelectedIds([]); }}
-                    className={`pb-3 text-sm font-bold border-b-2 transition-colors ${!showArchived ? 'border-violet-600 text-violet-600' : 'border-transparent text-gray-400 hover:text-gray-600'}`}
-                >
-                    الكل ({funnels.filter(f => !f.isArchived).length})
-                </button>
-                <button
-                    onClick={() => { setShowArchived(true); setSelectedIds([]); }}
-                    className={`pb-3 text-sm font-bold border-b-2 transition-colors ${showArchived ? 'border-violet-600 text-violet-600' : 'border-transparent text-gray-400 hover:text-gray-600'}`}
-                >
-                    الأرشيف <Archive size={14} className="inline mr-1" />
-                </button>
-            </div>
-
-            {/* List */}
-            <div className="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl shadow-sm overflow-hidden min-h-[400px]">
-                {isLoading ? (
-                    <div className="flex flex-col items-center justify-center p-20 text-gray-400">
-                        <Loader2 className="animate-spin mb-4" size={32} />
-                        <p>جاري تحميل الأقماع...</p>
-                    </div>
-                ) : filteredFunnels.length > 0 ? (
-                    <table className="w-full">
-                        <thead className="bg-gray-50 dark:bg-gray-900/50 text-gray-500 text-xs uppercase tracking-wider font-bold">
-                            <tr>
-                                <th className="py-4 px-6 text-right">اسم القمع</th>
-                                <th className="py-4 px-4 text-center w-24">الحالة</th>
-                                <th className="py-4 px-4 text-right hidden md:table-cell">الخطوات</th>
-                                <th className="py-4 px-4 text-right hidden lg:table-cell">الأداء</th>
-                                <th className="py-4 px-4 text-right hidden sm:table-cell">تاريخ الإنشاء</th>
-                                <th className="py-4 px-4 text-right w-16"></th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                            {filteredFunnels.map(funnel => (
-                                <FunnelRow
-                                    key={funnel.id}
-                                    funnel={funnel}
-                                    onRefresh={loadFunnels}
-                                    onNavigate={(funnel) => onNavigate(funnel)}
-                                    selected={selectedIds.includes(funnel.id)}
-                                    onToggleSelect={() => {
-                                        if (selectedIds.includes(funnel.id)) {
-                                            setSelectedIds(selectedIds.filter(id => id !== funnel.id));
-                                        } else {
-                                            setSelectedIds([...selectedIds, funnel.id]);
-                                        }
-                                    }}
-                                />
-                            ))}
-                        </tbody>
-                    </table>
-                ) : (
-                    <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
-                        <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center text-gray-400 mb-4">
-                            <Filter size={24} />
-                        </div>
-                        <h3 className="font-bold text-lg text-gray-900 dark:text-white mb-1">لا توجد نتائج</h3>
-                        <p className="text-gray-500">
-                            {searchTerm ? 'لم يتم العثور على أقماع تطابق بحثك.' : 'ابدأ بإنشاء أول قمع لك.'}
-                        </p>
-                        {!searchTerm && (
-                            <button onClick={onCreateClick} className="mt-4 text-violet-600 font-bold hover:underline">
-                                إنشاء قمع جديد
-                            </button>
-                        )}
-                    </div>
-                )}
-            </div>
+        <div className="bg-white rounded-2xl shadow-sm overflow-hidden min-h-[400px] border-2 border-red-500"> {/* RED BORDER FOR DEBUGGING */}
+            {isLoading ? (
+                <div className="p-20 text-center text-gray-400"><Loader2 className="animate-spin inline"/> Loading...</div>
+            ) : (
+                <table className="w-full">
+                    <thead className="bg-gray-50 text-gray-500 text-xs uppercase font-bold">
+                        <tr>
+                            <th className="py-4 px-6 text-right">Name</th>
+                            <th className="py-4 px-4 text-center">Status</th>
+                            <th className="hidden md:table-cell text-center">Steps</th>
+                            <th className="hidden lg:table-cell text-center">Revenue</th>
+                            <th className="hidden sm:table-cell text-center">Date</th>
+                            <th className="w-16"></th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                        {funnels.map(f => (
+                            <InternalFunnelRow 
+                                key={f.id} 
+                                funnel={f} 
+                                onRefresh={() => {}} 
+                                selected={false} 
+                            />
+                        ))}
+                    </tbody>
+                </table>
+            )}
         </div>
     );
 };

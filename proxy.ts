@@ -1,0 +1,84 @@
+
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
+
+export default async function proxy(request: NextRequest) {
+    // 1. Initialize Response (required for cookie handling)
+    let response = NextResponse.next({
+        request: {
+            headers: request.headers,
+        },
+    });
+
+    const url = request.nextUrl;
+    let hostname = request.headers.get('host')!;
+    const isDev = hostname.includes('localhost');
+    const rootDomain = isDev ? 'localhost:3000' : 'webly.ly';
+    const isMainDomain = hostname === rootDomain || hostname === `www.${rootDomain}`;
+
+    // 2. TENANT / SUBDOMAIN LOGIC (Public)
+    // If it's a subdomain (e.g. demo.webly.ly), rewrite to /sites/[hostname]
+    // We do this BEFORE auth to ensure funnels are public.
+    if (!isMainDomain) {
+        return NextResponse.rewrite(new URL(`/sites/${hostname}${url.pathname}`, request.url));
+    }
+
+    // 3. AUTHENTICATION (Main Domain Only)
+
+    // Create Supabase Client for Middleware
+    const supabase = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+            cookies: {
+                getAll() {
+                    return request.cookies.getAll();
+                },
+                setAll(cookiesToSet) {
+                    cookiesToSet.forEach(({ name, value, options }) => {
+                        request.cookies.set(name, value);
+                        response.cookies.set(name, value, options);
+                    });
+
+                    // Update response if cookies changed
+                    response = NextResponse.next({
+                        request,
+                    });
+                    cookiesToSet.forEach(({ name, value, options }) =>
+                        response.cookies.set(name, value, options)
+                    );
+                },
+            },
+        }
+    );
+
+    // Check secure session
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+
+    // Define protected and auth routes
+    const isProtectedRoute = url.pathname.startsWith('/dashboard') || url.pathname.startsWith('/settings') || url.pathname.startsWith('/account');
+    const isAuthRoute = url.pathname.startsWith('/login') || url.pathname.startsWith('/register');
+
+    // Rule A: Protect Dashboard/Settings
+    if (isProtectedRoute && !user) {
+        const loginUrl = new URL('/login', request.url);
+        loginUrl.searchParams.set('redirect_to', url.pathname); // Friendly redirect
+        return NextResponse.redirect(loginUrl);
+    }
+
+    // Rule B: Redirect Logged-in Users away from Login/Register
+    if (isAuthRoute && user) {
+        return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
+
+    // Return the response (which might have updated cookies)
+    return response;
+}
+
+export const config = {
+    // Matcher excluding static assets and APIs
+    matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+};

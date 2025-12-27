@@ -8,7 +8,7 @@ import {
     CreditCard, LayoutGrid, Layout, CheckCircle, Clock, ShoppingCart,
     Zap, Grid, Columns, Settings, Paintbrush, Sparkles, Video, Volume2,
     Minus, FormInput, PenTool, History, Play, TrendingUp, FileText,
-    List, ToggleLeft, Timer, Percent, MapPin, Code, Youtube, MessageSquare,
+    List, ToggleLeft, Timer, Percent, MapPin, Code, Youtube, MessageSquare, ClipboardList,
     Quote, ShieldCheck, ShoppingBag, MousePointerClick, ChevronDown, Award,
     Book, Mail, Globe, Palette, Layers, ChevronRight, MoreVertical, Loader2,
     Check, Search, ChevronUp, Copy, Maximize2, Ban, EyeOff
@@ -18,6 +18,7 @@ import { FunnelData, FunnelPage, FunnelSection, FunnelBlock, SavedBlock, FunnelR
 import { BlockRenderer } from './BlockRenderer';
 import { RowRenderer } from './RowRenderer';
 import { PropertiesPanel } from './editor/PropertiesPanel';
+import { Toolbox } from './editor/Toolbox';
 import { toast } from 'sonner';
 
 // ------------------------------------------------------------------
@@ -121,7 +122,7 @@ const AccordionItem = ({ title, children, defaultOpen = false }: { title: string
                         className="overflow-hidden"
                     >
                         <div className="p-3 bg-white border-t border-slate-100">
-                            <div className="grid grid-cols-2 gap-2">
+                            <div className="grid grid-cols-2 gap-3">
                                 {children}
                             </div>
                         </div>
@@ -765,20 +766,7 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({ site: initialSite, onSav
                                     className="w-full pl-4 pr-9 py-2.5 rounded-lg border border-slate-200 text-sm focus:border-violet-500 outline-none"
                                 />
                             </div>
-                            <AccordionItem title="التخطيط (Layout)" defaultOpen={true}>
-                                <DraggableItem type="section" label="قسم" icon={<Layout size={18} />} isSection />
-                                <DraggableItem type="row" label="صف" icon={<Columns size={18} />} isSection />
-                            </AccordionItem>
-                            <AccordionItem title="النصوص والوسائط" defaultOpen={true}>
-                                <DraggableItem type="headline" label="عنوان" icon={<Type size={22} />} />
-                                <DraggableItem type="text" label="نص" icon={<Type size={18} />} />
-                                <DraggableItem type="image" label="صورة" icon={<ImageIcon size={18} />} />
-                                <DraggableItem type="video" label="فيديو" icon={<Video size={18} />} />
-                            </AccordionItem>
-                            <AccordionItem title="التفاعل" defaultOpen={false}>
-                                <DraggableItem type="button" label="زر" icon={<MousePointerClick size={18} />} />
-                                <DraggableItem type="form" label="نموذج" icon={<FormInput size={18} />} />
-                            </AccordionItem>
+                            <Toolbox />
                         </div>
                     )}
 

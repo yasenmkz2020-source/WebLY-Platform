@@ -24,6 +24,7 @@ import { TextElement } from './editor/elements/TextElement';
 import { ButtonElement } from './editor/elements/ButtonElement';
 import { ImageElement } from './editor/elements/ImageElement';
 import { VideoElement } from './editor/elements/VideoElement';
+import { FunnelFormBlock } from './editor/blocks/FunnelFormBlock';
 
 // Shared Wrapper Component
 export const BlockWrapperComponent = React.memo(({
@@ -321,6 +322,10 @@ export const BlockRenderer = React.memo(({ block, isSelected, onSelect, onDelete
             case 'radio':
                 return (
                     <FormInputBlock block={block} />
+                );
+            case 'funnel-form':
+                return (
+                    <FunnelFormBlock block={block} isSelected={isSelected} />
                 );
             case 'multi-step-form':
                 return (
