@@ -9,6 +9,7 @@ import { getCroppedImg } from '@/lib/canvasUtils';
 import { updateUserProfile, updatePassword, updatePaymentMethods, addShippingZone, deleteShippingZone, updateNotifications } from '@/actions/user-actions';
 import { submitUpgradeRequest } from '@/actions/upgrade-actions';
 import PricingSection from '@/components/landing/PricingSection';
+import NotificationsTab from '@/components/settings/NotificationsTab';
 
 // --- Components ---
 
@@ -692,47 +693,7 @@ export default function SettingsPage() {
 
                 {/* NOTIFICATIONS TAB */}
                 {activeTab === 'notifications' && (
-                    <div className="max-w-2xl space-y-8 animate-in fade-in duration-300">
-                        <div className="bg-white border boundary-slate-200 rounded-xl p-6 shadow-sm">
-                            <h3 className="font-bold text-lg text-slate-800 mb-6">تفضيلات الإشعارات</h3>
-
-                            <div className="space-y-6">
-                                {/* Lead Alerts */}
-                                <div className="flex items-center justify-between pb-6 border-b border-slate-100">
-                                    <div className="flex items-center gap-3">
-                                        <div className="p-2 bg-purple-100 text-purple-600 rounded-lg">
-                                            <Users size={20} />
-                                        </div>
-                                        <div>
-                                            <h3 className="font-bold text-slate-800">تنبيهات العملاء المحتملين</h3>
-                                            <p className="text-xs text-slate-500">Receive an email when someone fills out a form on your funnel.</p>
-                                        </div>
-                                    </div>
-                                    <ToggleSwitch checked={notifyLeads} onChange={setNotifyLeads} />
-                                </div>
-
-                                {/* Sale Alerts */}
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
-                                            <BadgeDollarSign size={20} />
-                                        </div>
-                                        <div>
-                                            <h3 className="font-bold text-slate-800">تنبيهات المبيعات الجديدة</h3>
-                                            <p className="text-xs text-slate-500">Receive an email when a new order is placed via Cash on Delivery.</p>
-                                        </div>
-                                    </div>
-                                    <ToggleSwitch checked={notifySales} onChange={setNotifySales} />
-                                </div>
-                            </div>
-
-                            <div className="mt-8 flex justify-end">
-                                <button onClick={handleSaveNotifications} className="px-8 py-3 bg-purple-600 text-white rounded-xl font-bold hover:bg-purple-700 transition-all shadow-md">
-                                    حفظ التغييرات
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+                    <NotificationsTab initialPrefs={{ notify_leads: notifyLeads, notify_sales: notifySales }} />
                 )}
 
             </div>

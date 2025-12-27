@@ -2,8 +2,9 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { funnelService } from '@/services/funnelService';
+import { getFunnelDetails, updateFunnelOffer } from '@/actions/funnel-actions';
 import { Funnel } from '@/funnelTypes';
-import { Save, Settings, Globe, Share2, Trash2, ArrowLeft, AlertTriangle } from 'lucide-react';
+import { Save, Settings, Globe, Share2, Trash2, ArrowLeft, AlertTriangle, BadgeDollarSign } from 'lucide-react';
 import { DomainTab } from '@/components/funnel-settings/DomainTab';
 import { SeoTab } from '@/components/funnel-settings/SeoTab';
 
@@ -32,6 +33,10 @@ export default function FunnelSettingsPage() {
         name: '',
         domain: '', // This corresponds to slug/subdomain in current model
         isArchived: false,
+        // Offer Configuration
+        type: 'lead',
+        headline: '',
+        price: 0,
         // SEO Fields (Mock mapped to metadata if backend supported it)
         seoTitle: '',
         seoDescription: '',
@@ -42,7 +47,14 @@ export default function FunnelSettingsPage() {
         const loadFunnel = async () => {
             if (!funnelId) return;
             try {
-                const data = await funnelService.getFunnel(funnelId);
+                // Try fetching real data first
+                let data: any = await getFunnelDetails(funnelId);
+
+                // Fallback to mock service if real data is missing (dev/test environment)
+                if (!data) {
+                    data = await funnelService.getFunnel(funnelId);
+                }
+
                 if (data) {
                     setFunnel(data);
                     setInitialName(data.name);
@@ -50,9 +62,12 @@ export default function FunnelSettingsPage() {
                         name: data.name,
                         domain: data.domain,
                         isArchived: data.isArchived || false,
-                        seoTitle: data.name + ' - Official Site', // Default mock
-                        seoDescription: 'Welcome to our exclusive offers.',
-                        ogImage: '',
+                        type: data.type || 'lead', // Default to lead
+                        headline: data.headline || '',
+                        price: data.price || 0,
+                        seoTitle: data.seoTitle || (data.name + ' - Official Site'),
+                        seoDescription: data.seoDescription || 'Welcome to our exclusive offers.',
+                        ogImage: data.ogImage || '',
                     });
                 }
             } catch (error) {
@@ -64,10 +79,9 @@ export default function FunnelSettingsPage() {
         loadFunnel();
     }, [funnelId]);
 
-    const handleSave = async () => {
+    const handleSaveGeneral = async () => {
         if (!funnelId) return;
 
-        // Validation Check
         if (formData.name === initialName && formData.isArchived === funnel?.isArchived) {
             toast.info('لم تقم بأي تغييرات لحفظها');
             return;
@@ -75,7 +89,6 @@ export default function FunnelSettingsPage() {
 
         setIsSaving(true);
         try {
-            // General save (Name, Archive status)
             await funnelService.updateFunnel(funnelId, {
                 name: formData.name,
                 isArchived: formData.isArchived
@@ -83,12 +96,29 @@ export default function FunnelSettingsPage() {
 
             toast.success('تم حفظ إعدادات القمع بنجاح!');
             setInitialName(formData.name);
-            // Also update the local funnel object to sync archive state check
             setFunnel(prev => prev ? ({ ...prev, name: formData.name, isArchived: formData.isArchived }) : null);
 
         } catch (error) {
             console.error("Failed to save", error);
             toast.error('حدث خطأ أثناء الحفظ');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleSaveOffer = async () => {
+        if (!funnelId) return;
+        setIsSaving(true);
+        try {
+            await updateFunnelOffer(funnelId, {
+                type: formData.type as 'lead' | 'sale',
+                headline: formData.headline,
+                price: Number(formData.price)
+            });
+            toast.success('تم حفظ إعدادات العرض بنجاح!');
+        } catch (error) {
+            console.error("Failed to save offer", error);
+            toast.error('فشل حفظ إعدادات العرض');
         } finally {
             setIsSaving(false);
         }
@@ -160,6 +190,8 @@ export default function FunnelSettingsPage() {
                     {/* General Settings */}
                     {activeTab === 'general' && (
                         <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+
+                            {/* Card 1: General Info */}
                             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                                 <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
                                     <Settings size={20} className="text-purple-600" />
@@ -177,11 +209,10 @@ export default function FunnelSettingsPage() {
                                             placeholder="اسم القمع"
                                         />
                                     </div>
-                                    {/* Removed Slug from General as it's now handled in Domains tab (Path) broadly speaking, or user requested minimal General tab */}
                                 </div>
                                 <div className="mt-6 flex justify-end">
                                     <button
-                                        onClick={handleSave}
+                                        onClick={handleSaveGeneral}
                                         disabled={isSaving}
                                         className="bg-purple-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-purple-700 transition-all shadow-lg hover:shadow-purple-500/25 flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
                                     >
@@ -191,6 +222,95 @@ export default function FunnelSettingsPage() {
                                 </div>
                             </div>
 
+                            {/* Card 2: Offer Settings (New) */}
+                            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                                <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                                    <BadgeDollarSign size={20} className="text-purple-600" />
+                                    إعدادات العرض
+                                </h2>
+
+                                <div className="space-y-6">
+                                    {/* Offer Goal / Type */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-3">هدف القمع</label>
+                                        <div className="flex gap-4">
+                                            <label className={`flex-1 flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all ${formData.type === 'lead' ? 'border-purple-600 bg-purple-50 ring-1 ring-purple-600' : 'border-slate-200 hover:border-slate-300'}`}>
+                                                <input
+                                                    type="radio"
+                                                    name="offerType"
+                                                    value="lead"
+                                                    checked={formData.type === 'lead'}
+                                                    onChange={() => setFormData({ ...formData, type: 'lead' })}
+                                                    className="w-4 h-4 text-purple-600 focus:ring-purple-500"
+                                                />
+                                                <div>
+                                                    <span className="block font-bold text-slate-800">جمع بيانات (Lead)</span>
+                                                    <span className="text-xs text-slate-500">لإنشاء قائمة بريدية أو انتظار</span>
+                                                </div>
+                                            </label>
+
+                                            <label className={`flex-1 flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all ${formData.type === 'sale' ? 'border-purple-600 bg-purple-50 ring-1 ring-purple-600' : 'border-slate-200 hover:border-slate-300'}`}>
+                                                <input
+                                                    type="radio"
+                                                    name="offerType"
+                                                    value="sale"
+                                                    checked={formData.type === 'sale'}
+                                                    onChange={() => setFormData({ ...formData, type: 'sale' })}
+                                                    className="w-4 h-4 text-purple-600 focus:ring-purple-500"
+                                                />
+                                                <div>
+                                                    <span className="block font-bold text-slate-800">مبيعات (Sale)</span>
+                                                    <span className="text-xs text-slate-500">لبيع منتجات أو خدمات مباشرة</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    {/* Headline */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-2">عنوان العرض (Headline)</label>
+                                        <input
+                                            type="text"
+                                            value={formData.headline}
+                                            onChange={(e) => setFormData({ ...formData, headline: e.target.value })}
+                                            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 transition-all outline-none"
+                                            placeholder="مثال: انضم للقائمة وانتظر العروض"
+                                        />
+                                        <p className="text-xs text-slate-400 mt-1">هذا العنوان سيظهر أعلى نموذج التسجيل.</p>
+                                    </div>
+
+                                    {/* Price (Conditional) */}
+                                    {formData.type === 'sale' && (
+                                        <div className="animate-in fade-in slide-in-from-top-2 duration-300">
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">سعر المنتج (د.ل)</label>
+                                            <div className="relative">
+                                                <input
+                                                    type="number"
+                                                    value={formData.price}
+                                                    onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
+                                                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 transition-all outline-none pl-12"
+                                                    placeholder="0.00"
+                                                    min="0"
+                                                />
+                                                <span className="absolute left-4 top-3.5 text-slate-400 font-bold">LYD</span>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="mt-6 flex justify-end">
+                                    <button
+                                        onClick={handleSaveOffer}
+                                        disabled={isSaving}
+                                        className="bg-slate-800 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-slate-900 transition-all shadow-lg flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                                    >
+                                        {isSaving ? 'جاري الحفظ...' : 'حفظ الإعدادات'}
+                                        {!isSaving && <Save size={18} />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Card 3: Danger Zone */}
                             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                                 <h2 className="text-xl font-bold mb-6 text-red-600 flex items-center gap-2">
                                     <AlertTriangle size={20} />

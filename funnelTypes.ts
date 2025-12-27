@@ -14,6 +14,9 @@ export interface Funnel {
     createdAt: string; // ISO Date string
     updatedAt: string;
     isArchived?: boolean;
+    type?: 'lead' | 'sale';
+    headline?: string;
+    price?: number;
     seoTitle?: string;
     seoDescription?: string;
     ogImage?: string;
