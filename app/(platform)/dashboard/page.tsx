@@ -6,6 +6,8 @@ import { useSearchParams, useRouter } from 'next/navigation';
 // 👇 CHANGED: Import from the new @supabase/ssr package
 import { createBrowserClient } from '@supabase/ssr';
 import Link from 'next/link';
+import { CreateSiteWizard } from '@/components/sites/CreateSiteWizard';
+import { toast } from 'sonner';
 
 // ... (Keep your helper functions like getLast7Days, data30Days, data90Days exactly the same) ...
 const getLast7Days = () => {
@@ -47,6 +49,7 @@ export default function Dashboard() {
     // ... (The rest of your code stays EXACTLY the same) ...
     // UI State
     const [isStatusOpen, setIsStatusOpen] = React.useState(false);
+    const [isCreateModalOpen, setIsCreateModalOpen] = React.useState(false);
     const [timeRange, setTimeRange] = React.useState('7days');
 
     // Data State
@@ -128,6 +131,10 @@ export default function Dashboard() {
 
     return (
         <>
+            <CreateSiteWizard
+                isOpen={isCreateModalOpen}
+                onClose={() => setIsCreateModalOpen(false)}
+            />
             {/* 🚨 Pending Payment Alert */}
             {pendingRequest && (
                 <div className="bg-amber-50 border-r-4 border-amber-400 p-4 rounded-lg mb-8 flex items-start gap-4 shadow-sm animate-in slide-in-from-top-2">
@@ -263,12 +270,16 @@ export default function Dashboard() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     {/* 1. Create New Card */}
-                    <Link href="/dashboard/sites/new" className="group flex flex-col items-center justify-center gap-3 p-6 rounded-xl border-2 border-dashed border-slate-200 hover:border-violet-400 hover:bg-violet-50 transition-all min-h-[160px] cursor-pointer">
+                    {/* 1. Create New Card */}
+                    <div
+                        onClick={() => setIsCreateModalOpen(true)}
+                        className="group flex flex-col items-center justify-center gap-3 p-6 rounded-xl border-2 border-dashed border-slate-200 hover:border-violet-400 hover:bg-violet-50 transition-all min-h-[160px] cursor-pointer"
+                    >
                         <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 group-hover:bg-white group-hover:text-violet-600 flex items-center justify-center transition-colors shadow-sm">
                             <Plus size={24} />
                         </div>
                         <span className="font-bold text-slate-500 group-hover:text-violet-700">إنشاء موقع جديد</span>
-                    </Link>
+                    </div>
 
                     {/* 2. Render User Sites */}
                     {sites.map((site) => (

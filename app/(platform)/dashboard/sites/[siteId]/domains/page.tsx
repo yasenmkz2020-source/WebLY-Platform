@@ -177,54 +177,7 @@ export default function DomainsPage({ params }: { params: { siteId: string } }) 
                 </div>
             </div>
 
-            {/* Email Settings Section (Optional/Advanced) */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div className="p-6 border-b border-slate-100 bg-slate-50/50">
-                    <h2 className="font-bold text-lg text-slate-800 flex items-center gap-2">
-                        <Mail className="text-violet-600" size={20} />
-                        إعدادات البريد الإلكتروني (Sender Auth)
-                    </h2>
-                </div>
-                <div className="p-6">
-                    <p className="text-slate-500 text-sm mb-6">
-                        لضمان وصول رسائل البريد الإلكتروني من موقعك (التأكيدات، الفواتير، التسويق) إلى صندوق الوارد للعملاء، يجب عليك تفويض Webly للإرسال نيابة عنك بإضافة سجلات SPF/DKIM.
-                    </p>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                        <div className="border border-slate-200 rounded-xl p-4 hover:border-violet-200 transition-colors cursor-pointer group">
-                            <div className="flex items-center gap-3 mb-2">
-                                <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform"><Plus size={20} /></div>
-                                <span className="font-bold text-slate-700">Google Workspace</span>
-                            </div>
-                            <p className="text-xs text-slate-400">إضافة سجلات Gmail تلقائياً</p>
-                        </div>
-                        <div className="border border-slate-200 rounded-xl p-4 hover:border-violet-200 transition-colors cursor-pointer group">
-                            <div className="flex items-center gap-3 mb-2">
-                                <div className="w-10 h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-110 transition-transform"><Plus size={20} /></div>
-                                <span className="font-bold text-slate-700">Zoho Mail</span>
-                            </div>
-                            <p className="text-xs text-slate-400">إضافة سجلات Zoho تلقائياً</p>
-                        </div>
-                    </div>
-
-                    <div className="border border-slate-100 rounded-lg overflow-hidden bg-slate-50/50">
-                        <table className="w-full text-sm text-right">
-                            <thead className="text-slate-500 font-medium border-b border-slate-200">
-                                <tr>
-                                    <th className="p-3">النوع</th>
-                                    <th className="p-3">الاسم</th>
-                                    <th className="p-3">القيمة (مطلوبة للتوثيق)</th>
-                                    <th className="w-16"></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <DNSRow type="TXT" name="@" value="v=spf1 include:mail.webly.ly ~all" onCopy={copyToClipboard} simple />
-                                <DNSRow type="TXT" name="webly._domainkey" value="k=rsa; p=MIGfMA0GCSqGSIb3QE..." onCopy={copyToClipboard} simple />
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
         </div>
     );
 }

@@ -66,9 +66,9 @@ export default function EditorInterface({ site }: EditorInterfaceProps) {
                     {/* Right: Back & Title */}
                     <div className="flex items-center gap-4">
                         <Link
-                            href="/dashboard"
+                            href="/dashboard/sites"
                             className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-all transform hover:rotate-180 duration-500"
-                            title="العودة للوحة التحكم"
+                            title="العودة لمواقعي"
                         >
                             <ArrowRight size={20} />
                         </Link>

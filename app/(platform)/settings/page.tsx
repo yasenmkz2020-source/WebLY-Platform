@@ -1,7 +1,13 @@
 "use client";
 import React, { useState } from 'react';
-import { User, Globe, CreditCard, Plus, CheckCircle, ArrowLeft, Copy, Trash2, Clock, AlertCircle, Wallet } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { User, Globe, CreditCard, Plus, CheckCircle, ArrowLeft, Copy, Trash2, Clock, AlertCircle, Wallet, X, Upload, Camera } from 'lucide-react';
 import { PaymentSettings } from '@/components/settings/PaymentSettings';
+import Cropper from 'react-easy-crop';
+import { createBrowserClient } from '@supabase/ssr';
+import { toast } from 'sonner';
+import { getCroppedImg } from '@/lib/canvasUtils';
+import { updateUserProfile } from '@/actions/user-actions';
 
 // Helper component for Copy Button
 const CopyButton = ({ text }: { text: string }) => {
@@ -25,8 +31,118 @@ const CopyButton = ({ text }: { text: string }) => {
 };
 
 export default function SettingsPage() {
+    const router = useRouter();
     const [activeTab, setActiveTab] = useState('profile');
     const [isDomainModalOpen, setIsDomainModalOpen] = useState(false);
+    const supabase = createBrowserClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    );
+
+    // Avatar / Crop State
+    const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+    const [imageSrc, setImageSrc] = useState<string | null>(null);
+    const [crop, setCrop] = useState({ x: 0, y: 0 });
+    const [zoom, setZoom] = useState(1);
+    const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+    const [isCropModalOpen, setIsCropModalOpen] = useState(false);
+    const [userId, setUserId] = useState<string>('');
+    const [fullName, setFullName] = useState('');
+    const [email, setEmail] = useState('');
+    const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+    React.useEffect(() => {
+        // Fetch current user details on mount
+        const fetchUser = async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+                setUserId(user.id);
+                setEmail(user.email || '');
+                // Fetch profile for avatar
+                const { data: profile } = await supabase.from('profiles').select('avatar_url, full_name').eq('id', user.id).single();
+                if (profile) {
+                    if (profile.avatar_url) setAvatarUrl(profile.avatar_url);
+                    if (profile.full_name) setFullName(profile.full_name);
+                }
+            }
+        }
+        fetchUser();
+    }, []);
+
+    const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files.length > 0) {
+            const file = e.target.files[0];
+            if (file.size > 5 * 1024 * 1024) {
+                toast.error('حجم الصورة يجب أن يكون أقل من 5 ميجابايت');
+                return;
+            }
+            const reader = new FileReader();
+            reader.addEventListener('load', () => {
+                setImageSrc(reader.result?.toString() || '');
+                setIsCropModalOpen(true);
+            });
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleCropComplete = (croppedArea: any, croppedAreaPixels: any) => {
+        setCroppedAreaPixels(croppedAreaPixels);
+    };
+
+    const handleCropAndSave = async () => {
+        if (!imageSrc || !croppedAreaPixels || !userId) return;
+
+        const loadingToast = toast.loading('جاري رفع الصورة...');
+
+        try {
+            const croppedBlob = await getCroppedImg(imageSrc, croppedAreaPixels);
+
+            if (!croppedBlob) throw new Error('فشل قص الصورة');
+
+            // Format: avatars/${userId}/${Date.now()}.jpg
+            const fileName = `avatars/${userId}/${Date.now()}.jpg`;
+
+            const { error: uploadError } = await supabase.storage
+                .from('avatars')
+                .upload(fileName, croppedBlob, {
+                    contentType: 'image/jpeg',
+                    upsert: true
+                });
+
+            if (uploadError) throw uploadError;
+
+            // Get Public URL
+            const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(fileName);
+
+            // Update Profile
+            const { error: updateError } = await supabase
+                .from('profiles')
+                .update({ avatar_url: publicUrl })
+                .eq('id', userId);
+
+            if (updateError) throw updateError;
+
+            setAvatarUrl(publicUrl);
+            setIsCropModalOpen(false);
+            toast.dismiss(loadingToast);
+            toast.success('تم تحديث الصورة الشخصية بنجاح');
+            router.refresh();
+
+        } catch (error: any) {
+            toast.dismiss(loadingToast);
+            console.error('Upload Error Details:', error);
+            toast.error(error.message || 'حدث خطأ أثناء رفع الصورة');
+        }
+    };
+
+    const handleSaveProfile = async (formData: FormData) => {
+        const result = await updateUserProfile(formData);
+        if (result.error) {
+            toast.error(result.error);
+        } else {
+            toast.success('تم تحديث البيانات بنجاح');
+        }
+    };
 
     // Domain Wizard State
     const [domainStep, setDomainStep] = useState(1);
@@ -107,22 +223,63 @@ export default function SettingsPage() {
                 {activeTab === 'profile' && (
                     <div className="max-w-xl space-y-6">
                         <div className="flex items-center gap-6 mb-8">
-                            <div className="w-20 h-20 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-2xl font-bold border-4 border-white shadow-md">
-                                YA
+                            <div
+                                className="relative w-24 h-24 rounded-full bg-purple-100 flex items-center justify-center text-3xl font-bold border-4 border-white shadow-md cursor-pointer group overflow-hidden"
+                                onClick={() => fileInputRef.current?.click()}
+                            >
+                                {avatarUrl ? (
+                                    <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                                ) : (
+                                    <span className="text-purple-600">YA</span>
+                                )}
+                                {/* Notify Overlay */}
+                                <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <Camera className="text-white drop-shadow-md" size={24} />
+                                </div>
                             </div>
-                            <button className="text-sm font-bold text-purple-600 hover:underline">تغيير الصورة</button>
-                        </div>
-                        <div className="grid grid-cols-1 gap-4">
                             <div>
-                                <label className="block text-sm font-bold text-slate-700 mb-1">الاسم الكامل</label>
-                                <input type="text" defaultValue="Yasin" className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-600 outline-none" />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
-                                <input type="email" defaultValue="yasin@example.com" className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed" disabled />
+                                <h3 className="font-bold text-slate-800 text-lg">صورة الملف الشخصي</h3>
+                                <button
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="text-sm font-bold text-purple-600 hover:text-purple-700 hover:underline mt-1 flex items-center gap-1"
+                                >
+                                    <Upload size={14} />
+                                    تغيير الصورة
+                                </button>
+                                <input
+                                    type="file"
+                                    ref={fileInputRef}
+                                    className="hidden"
+                                    accept="image/*"
+                                    onChange={onFileChange}
+                                />
                             </div>
                         </div>
-                        <button className="px-8 py-3 bg-purple-600 text-white rounded-xl font-bold hover:bg-purple-700 transition-all">حفظ التغييرات</button>
+                        <form action={handleSaveProfile} className="space-y-4">
+                            <div className="grid grid-cols-1 gap-4">
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-1">الاسم الكامل</label>
+                                    <input
+                                        name="fullName"
+                                        type="text"
+                                        value={fullName}
+                                        onChange={(e) => setFullName(e.target.value)}
+                                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-600 outline-none"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+                                    <input
+                                        type="email"
+                                        value={email}
+                                        readOnly
+                                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed"
+                                        disabled
+                                    />
+                                </div>
+                            </div>
+                            <button type="submit" className="px-8 py-3 bg-purple-600 text-white rounded-xl font-bold hover:bg-purple-700 transition-all">حفظ التغييرات</button>
+                        </form>
                     </div>
                 )}
 
@@ -308,23 +465,12 @@ export default function SettingsPage() {
                                                 <td className="p-3 font-mono text-purple-600" dir="ltr">proxy.webly.ly</td>
                                                 <td className="p-3 text-center">
                                                     <CopyButton text={`CNAME ${getHostName(domainName)} proxy.webly.ly`} />
-                                                    {/* In reality usually just copying the Value is what's needed, let's just copy value? 
-                                                        Request said 'Copy buttons' (plural) potentially for each cell? 
-                                                        Table design usually implies separate copies. 
-                                                        Let's just put copy on the Value as it's the complex part?
-                                                        Or maybe the row has copy action?
-                                                        The prompt said: "3 columns and 'Copy' buttons". Plural.
-                                                        I'll add copy for Host and Value mainly.
-                                                    */}
                                                 </td>
                                             </tr>
                                         </tbody>
                                     </table>
                                 </div>
 
-                                {/* Better Table Layout for Copying individual fields if required, but standard table is requested. 
-                                    Let's refine the table to allow copying Host and Value separately.
-                                */}
                                 <div className="grid grid-cols-1 gap-3">
                                     <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
                                         <div className="flex flex-col">
@@ -379,6 +525,63 @@ export default function SettingsPage() {
                             </div>
                         )}
 
+                    </div>
+                </div>
+            )}
+            {/* CROP MODAL */}
+            {isCropModalOpen && imageSrc && (
+                <div className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 rtl" dir="rtl">
+                    <div className="bg-white rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+                        <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50/50">
+                            <h3 className="font-bold text-slate-800">تعديل الصورة الشخصية</h3>
+                            <button onClick={() => setIsCropModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <div className="relative h-80 w-full bg-slate-900">
+                            <Cropper
+                                image={imageSrc}
+                                crop={crop}
+                                zoom={zoom}
+                                aspect={1}
+                                onCropChange={setCrop}
+                                onCropComplete={handleCropComplete}
+                                onZoomChange={setZoom}
+                            />
+                        </div>
+
+                        <div className="p-6">
+                            <div className="flex items-center gap-4 mb-6">
+                                <span className="text-sm font-bold text-slate-500 min-w-max">التقريب:</span>
+                                <input
+                                    type="range"
+                                    value={zoom}
+                                    min={1}
+                                    max={3}
+                                    step={0.1}
+                                    aria-labelledby="Zoom"
+                                    onChange={(e) => setZoom(Number(e.target.value))}
+                                    className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-purple-600"
+
+                                />
+                            </div>
+
+                            <div className="flex gap-3">
+                                <button
+                                    onClick={handleCropAndSave}
+                                    className="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-purple-500/20"
+                                >
+                                    قص وحفظ
+                                </button>
+                                <button
+                                    onClick={() => setIsCropModalOpen(false)}
+                                    className="px-6 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-xl transition-colors"
+                                >
+                                    إلغاء
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             )}

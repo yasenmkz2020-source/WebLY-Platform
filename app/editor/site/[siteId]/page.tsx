@@ -81,7 +81,7 @@ export default function SiteEditorPage() {
         <SiteEditor
             site={site}
             onSave={handleSave}
-            onBack={() => router.push('/dashboard')}
+            onBack={() => router.push('/dashboard/sites')}
             onPublish={() => console.log('Publishing...')}
         />
     );

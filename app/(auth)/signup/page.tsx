@@ -1,5 +1,4 @@
-'use client'
-import { createClient } from '@/lib/supabase/client';
+import { registerUser } from './actions';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -12,30 +11,26 @@ export default function SignupPage() {
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const supabase = createClient();
 
     const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
 
-        const { data, error } = await supabase.auth.signUp({
-            email: email,
-            password: password, // from state
-            options: {
-                data: {
-                    full_name: fullName, // from state
-                },
-            },
-        });
+        const formData = new FormData();
+        formData.append('email', email);
+        formData.append('password', password);
+        formData.append('fullName', fullName);
 
-        if (error) {
-            toast.error(error.message);
+        const result = await registerUser(formData);
+
+        if (result.error) {
+            toast.error(result.error);
             setLoading(false);
             return;
         }
 
-        // 2. Success!
-        toast.success('Account created! Please check your email.');
+        // Success!
+        toast.success('تم إنشاء الحساب بنجاح! يرجى التحقق من بريدك الإلكتروني.');
         router.push('/dashboard');
     };
 

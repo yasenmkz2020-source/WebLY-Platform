@@ -1,56 +1,104 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Filter, MoreHorizontal, Globe, Eye, FileText, ExternalLink, Edit3, Layout, Settings } from 'lucide-react';
+import { Plus, Search, Filter, MoreHorizontal, Globe, Eye, FileText, ExternalLink, Edit3, Layout, Settings, Box } from 'lucide-react';
 import { LaunchChecklist } from '@/components/LaunchChecklist';
-import { CreateSiteModal } from '@/components/CreateSiteModal';
+import { CreateSiteWizard } from '@/components/sites/CreateSiteWizard';
+import { EditSiteModal } from '@/components/sites/EditSiteModal';
+import { createBrowserClient } from '@supabase/ssr';
 import { toast } from 'sonner';
-
-// Mock Data for Sites
-const MOCK_SITES: any[] = [];
 
 export default function SitesPage() {
     const router = useRouter();
-    // State to simulate having data or being empty
-    const [sites, setSites] = useState(MOCK_SITES);
-    const [hasPayments, setHasPayments] = useState(false); // Mock state for payment settings
+    const supabase = createBrowserClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    );
+
+    // State
+    const [sites, setSites] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [hasPayments, setHasPayments] = useState(false); // Can be updated with real check later
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-    // Toggle for demonstration purposes (you can remove this in production)
-    const toggleEmptyState = () => {
-        setSites(prev => prev.length > 0 ? [] : MOCK_SITES);
-    };
+    // Edit Modal State
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [selectedSite, setSelectedSite] = useState<any>(null);
 
-    const handleCreateSite = (siteData: any) => {
-        setIsCreateModalOpen(false);
-        toast.success(`تم إنشاء "${siteData.name}" بنجاح!`);
+    // Fetch Real Data
+    useEffect(() => {
+        const fetchSites = async () => {
+            try {
+                const { data: { user } } = await supabase.auth.getUser();
+                if (!user) return;
 
-        // Add to list locally to update UI immediately before redirect
-        const newSite = {
-            id: Math.random().toString(36).substr(2, 9),
-            name: siteData.name,
-            url: `${siteData.subdomain}.webly.ly`,
-            thumbnail: '/api/placeholder/800/450',
-            status: 'draft',
-            stats: { views: 0, pages: 1 },
-            lastEdited: 'الآن'
+                const { data: sitesData, error } = await supabase
+                    .from('sites')
+                    .select('*')
+                    .eq('user_id', user.id)
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                // Map DB data to UI Model (adding defaults for missing fields)
+                const mappedSites = (sitesData || []).map(site => ({
+                    ...site,
+                    url: `${site.subdomain}.webly.ly`,
+                    status: site.status || 'draft',
+                    stats: site.stats || { views: 0, pages: 1 },
+                    thumbnail: site.thumbnail_url || null // Handle Supabase snake_case vs camelCase if needed, or just use what's there
+                }));
+
+                setSites(mappedSites);
+            } catch (error) {
+                console.error('Error fetching sites:', error);
+                toast.error('حدث خطأ أثناء تحميل المواقع');
+            } finally {
+                setLoading(false);
+            }
         };
-        setSites([...sites, newSite]);
 
-        // Mock Redirect to Editor
-        toast.loading('جاري تحويلك للمحرر...');
-        setTimeout(() => {
-            router.push(`/editor/site/${newSite.id}`);
-        }, 1500);
+        fetchSites();
+    }, [supabase]);
+
+    const handleSaveSite = async (updatedSite: any) => {
+        try {
+            const { error } = await supabase
+                .from('sites')
+                .update({
+                    name: updatedSite.name,
+                    subdomain: updatedSite.subdomain
+                })
+                .eq('id', updatedSite.id);
+
+            if (error) throw error;
+
+            setSites(sites.map(site => site.id === updatedSite.id ? { ...site, ...updatedSite, url: `${updatedSite.subdomain}.webly.ly` } : site));
+            toast.success('تم تحديث بيانات الموقع بنجاح');
+            setIsEditModalOpen(false);
+        } catch (error) {
+            console.error('Error updating site:', error);
+            toast.error('فشل تحديث بيانات الموقع');
+        }
     };
+
+    if (loading) {
+        return <div className="p-8 text-center text-slate-400">جاري تحميل المواقع...</div>;
+    }
 
     return (
         <div className="p-8 max-w-[1600px] mx-auto space-y-8">
-            <CreateSiteModal
+            <CreateSiteWizard
                 isOpen={isCreateModalOpen}
                 onClose={() => setIsCreateModalOpen(false)}
-                onCreate={handleCreateSite}
+            />
+
+            <EditSiteModal
+                isOpen={isEditModalOpen}
+                onClose={() => setIsEditModalOpen(false)}
+                onSave={handleSaveSite}
+                initialData={selectedSite}
             />
 
             {/* Header Section */}
@@ -95,10 +143,13 @@ export default function SitesPage() {
                             <div key={site.id} className="group bg-white rounded-2xl border border-slate-200 shadow-md hover:shadow-xl hover:border-violet-200 transition-all duration-300 overflow-hidden flex flex-col">
                                 {/* Thumbnail Section */}
                                 <div className="aspect-video bg-slate-100 relative overflow-hidden border-b border-slate-100">
-                                    {/* Placeholder Gradient if no image */}
-                                    <div className="absolute inset-0 bg-linear-to-br from-slate-100 to-slate-200 flex items-center justify-center text-slate-300 group-hover:scale-105 transition-transform duration-500">
-                                        <Layout size={48} className="opacity-50" />
-                                    </div>
+                                    {site.thumbnail_url ? (
+                                        <img src={site.thumbnail_url} alt={site.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                    ) : (
+                                        <div className="absolute inset-0 bg-linear-to-br from-slate-100 to-slate-200 flex items-center justify-center text-slate-300 group-hover:scale-105 transition-transform duration-500">
+                                            <Layout size={48} className="opacity-50" />
+                                        </div>
+                                    )}
 
                                     {/* Status Badge */}
                                     <div className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm backdrop-blur-md border ${site.status === 'published'
@@ -110,13 +161,22 @@ export default function SitesPage() {
 
                                     {/* Overlay Actions */}
                                     <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/40 transition-all duration-300 flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100">
-                                        <button className="bg-white text-slate-900 rounded-lg px-4 py-2 font-bold shadow-lg hover:scale-105 transition-transform flex items-center gap-2">
+                                        <Link
+                                            href={`/editor/site/${site.id}`}
+                                            className="bg-white text-slate-900 rounded-lg px-4 py-2 font-bold shadow-lg hover:scale-105 transition-transform flex items-center gap-2"
+                                        >
                                             <Edit3 size={16} />
                                             <span>تعديل</span>
-                                        </button>
-                                        <button className="bg-white/20 backdrop-blur-md text-white border border-white/50 rounded-lg p-2 hover:bg-white/30 transition-colors">
+                                        </Link>
+                                        <a
+                                            href={`https://${site.url}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="bg-white/20 backdrop-blur-md text-white border border-white/50 rounded-lg p-2 hover:bg-white/30 transition-colors"
+                                            title="معاينة الموقع"
+                                        >
                                             <ExternalLink size={20} />
-                                        </button>
+                                        </a>
                                     </div>
                                 </div>
 
@@ -131,9 +191,18 @@ export default function SitesPage() {
                                             </a>
                                         </div>
                                         <div className="flex gap-1">
-                                            <Link href={`/dashboard/sites/${site.id}/domains`} className="text-slate-300 hover:text-slate-600 transition-colors p-1" title="إعدادات النطاق">
-                                                <Settings size={20} />
-                                            </Link>
+                                            <div className="flex gap-1">
+                                                <button
+                                                    onClick={() => {
+                                                        setSelectedSite(site);
+                                                        setIsEditModalOpen(true);
+                                                    }}
+                                                    className="text-slate-300 hover:text-slate-600 transition-colors p-1"
+                                                    title="إعدادات الموقع"
+                                                >
+                                                    <Settings size={20} />
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -175,8 +244,6 @@ export default function SitesPage() {
                         <Plus size={24} />
                         إنشاء موقع جديد
                     </button>
-                    {/* Dev Tool: Reset State */}
-                    {/* <button onClick={() => setSites(MOCK_SITES)} className="mt-8 text-xs text-slate-300 hover:text-slate-500">(استعادة البيانات التجريبية)</button> */}
                 </div>
             )}
 
