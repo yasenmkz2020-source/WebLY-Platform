@@ -4,6 +4,9 @@ import * as Icons from 'lucide-react';
 import { VideoElement } from './elements/VideoElement';
 import { ImageElement } from './elements/ImageElement';
 import { TextElement } from './elements/TextElement';
+import { HeadlineElement } from './elements/HeadlineElement';
+import { SubheadlineElement } from './elements/SubheadlineElement';
+import { ParagraphElement } from './elements/ParagraphElement';
 import { ButtonElement } from './elements/ButtonElement';
 import { FormContainer } from './elements/FormContainer';
 import { SectionElement } from './elements/SectionElement';
@@ -75,11 +78,10 @@ export const BlockRenderer = ({
         const contentProps = { content: block.content, style: block.style };
 
         switch (typeLower) {
-            case 'headline':
-            case 'subheadline':
-            case 'paragraph':
-            case 'text':
-                return <TextElement block={block} />;
+            case 'headline': return <HeadlineElement block={block} />;
+            case 'subheadline': return <SubheadlineElement block={block} />;
+            case 'paragraph': return <ParagraphElement block={block} />;
+            case 'text': return <TextElement block={block} />;
 
             case 'audio':
                 return <AudioElement block={block} />;
