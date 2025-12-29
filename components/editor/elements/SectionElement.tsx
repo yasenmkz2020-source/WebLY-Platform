@@ -28,21 +28,14 @@ export const SectionElement = ({ block, selectedId, readOnly, onSelectElement, o
             ref={readOnly ? null : setNodeRef}
             className={`
                 w-full relative transition-all
-                ${!readOnly ? 'min-h-[150px] p-6 my-4 border-2 border-dashed rounded-md' : ''}
-                ${!readOnly && isOver ? 'border-green-500 bg-green-50' : !readOnly ? 'border-slate-200 hover:border-green-200' : ''} 
-                ${!readOnly && isSelected ? 'ring-2 ring-purple-600 z-10' : ''}
+                ${!readOnly ? 'min-h-[150px] p-6 border-b border-dashed border-slate-200' : ''}
+                ${!readOnly && isOver ? 'bg-green-50/50' : ''} 
             `}
             style={{
                 ...styles,
                 backgroundColor: styles?.backgroundColor || 'transparent'
             }}
         >
-            {!readOnly && isSelected && (
-                <div className="absolute -top-3 left-4 bg-purple-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm cursor-default select-none">
-                    SECTION
-                </div>
-            )}
-
             {Array.isArray(content) && content.length > 0 ? (
                 <div className={!readOnly ? "flex flex-col gap-4" : "flex flex-col"}>
                     {content.map((child: any) => (

@@ -7,7 +7,7 @@ import { FormContainer } from './elements/FormContainer';
 import { SectionElement } from './elements/SectionElement';
 import { RowElement } from './elements/RowElement';
 import { FunnelBlock } from '../../types';
-import { FloatingToolbar } from './FloatingToolbar'; // New Import
+import { FloatingToolbar } from './FloatingToolbar';
 
 interface BlockRendererProps {
     block: FunnelBlock;
@@ -31,9 +31,13 @@ export const BlockRenderer = ({
     onDuplicateElement
 }: BlockRendererProps) => {
     const isPreviewMode = !!readOnly;
-
     const isSelected = selectedId ? block.id === selectedId : !!legacyIsSelected;
-    const isLayoutBlock = block.type === 'section' || block.type === 'container' || block.type.startsWith('row');
+
+    // New Color Logic
+    const typeLower = block.type.toLowerCase();
+    let ringColor = 'ring-orange-500';
+    if (typeLower === 'section') ringColor = 'ring-green-500';
+    else if (typeLower.includes('row')) ringColor = 'ring-blue-500';
 
     const renderContent = () => {
         const commonProps = {
@@ -46,7 +50,7 @@ export const BlockRenderer = ({
             onDuplicateElement
         };
 
-        switch (block.type) {
+        switch (typeLower) {
             case 'headline':
             case 'subheadline':
             case 'paragraph':
@@ -70,6 +74,7 @@ export const BlockRenderer = ({
 
             case 'section':
             case 'container':
+                // Note: SectionElement might need update to remove its own ring if redundant
                 return <SectionElement {...commonProps} />;
 
             case 'row':
@@ -92,37 +97,30 @@ export const BlockRenderer = ({
         return renderContent();
     }
 
-    // Wrapper for Editor Mode
     return (
         <div
             onClick={(e) => {
                 e.stopPropagation();
                 onSelectElement && onSelectElement(block.id);
             }}
-            className={`relative transition-all duration-200 cursor-pointer
-            ${!isLayoutBlock && isSelected ? 'ring-2 ring-purple-500 ring-offset-2 z-20 rounded-sm' : ''}
-            ${!isLayoutBlock && !isSelected ? 'hover:ring-1 hover:ring-purple-300 rounded-sm' : ''}
+            className={`relative transition-all duration-200 cursor-pointer group/block
+            ${/* Apply Ring to ALL types if selected */ ''}
+            ${isSelected && !readOnly ? `ring-2 ${ringColor} z-20` : 'hover:ring-1 hover:ring-purple-300'}
+            ${/* Rounded corners for better appearance */ 'rounded-sm'}
          `}
             data-block-id={block.id}
         >
             {isSelected && !readOnly && (
                 <React.Fragment>
-                    {/* Top Label */}
-                    {!isLayoutBlock && (
-                        <div className="absolute -top-5 right-0 bg-purple-500 text-white text-[9px] px-1.5 py-0.5 rounded-t font-bold shadow-sm z-50 pointer-events-none">
-                            {block.type.toUpperCase()}
-                        </div>
-                    )}
+                    {/* Remove old label logic, logic is now in FloatingToolbar */}
 
-                    {/* Floating Toolbar */}
-                    <div className="absolute -top-12 left-0 z-50">
-                        <FloatingToolbar
-                            element={block}
-                            onUpdate={(updates) => onUpdateElement && onUpdateElement(block.id, updates)}
-                            onDelete={() => onDeleteElement && onDeleteElement(block.id)}
-                            onDuplicate={() => onDuplicateElement && onDuplicateElement(block.id)}
-                        />
-                    </div>
+                    {/* Floating Toolbar with new Handler */}
+                    <FloatingToolbar
+                        element={block}
+                        onEdit={() => onSelectElement && onSelectElement(block.id)}
+                        onDelete={() => onDeleteElement && onDeleteElement(block.id)}
+                        onDuplicate={() => onDuplicateElement && onDuplicateElement(block.id)}
+                    />
                 </React.Fragment>
             )}
 

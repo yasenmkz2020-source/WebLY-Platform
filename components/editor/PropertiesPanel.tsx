@@ -2,13 +2,12 @@ import React, { useMemo } from 'react';
 import { FunnelBlock, FunnelRow, FunnelSection } from '../../types';
 import { ArrowRight, Box, Type, MousePointerClick, Image as ImageIcon, Video, Columns, Layout, Trash2 } from 'lucide-react';
 import { CommonSettings } from './settings/CommonSettings';
-import { TypographySettings } from './settings/TypographySettings';
 import { ButtonSettings } from './settings/ButtonSettings';
 import { MediaSettings } from './settings/MediaSettings';
 import { FormSettings } from './settings/FormSettings';
 
 interface PropertiesPanelProps {
-    element: FunnelBlock | FunnelRow | FunnelSection; // Using union type
+    element: FunnelBlock | FunnelRow | FunnelSection;
     elementType: 'block' | 'row' | 'section';
     onUpdate: (updates: any) => void;
     onClose: () => void;
@@ -17,25 +16,12 @@ interface PropertiesPanelProps {
 
 export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, elementType, onUpdate, onClose, onDelete }) => {
 
-    // Adapter for the new 'updateBlock' signature used in Settings components
     const handleUpdate = (path: string | object, value?: any) => {
         if (typeof path === 'object') {
             onUpdate(path);
         } else {
-            // Support dot notation conversion if simpler update method is needed upstream
-            // But usually this onUpdate (Active Update) propagates fine.
-            // If the key is e.g. 'style.backgroundColor', we might need to deep merge.
-            // Assuming onUpdate handles partial updates or key-value pairs.
-            // For robust deep updates, we'd do it here, but let's stick to the interface.
-
-            // Check if dot notation (e.g. style.color)
             if (path.includes('.')) {
                 const [parent, key] = path.split('.');
-                // We need to pass the full object for that property to ensure purity?
-                // Actually the best pattern for `onUpdate` is to expect a partial object merging.
-                // So if we have style.color, we want to send { style: { ...element.style, color: value } }
-                // But `element` is prop. We can construct it.
-
                 const currentParentObj = (element as any)[parent] || {};
                 onUpdate({
                     [parent]: {
@@ -49,17 +35,19 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
         }
     };
 
-    // Determine the type label and icon
     const headerInfo = useMemo(() => {
         if (elementType === 'section') return { label: 'خصائص القسم', icon: <Layout size={16} />, sub: 'تعديل القسم' };
         if (elementType === 'row') return { label: 'خصائص الصف', icon: <Columns size={16} />, sub: 'تعديل الصف' };
 
         const block = element as FunnelBlock;
+        const normalizedType = block.type?.toLowerCase() || '';
+
         if (!block.type) return { label: 'غير معروف', icon: <Box size={16} />, sub: 'Unknown' };
 
-        switch (block.type) {
+        switch (normalizedType) {
             case 'text': return { label: 'خصائص النص', icon: <Type size={16} />, sub: 'Text Element' };
             case 'headline': return { label: 'خصائص العنوان', icon: <Type size={16} />, sub: 'Headline Element' };
+            case 'subheadline': return { label: 'خصائص العنوان الفرعي', icon: <Type size={16} />, sub: 'Sub-headline' };
             case 'paragraph': return { label: 'خصائص الفقرة', icon: <Type size={16} />, sub: 'Paragraph Element' };
             case 'button': return { label: 'خصائص الزر', icon: <MousePointerClick size={16} />, sub: 'Button Element' };
             case 'image': return { label: 'خصائص الصورة', icon: <ImageIcon size={16} />, sub: 'Image Element' };
@@ -74,12 +62,72 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
         if (elementType !== 'block') return null;
 
         const block = element as FunnelBlock;
-        switch (block.type) {
-            case 'text':
+        const normalizedType = block.type?.toLowerCase() || ''; // 🟢 FIX: Normalize Check
+
+        switch (normalizedType) {
+            // GROUP ALL TEXT TYPES
             case 'headline':
+            case 'subheadline':
             case 'paragraph':
-            case 'quote':
-                return <TypographySettings block={block} updateBlock={handleUpdate} />;
+            case 'text':
+            case 'bullet-list':
+                return (
+                    <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                        {/* Content Input */}
+                        <div>
+                            <label className="text-xs font-bold text-slate-500 mb-1 block">المحتوى</label>
+                            <textarea
+                                value={typeof block.content === 'string' ? block.content : (block.content as any)?.text || ''}
+                                onChange={(e) => onUpdate({ content: e.target.value })}
+                                className="w-full p-3 border border-slate-200 rounded-lg text-sm outline-none focus:border-purple-500 transition-all min-h-[100px] bg-slate-50 focus:bg-white resize-y"
+                                placeholder="اكتب شيئاً..."
+                                dir="auto"
+                            />
+                        </div>
+
+                        {/* ALIGNMENT */}
+                        <div>
+                            <label className="text-xs font-bold text-slate-500 mb-1 block">المحاذاة (Alignment)</label>
+                            <div className="flex bg-slate-100 p-1 rounded-md">
+                                {['left', 'center', 'right'].map((align) => (
+                                    <button
+                                        key={align}
+                                        onClick={() => onUpdate({ style: { ...block.style, textAlign: align } })} // Use style, not styles
+                                        className={`flex-1 py-1 rounded text-sm transition ${block.style?.textAlign === align ? 'bg-white shadow text-purple-600 font-bold' : 'text-slate-500 hover:text-slate-700'}`}
+                                    >
+                                        {align === 'right' ? 'يمين' : align === 'center' ? 'وسط' : 'يسار'}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* FONT COLORS & SIZE */}
+                        <div className="grid grid-cols-2 gap-3 mt-2">
+                            <div>
+                                <label className="text-xs text-slate-500 mb-1 block">اللون</label>
+                                <div className="flex items-center gap-2 border rounded p-1">
+                                    <input
+                                        type="color"
+                                        value={block.style?.color || '#000000'}
+                                        onChange={(e) => onUpdate({ style: { ...block.style, color: e.target.value } })}
+                                        className="w-8 h-8 rounded cursor-pointer border-none bg-transparent p-0"
+                                    />
+                                    <span className="text-xs text-slate-400 font-mono dir-ltr">{block.style?.color || '#000'}</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label className="text-xs text-slate-500 mb-1 block">الحجم (px)</label>
+                                <input
+                                    type="number"
+                                    value={parseInt(block.style?.fontSize?.toString().replace('px', '') || '16')}
+                                    onChange={(e) => onUpdate({ style: { ...block.style, fontSize: `${e.target.value}px` } })}
+                                    className="w-full p-2 border rounded text-sm"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                );
+
             case 'button':
                 return <ButtonSettings block={block} updateBlock={handleUpdate} />;
             case 'image':
@@ -92,7 +140,6 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
             case 'radio':
             case 'form':
                 return <FormSettings block={block} updateBlock={handleUpdate} />;
-            // Add explicit case for form-container if needed or rely on default
             case 'form-container':
                 return <div className="p-4 text-xs text-gray-500">حاوية النموذج (إعدادات قريباً)</div>;
             default:
@@ -131,12 +178,12 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                 {/* 1. Specific Settings (Top Priority) */}
                 {renderSpecificSettings()}
 
-                {/* Divider if we have specific settings */}
-                {elementType === 'block' && ['text', 'headline', 'paragraph', 'quote', 'button', 'image', 'video', 'input', 'textarea', 'select', 'checkbox', 'radio', 'form'].includes((element as FunnelBlock).type) && (
+                {/* Divider */}
+                {elementType === 'block' && ['text', 'headline', 'subheadline', 'paragraph', 'quote', 'button', 'image', 'video', 'input', 'textarea', 'select', 'checkbox', 'radio', 'form'].includes((element as FunnelBlock).type.toLowerCase()) && (
                     <div className="border-t border-slate-100 my-4"></div>
                 )}
 
-                {/* 2. Common Settings (Rendered ONCE here) */}
+                {/* 2. Common Settings */}
                 <CommonSettings block={element} updateBlock={handleUpdate} />
 
             </div>

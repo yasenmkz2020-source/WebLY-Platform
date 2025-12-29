@@ -1,11 +1,12 @@
 ﻿'use client';
-import React, { useState } from 'react';
-import { DndContext, useSensor, useSensors, PointerSensor, DragOverlay, DragEndEvent, DragStartEvent, closestCorners, pointerWithin, rectIntersection } from '@dnd-kit/core';
-import { ArrowRight, Save, Monitor, Smartphone, Tablet, ExternalLink } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { DndContext, useSensor, useSensors, PointerSensor, DragOverlay, DragEndEvent, DragStartEvent, pointerWithin } from '@dnd-kit/core';
 import Sidebar from './editor/Sidebar';
 import { EditorCanvas } from './editor/EditorCanvas';
 import { PropertiesPanel } from './editor/PropertiesPanel';
 import { FunnelBlock } from '../types';
+import { useHistory } from './editor/hooks/useHistory';
+import { TopNavigation } from './editor/TopNavigation';
 
 // --- HELPERS ---
 
@@ -17,17 +18,66 @@ const getInitialContent = (type: string) => {
     return { text: 'New Element' };
 };
 
-const customCollisionDetection = (args: any) => {
-    const pointerCollisions = pointerWithin(args);
-    if (pointerCollisions.length > 0) return pointerCollisions;
-    return closestCorners(args);
+const findAndRemoveItem = (items: FunnelBlock[], id: string): { cleanedTree: FunnelBlock[], item: FunnelBlock | null } => {
+    let foundItem: FunnelBlock | null = null;
+
+    const traverse = (list: FunnelBlock[]): FunnelBlock[] => {
+        return list.reduce((acc: FunnelBlock[], node) => {
+            if (node.id === id) {
+                foundItem = node;
+                return acc;
+            }
+
+            let newNode = { ...node };
+            let hasChanges = false;
+
+            if (Array.isArray(node.content)) {
+                const newContent = traverse(node.content);
+                if (newContent.length !== node.content.length) {
+                    newNode.content = newContent;
+                    hasChanges = true;
+                }
+            } else if (node.content && typeof node.content === 'object') {
+                const newContent: any = { ...node.content };
+                for (const key in newContent) {
+                    if (Array.isArray(newContent[key])) {
+                        const newCol = traverse(newContent[key]);
+                        if (newCol.length !== newContent[key].length) {
+                            newContent[key] = newCol;
+                            hasChanges = true;
+                        }
+                    }
+                }
+                if (hasChanges) newNode.content = newContent;
+            }
+            acc.push(newNode);
+            return acc;
+        }, []);
+    };
+
+    const cleanedTree = traverse(items);
+    return { cleanedTree, item: foundItem };
 };
 
 const addElementToDeepTree = (nodes: FunnelBlock[], targetId: string, newItem: FunnelBlock): FunnelBlock[] => {
+    const targetIndex = nodes.findIndex(n => n.id === targetId);
+
+    if (targetIndex !== -1) {
+        const targetNode = nodes[targetIndex];
+        const isContainer = targetNode.type === 'section' || targetNode.type.startsWith('row') || targetNode.type === 'container';
+
+        if (!isContainer) {
+            const newNodes = [...nodes];
+            newNodes.splice(targetIndex + 1, 0, newItem);
+            return newNodes;
+        }
+    }
+
     return nodes.map((node) => {
         if (node.id === targetId && Array.isArray(node.content)) {
             return { ...node, content: [...node.content, newItem] };
         }
+
         if (targetId.includes(node.id) && targetId.includes('-col')) {
             const parts = targetId.split(/-col(?=[^-]*$)/);
             if (parts.length >= 2) {
@@ -41,9 +91,11 @@ const addElementToDeepTree = (nodes: FunnelBlock[], targetId: string, newItem: F
                 }
             }
         }
+
         if (Array.isArray(node.content)) {
             return { ...node, content: addElementToDeepTree(node.content, targetId, newItem) };
         }
+
         if (node.content && typeof node.content === 'object') {
             const newContent: any = { ...node.content };
             Object.keys(newContent).forEach(key => {
@@ -119,7 +171,6 @@ const deleteElementRecursive = (items: FunnelBlock[], id: string): FunnelBlock[]
 };
 
 const duplicateElementRecursive = (items: FunnelBlock[], id: string): FunnelBlock[] => {
-    // Helper to deeply clone and regenerate IDs
     const deepClone = (block: FunnelBlock): FunnelBlock => {
         const newId = block.type === 'section' ? `sec_${Date.now()}_${Math.random()}` : (block.type.startsWith('row') ? `row_${Date.now()}_${Math.random()}` : `el_${Date.now()}_${Math.random()}`);
         let newContent = block.content;
@@ -140,7 +191,6 @@ const duplicateElementRecursive = (items: FunnelBlock[], id: string): FunnelBloc
     };
 
     return items.reduce((acc: FunnelBlock[], item) => {
-        // Deep Recursion First (Depth-First search for target)
         if (item.id === id) {
             acc.push(item);
             acc.push(deepClone(item));
@@ -176,7 +226,15 @@ const duplicateElementRecursive = (items: FunnelBlock[], id: string): FunnelBloc
 // --- COMPONENT ---
 
 export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
-    const [elements, setElements] = useState<FunnelBlock[]>([]);
+    const {
+        state: elements,
+        set: setElements,
+        undo,
+        redo,
+        canUndo,
+        canRedo
+    } = useHistory<FunnelBlock[]>(Array.isArray(funnel?.content) ? funnel.content : []);
+
     const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
     const [activeDragType, setActiveDragType] = useState<string | null>(null);
 
@@ -184,15 +242,63 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
     );
 
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+                e.preventDefault();
+                undo();
+            }
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.shiftKey && e.key === 'Z'))) {
+                e.preventDefault();
+                redo();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [undo, redo]);
+
     const handleDragStart = (event: DragStartEvent) => {
-        setActiveDragType(event.active.data.current?.type || null);
+        const currentData = event.active.data.current;
+        setActiveDragType(currentData?.type || null);
     };
 
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
-        setActiveDragType(null);
-        if (!over) return;
 
+        if (!over || !over.id) {
+            console.log('Drop cancelled: Mouse is outside valid zone.');
+            setActiveDragType(null);
+            return;
+        }
+
+        setActiveDragType(null);
+
+        // --- REORDER EXISTING ITEM ---
+        if (active.data.current?.isExisting) {
+            const { cleanedTree, item } = findAndRemoveItem(elements, active.id as string);
+
+            if (!item) return;
+
+            if (over.id === 'editor-canvas') {
+                if (item.type.startsWith('row')) {
+                    const autoSection: FunnelBlock = {
+                        id: `sec_${Date.now()}`,
+                        type: 'section',
+                        content: [item],
+                        style: { padding: '20px', backgroundColor: '#ffffff' }
+                    };
+                    setElements([...cleanedTree, autoSection]);
+                } else {
+                    setElements([...cleanedTree, item]);
+                }
+            } else {
+                setElements(addElementToDeepTree(cleanedTree, over.id as string, item));
+            }
+            setTimeout(() => setSelectedElementId(item.id), 50);
+            return;
+        }
+
+        // --- ADD NEW ITEM ---
         const type = active.data.current?.type;
         const newItem: FunnelBlock = {
             id: type === 'section' ? `sec_${Date.now()}` : type.startsWith('row') ? `row_${Date.now()}` : `el_${Date.now()}`,
@@ -202,11 +308,24 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         };
 
         if (over.id === 'editor-canvas') {
+            if (newItem.type.startsWith('row')) {
+                const autoSection: FunnelBlock = {
+                    id: `sec_${Date.now()}`,
+                    type: 'section',
+                    content: [newItem],
+                    style: { padding: '20px', backgroundColor: '#ffffff' }
+                };
+                setElements((prev) => [...prev, autoSection]);
+                setTimeout(() => setSelectedElementId(newItem.id), 50);
+                return;
+            }
+
             setElements((prev) => [...prev, newItem]);
             setSelectedElementId(newItem.id);
             return;
         }
         setElements((prev) => addElementToDeepTree(prev, over.id as string, newItem));
+
         setTimeout(() => setSelectedElementId(newItem.id), 50);
     };
 
@@ -215,24 +334,19 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
     return (
         <DndContext
             sensors={sensors}
-            collisionDetection={customCollisionDetection}
+            collisionDetection={pointerWithin}
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
         >
             <div className="flex flex-col h-screen bg-slate-100 text-right font-sans" dir="rtl">
-                <div className="h-14 border-b border-gray-200 flex items-center justify-between px-4 bg-white z-40 shadow-sm relative flex-shrink-0">
-                    <div className="flex items-center gap-4">
-                        <button onClick={onBack} className="p-2 hover:bg-slate-100 rounded text-slate-500"><ArrowRight size={20} /></button>
-                        <div className="flex gap-1">
-                            <button className="p-2 rounded bg-purple-50 text-purple-600"><Monitor size={18} /></button>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <button onClick={() => onSave(elements)} className="flex items-center gap-2 px-4 py-1.5 text-sm font-bold text-white bg-purple-600 rounded-md hover:bg-purple-700 shadow-sm transition-all hover:translate-y-px">
-                            <Save size={16} /> <span>حفظ</span>
-                        </button>
-                    </div>
-                </div>
+                <TopNavigation
+                    onBack={onBack}
+                    onSave={() => onSave(elements)}
+                    onUndo={undo}
+                    onRedo={redo}
+                    canUndo={canUndo}
+                    canRedo={canRedo}
+                />
 
                 <div className="flex-1 flex overflow-hidden">
                     <Sidebar />
@@ -256,7 +370,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                             <PropertiesPanel
                                 element={selectedElement}
                                 elementType={selectedElement.type as any}
-                                onUpdate={(updates) => setElements(prev => updateElementRecursive(prev, selectedElementId!, updates))}
+                                onUpdate={(updates: any) => setElements(prev => updateElementRecursive(prev, selectedElementId!, updates))}
                                 onClose={() => setSelectedElementId(null)}
                                 onDelete={() => {
                                     setElements(prev => deleteElementRecursive(prev, selectedElementId!));
