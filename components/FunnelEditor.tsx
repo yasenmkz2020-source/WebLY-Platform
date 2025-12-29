@@ -18,84 +18,86 @@ const getInitialContent = (type: string) => {
     return { text: 'New Element' };
 };
 
-const findAndRemoveItem = (items: FunnelBlock[], id: string): { cleanedTree: FunnelBlock[], item: FunnelBlock | null } => {
+const findAndRemoveItem = (nodes: FunnelBlock[], itemId: string): { nodes: FunnelBlock[], item: FunnelBlock | null } => {
     let foundItem: FunnelBlock | null = null;
 
-    const traverse = (list: FunnelBlock[]): FunnelBlock[] => {
-        return list.reduce((acc: FunnelBlock[], node) => {
-            if (node.id === id) {
-                foundItem = node;
-                return acc;
-            }
+    const newNodes = nodes.reduce((acc: FunnelBlock[], node) => {
+        if (node.id === itemId) {
+            foundItem = node;
+            return acc; // Skip this item (removing it)
+        }
 
-            let newNode = { ...node };
-            let hasChanges = false;
+        // Recurse children
+        if (Array.isArray(node.content)) {
+            const result = findAndRemoveItem(node.content, itemId);
+            if (result.item) foundItem = result.item;
+            return [...acc, { ...node, content: result.nodes }];
+        }
 
-            if (Array.isArray(node.content)) {
-                const newContent = traverse(node.content);
-                if (newContent.length !== node.content.length) {
-                    newNode.content = newContent;
-                    hasChanges = true;
+        // Recurse columns
+        if (node.content && typeof node.content === 'object') {
+            const newContent: any = { ...node.content };
+            Object.keys(newContent).forEach(key => {
+                if (Array.isArray(newContent[key])) {
+                    const result = findAndRemoveItem(newContent[key], itemId);
+                    if (result.item) foundItem = result.item;
+                    newContent[key] = result.nodes;
                 }
-            } else if (node.content && typeof node.content === 'object') {
-                const newContent: any = { ...node.content };
-                for (const key in newContent) {
-                    if (Array.isArray(newContent[key])) {
-                        const newCol = traverse(newContent[key]);
-                        if (newCol.length !== newContent[key].length) {
-                            newContent[key] = newCol;
-                            hasChanges = true;
-                        }
-                    }
-                }
-                if (hasChanges) newNode.content = newContent;
-            }
-            acc.push(newNode);
-            return acc;
-        }, []);
-    };
+            });
+            return [...acc, { ...node, content: newContent }];
+        }
 
-    const cleanedTree = traverse(items);
-    return { cleanedTree, item: foundItem };
+        return [...acc, node];
+    }, []);
+    return { nodes: newNodes, item: foundItem };
 };
 
 const addElementToDeepTree = (nodes: FunnelBlock[], targetId: string, newItem: FunnelBlock): FunnelBlock[] => {
+    // 1. SEARCH CURRENT LEVEL (Sibling Check)
     const targetIndex = nodes.findIndex(n => n.id === targetId);
 
     if (targetIndex !== -1) {
         const targetNode = nodes[targetIndex];
-        const isContainer = targetNode.type === 'section' || targetNode.type.startsWith('row') || targetNode.type === 'container';
 
-        if (!isContainer) {
+        // Only insert sibling if it's NOT a container we want to drop INTO (like Section).
+        // Rows are treated as siblings (insert after row) because we drop into their Columns, not the Row itself.
+        if (targetNode.type !== 'section' && targetNode.type !== 'container') {
             const newNodes = [...nodes];
             newNodes.splice(targetIndex + 1, 0, newItem);
             return newNodes;
         }
     }
 
+    // 2. SEARCH DEEPER (Recursion)
     return nodes.map((node) => {
+        // A. Append to Section (Container)
         if (node.id === targetId && Array.isArray(node.content)) {
             return { ...node, content: [...node.content, newItem] };
         }
 
+        // B. Column Check
         if (targetId.includes(node.id) && targetId.includes('-col')) {
             const parts = targetId.split(/-col(?=[^-]*$)/);
             if (parts.length >= 2) {
-                const rowId = parts[0];
                 const colSuffix = parts[1];
-                if (node.id === rowId) {
-                    const currentCols = node.content || {};
-                    const actualKey = colSuffix.startsWith('col') ? colSuffix : `col${colSuffix}`;
-                    const targetColList = currentCols[actualKey] || [];
-                    return { ...node, content: { ...currentCols, [actualKey]: [...targetColList, newItem] } };
-                }
+                const currentCols: any = node.content || {};
+
+                let actualKey = colSuffix;
+                if (!actualKey.startsWith('col')) actualKey = 'col' + actualKey;
+
+                return {
+                    ...node,
+                    content: { ...currentCols, [actualKey]: [...(currentCols[actualKey] || []), newItem] }
+                };
             }
         }
 
+        // C. Recurse Array
         if (Array.isArray(node.content)) {
             return { ...node, content: addElementToDeepTree(node.content, targetId, newItem) };
         }
 
+        // D. Recurse Object
         if (node.content && typeof node.content === 'object') {
             const newContent: any = { ...node.content };
             Object.keys(newContent).forEach(key => {
@@ -105,6 +107,7 @@ const addElementToDeepTree = (nodes: FunnelBlock[], targetId: string, newItem: F
             });
             return { ...node, content: newContent };
         }
+
         return node;
     });
 };
@@ -275,7 +278,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
 
         // --- REORDER EXISTING ITEM ---
         if (active.data.current?.isExisting) {
-            const { cleanedTree, item } = findAndRemoveItem(elements, active.id as string);
+            const { nodes: cleanedTree, item } = findAndRemoveItem(elements, active.id as string);
 
             if (!item) return;
 
@@ -303,7 +306,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         const newItem: FunnelBlock = {
             id: type === 'section' ? `sec_${Date.now()}` : type.startsWith('row') ? `row_${Date.now()}` : `el_${Date.now()}`,
             type: type as any,
-            content: getInitialContent(type),
+            content: getInitialContent(type), // getInitialContent helper is assumed
             style: type === 'section' ? { padding: '20px', backgroundColor: '#ffffff' } : {}
         };
 
@@ -351,7 +354,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                 <div className="flex-1 flex overflow-hidden">
                     <Sidebar />
                     <div className="flex-1 overflow-auto p-12 flex justify-center bg-slate-100/50 custom-scrollbar" onClick={() => setSelectedElementId(null)}>
-                        <div className="w-full max-w-[1200px] min-h-[800px] bg-white shadow-lg transition-transform" onClick={e => e.stopPropagation()}>
+                        <div className="w-full max-w-[1200px] min-h-[800px] bg-white shadow-xl transition-transform" onClick={e => e.stopPropagation()}>
                             <EditorCanvas
                                 elements={elements}
                                 onSelectElement={setSelectedElementId}

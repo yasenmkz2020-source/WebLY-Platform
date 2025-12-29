@@ -22,7 +22,7 @@ export const EditorCanvas = ({ elements, onSelectElement, selectedId, onDeleteEl
         <div
             ref={setNodeRef}
             className={`
-                w-full min-h-[100vh] bg-white shadow-lg transition-colors duration-200
+                w-full min-h-[100vh] bg-white shadow-xl rounded-sm transition-all pb-40
                 ${isOver ? 'bg-purple-50 ring-4 ring-purple-100' : ''}
             `}
         >
@@ -32,7 +32,7 @@ export const EditorCanvas = ({ elements, onSelectElement, selectedId, onDeleteEl
                     <p className="mb-4">Drag 'Section' here to begin</p>
                 </div>
             ) : (
-                <div className="flex flex-col relative pb-20">
+                <div className="flex flex-col relative">
                     {elements.map((element) => (
                         <div key={element.id} className="relative group/top">
                             <BlockRenderer

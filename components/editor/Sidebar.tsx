@@ -4,7 +4,8 @@ import { useDraggable } from '@dnd-kit/core';
 import {
     LayoutGrid, Type, Image, Play, Music,
     AlignLeft, List, MousePointerClick, FormInput,
-    Box, Columns, GripVertical, ChevronDown, RectangleHorizontal
+    Box, Columns, GripVertical, ChevronDown, RectangleHorizontal,
+    Clock, HelpCircle, BoxSelect, Code
 } from 'lucide-react';
 
 // Draggable Item Helper Component
@@ -47,7 +48,7 @@ export default function Sidebar() {
                 <p className="text-xs text-slate-400 mt-1">اسحب وأفلت لبناء صفحتك</p>
             </div>
 
-            <div className="p-5 space-y-8">
+            <div className="p-5 space-y-8 pb-20">
                 {/* 1. Layouts (Grid) */}
                 <div className="space-y-3">
                     <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">الهيكلة العامة</h3>
@@ -98,10 +99,22 @@ export default function Sidebar() {
                             <SidebarItem type="button" label="زر إجراء" icon={MousePointerClick} />
                         </div>
                     </details>
+
+                    {/* Advanced Group */}
+                    <details className="group" open>
+                        <summary className="flex items-center justify-between cursor-pointer list-none mb-3 text-sm font-bold text-slate-800 hover:text-purple-600 select-none">
+                            <span className="flex items-center gap-2"><BoxSelect size={16} /> متقدم</span>
+                            <ChevronDown size={14} className="transition-transform group-open:rotate-180 text-slate-400" />
+                        </summary>
+                        <div className="pr-2 space-y-1 border-r-2 border-slate-100 mr-1.5 animate-in slide-in-from-top-2 duration-200">
+                            <SidebarItem type="countdown" label="عداد تنازلي" icon={Clock} />
+                            <SidebarItem type="faq" label="أسئلة شائعة" icon={HelpCircle} />
+                            <SidebarItem type="content-box" label="صندوق محتوى" icon={BoxSelect} />
+                            <SidebarItem type="html" label="كود HTML" icon={Code} />
+                        </div>
+                    </details>
                 </div>
             </div>
-
-            <div className="h-20"></div> {/* Spacer */}
         </aside>
     );
 }

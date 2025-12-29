@@ -6,6 +6,10 @@ import { ButtonElement } from './elements/ButtonElement';
 import { FormContainer } from './elements/FormContainer';
 import { SectionElement } from './elements/SectionElement';
 import { RowElement } from './elements/RowElement';
+import { CountdownElement } from './elements/CountdownElement';
+import { FaqElement } from './elements/FaqElement';
+import { ContentBoxElement } from './elements/ContentBoxElement';
+import { HtmlElement } from './elements/HtmlElement';
 import { FunnelBlock } from '../../types';
 import { FloatingToolbar } from './FloatingToolbar';
 
@@ -33,7 +37,6 @@ export const BlockRenderer = ({
     const isPreviewMode = !!readOnly;
     const isSelected = selectedId ? block.id === selectedId : !!legacyIsSelected;
 
-    // New Color Logic
     const typeLower = block.type.toLowerCase();
     let ringColor = 'ring-orange-500';
     if (typeLower === 'section') ringColor = 'ring-green-500';
@@ -49,6 +52,8 @@ export const BlockRenderer = ({
             onDeleteElement,
             onDuplicateElement
         };
+
+        const contentProps = { content: block.content, style: block.style };
 
         switch (typeLower) {
             case 'headline':
@@ -74,7 +79,6 @@ export const BlockRenderer = ({
 
             case 'section':
             case 'container':
-                // Note: SectionElement might need update to remove its own ring if redundant
                 return <SectionElement {...commonProps} />;
 
             case 'row':
@@ -82,6 +86,12 @@ export const BlockRenderer = ({
             case 'row-2':
             case 'row-3':
                 return <RowElement {...commonProps} />;
+
+            // NEW ELEMENTS
+            case 'countdown': return <CountdownElement {...contentProps} />;
+            case 'faq': return <FaqElement {...contentProps} />;
+            case 'content-box': return <ContentBoxElement {...contentProps} />;
+            case 'html': return <HtmlElement {...contentProps} />;
 
             default:
                 if (readOnly) return null;
@@ -104,24 +114,18 @@ export const BlockRenderer = ({
                 onSelectElement && onSelectElement(block.id);
             }}
             className={`relative transition-all duration-200 cursor-pointer group/block
-            ${/* Apply Ring to ALL types if selected */ ''}
             ${isSelected && !readOnly ? `ring-2 ${ringColor} z-20` : 'hover:ring-1 hover:ring-purple-300'}
-            ${/* Rounded corners for better appearance */ 'rounded-sm'}
+            rounded-sm
          `}
             data-block-id={block.id}
         >
             {isSelected && !readOnly && (
-                <React.Fragment>
-                    {/* Remove old label logic, logic is now in FloatingToolbar */}
-
-                    {/* Floating Toolbar with new Handler */}
-                    <FloatingToolbar
-                        element={block}
-                        onEdit={() => onSelectElement && onSelectElement(block.id)}
-                        onDelete={() => onDeleteElement && onDeleteElement(block.id)}
-                        onDuplicate={() => onDuplicateElement && onDuplicateElement(block.id)}
-                    />
-                </React.Fragment>
+                <FloatingToolbar
+                    element={block}
+                    onEdit={() => onSelectElement && onSelectElement(block.id)}
+                    onDelete={() => onDeleteElement && onDeleteElement(block.id)}
+                    onDuplicate={() => onDuplicateElement && onDuplicateElement(block.id)}
+                />
             )}
 
             {renderContent()}

@@ -31,17 +31,17 @@ export const FloatingToolbar = ({ element, onEdit, onDuplicate, onDelete }: Floa
             className={`absolute -top-7 right-0 h-7 flex items-center text-white text-xs font-bold shadow-sm rounded-t-sm z-[60] ${baseColor} select-none`}
             onClick={(e) => e.stopPropagation()}
         >
-            {/* Drag Handle */}
-            <div
+            {/* Drag Handle Button */}
+            <button
                 ref={setNodeRef}
                 {...listeners}
                 {...attributes}
-                className="px-3 flex items-center gap-2 cursor-grab active:cursor-grabbing h-full hover:bg-white/10 transition-colors border-r border-white/10"
+                className="cursor-move hover:text-white px-2 flex items-center gap-1 h-full focus:outline-none hover:bg-white/10 transition-colors border-r border-white/10"
                 title="Drag to Reorder"
             >
-                <GripHorizontal size={14} className="opacity-90" />
+                <GripHorizontal size={14} />
                 <span className="tracking-wide">{label}</span>
-            </div>
+            </button>
 
             {/* Actions */}
             <div className="flex h-full items-center border-l border-white/20">

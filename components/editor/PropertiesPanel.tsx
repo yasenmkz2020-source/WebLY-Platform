@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { FunnelBlock, FunnelRow, FunnelSection } from '../../types';
-import { ArrowRight, Box, Type, MousePointerClick, Image as ImageIcon, Video, Columns, Layout, Trash2 } from 'lucide-react';
+import { ArrowRight, Box, Type, MousePointerClick, Image as ImageIcon, Video, Columns, Layout, Trash2, Clock, HelpCircle, BoxSelect, Code } from 'lucide-react';
 import { CommonSettings } from './settings/CommonSettings';
 import { ButtonSettings } from './settings/ButtonSettings';
 import { MediaSettings } from './settings/MediaSettings';
@@ -54,6 +54,10 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
             case 'video': return { label: 'خصائص الفيديو', icon: <Video size={16} />, sub: 'Video Element' };
             case 'input': return { label: 'خصائص الحقل', icon: <Type size={16} />, sub: 'Form Input' };
             case 'form-container': return { label: 'نموذج', icon: <Box size={16} />, sub: 'Form Container' };
+            case 'countdown': return { label: 'عداد تنازلي', icon: <Clock size={16} />, sub: 'Countdown Timer' };
+            case 'faq': return { label: 'أسئلة شائعة', icon: <HelpCircle size={16} />, sub: 'FAQ List' };
+            case 'content-box': return { label: 'صندوق محتوى', icon: <BoxSelect size={16} />, sub: 'Content Box' };
+            case 'html': return { label: 'كود HTML', icon: <Code size={16} />, sub: 'Raw HTML' };
             default: return { label: 'خصائص العنصر', icon: <Box size={16} />, sub: `${block.type} Element` };
         }
     }, [element, elementType]);
@@ -62,7 +66,10 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
         if (elementType !== 'block') return null;
 
         const block = element as FunnelBlock;
-        const normalizedType = block.type?.toLowerCase() || ''; // 🟢 FIX: Normalize Check
+        const normalizedType = block.type?.toLowerCase() || '';
+
+        // Helper to match user snippet
+        const updateElement = (id: string, updates: any) => onUpdate(updates);
 
         switch (normalizedType) {
             // GROUP ALL TEXT TYPES
@@ -142,50 +149,167 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                 return <FormSettings block={block} updateBlock={handleUpdate} />;
             case 'form-container':
                 return <div className="p-4 text-xs text-gray-500">حاوية النموذج (إعدادات قريباً)</div>;
+
+            // 1. COUNTDOWN SETTINGS
+            case 'countdown':
+                return (
+                    <div className='flex flex-col gap-3'>
+                        <label className='font-bold text-xs text-slate-500'>تاريخ الانتهاء (End Date)</label>
+                        <input
+                            type='datetime-local'
+                            value={(block.content as any)?.date || ''}
+                            onChange={(e) => updateElement(block.id, { content: { ...(block.content as any), date: e.target.value } })}
+                            className='border p-2 rounded bg-white w-full text-xs'
+                        />
+                        <p className='text-[10px] text-slate-400'>The timer will count down to this date.</p>
+                    </div>
+                );
+
+            // 2. CONTENT BOX SETTINGS
+            case 'content-box':
+                return (
+                    <div className='flex flex-col gap-3'>
+                        <div>
+                            <label className='font-bold text-xs text-slate-500 block mb-1'>العنوان (Title)</label>
+                            <input
+                                type='text'
+                                value={(block.content as any)?.title || ''}
+                                onChange={(e) => updateElement(block.id, { content: { ...(block.content as any), title: e.target.value } })}
+                                className='border p-2 rounded bg-white w-full text-slate-900 border-slate-200 text-sm'
+                            />
+                        </div>
+                        <div>
+                            <label className='font-bold text-xs text-slate-500 block mb-1'>النص (Text)</label>
+                            <textarea
+                                value={(block.content as any)?.text || ''}
+                                onChange={(e) => updateElement(block.id, { content: { ...(block.content as any), text: e.target.value } })}
+                                className='border p-2 rounded bg-white w-full h-24 text-slate-900 border-slate-200 text-sm'
+                            />
+                        </div>
+                        <div className='bg-yellow-50 p-2 text-xs text-yellow-700 rounded'>
+                            Tip: Useful for guarantees or highlights.
+                        </div>
+                    </div>
+                );
+
+            // 3. HTML SETTINGS
+            case 'html':
+                return (
+                    <div className='flex flex-col gap-3'>
+                        <div>
+                            <label className='font-bold text-xs text-slate-500 block mb-1'>كود HTML (Code)</label>
+                            <textarea
+                                value={typeof block.content === 'string' ? block.content : ''}
+                                onChange={(e) => updateElement(block.id, { content: e.target.value })}
+                                className='border p-2 rounded bg-slate-900 text-green-400 font-mono w-full h-48 text-xs'
+                                placeholder='<div>...</div>'
+                            />
+                        </div>
+                        <p className='text-[10px] text-red-500'>Warning: Invalid HTML can break the layout.</p>
+                    </div>
+                );
+
+            // 4. FAQ SETTINGS
+            case 'faq':
+                const items = Array.isArray(block.content) ? block.content : [{ q: 'Question?', a: 'Answer' }];
+
+                const updateItem = (index: number, key: string, val: string) => {
+                    const newItems = [...items];
+                    newItems[index] = { ...newItems[index], [key]: val };
+                    updateElement(block.id, { content: newItems });
+                };
+
+                const addItem = () => {
+                    updateElement(block.id, { content: [...items, { q: 'New Question', a: 'New Answer' }] });
+                };
+
+                const removeItem = (index: number) => {
+                    const newItems = items.filter((_: any, i: number) => i !== index);
+                    updateElement(block.id, { content: newItems });
+                };
+
+                return (
+                    <div className="flex flex-col gap-4">
+                        <label className='font-bold text-xs text-slate-500'>الأسئلة والأجوبة</label>
+                        {items.map((item: any, i: number) => (
+                            <div key={i} className="flex flex-col gap-2 p-3 border rounded bg-slate-50 relative group">
+                                <button
+                                    onClick={() => removeItem(i)}
+                                    className="absolute top-2 left-2 text-slate-400 hover:text-red-500"
+                                    title="Remove Question"
+                                >
+                                    <Trash2 size={14} />
+                                </button>
+                                <input
+                                    value={item.q}
+                                    onChange={(e) => updateItem(i, 'q', e.target.value)}
+                                    className="border p-1.5 rounded text-sm w-full font-bold"
+                                    placeholder="Question"
+                                />
+                                <textarea
+                                    value={item.a}
+                                    onChange={(e) => updateItem(i, 'a', e.target.value)}
+                                    className="border p-1.5 rounded text-sm w-full h-16"
+                                    placeholder="Answer"
+                                />
+                            </div>
+                        ))}
+                        <button onClick={addItem} className="w-full py-2 bg-purple-100 text-purple-700 font-bold rounded text-sm hover:bg-purple-200">
+                            + سؤال جديد
+                        </button>
+                    </div>
+                );
+
             default:
                 return null;
         }
     };
 
     return (
-        <div className="w-[320px] bg-white border-r border-gray-200 flex flex-col h-full overflow-hidden shrink-0 z-20 shadow-xl animate-in fade-in slide-in-from-right-4 duration-300">
+        <div className="h-full flex flex-col bg-white overflow-hidden text-right select-none animate-in slide-in-from-right duration-300">
             {/* Header */}
-            <div className="flex items-center gap-2 p-4 border-b border-gray-100 bg-slate-50">
-                <button
-                    onClick={onClose}
-                    className="p-2 hover:bg-slate-200 rounded-lg text-slate-500 transition-colors"
-                    title="Close Properties"
-                >
-                    <ArrowRight size={20} />
-                </button>
-                <div className="flex flex-1 flex-col">
-                    <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
-                        {headerInfo.icon}
-                        <span>{headerInfo.label}</span>
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50 sticky top-0 z-10">
+                <div className="flex items-center gap-3">
+                    <button onClick={onClose} className="p-1 hover:bg-slate-200 rounded-full transition-colors text-slate-500">
+                        <ArrowRight size={18} />
+                    </button>
+                    <div>
+                        <h3 className="font-bold text-slate-800 flex items-center gap-2 text-sm">
+                            {headerInfo.icon}
+                            {headerInfo.label}
+                        </h3>
+                        <p className="text-[10px] text-slate-400">{headerInfo.sub}</p>
                     </div>
-                    <span className="text-[10px] mt-0.5 text-slate-500">{headerInfo.sub}</span>
                 </div>
                 {onDelete && (
-                    <button onClick={onDelete} className="p-2 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-lg transition-colors" title="Delete Element">
-                        <Trash2 size={16} />
+                    <button onClick={onDelete} className="text-red-500 p-2 hover:bg-red-50 rounded-full transition flex items-center gap-1 text-xs font-bold" title="Delete">
+                        <Trash2 size={14} />
+                        حذف
                     </button>
                 )}
             </div>
 
-            {/* Content */}
-            <div className="flex-1 overflow-y-auto p-4 custom-scrollbar space-y-6">
-
-                {/* 1. Specific Settings (Top Priority) */}
-                {renderSpecificSettings()}
-
-                {/* Divider */}
-                {elementType === 'block' && ['text', 'headline', 'subheadline', 'paragraph', 'quote', 'button', 'image', 'video', 'input', 'textarea', 'select', 'checkbox', 'radio', 'form'].includes((element as FunnelBlock).type.toLowerCase()) && (
-                    <div className="border-t border-slate-100 my-4"></div>
+            {/* Scrollable Content */}
+            <div className="flex-1 overflow-y-auto p-5 custom-scrollbar pb-20">
+                {elementType === 'section' || elementType === 'row' ? (
+                    <CommonSettings
+                        block={element as FunnelSection}
+                        updateBlock={handleUpdate}
+                    />
+                ) : (
+                    <>
+                        <CommonSettings
+                            block={element as FunnelBlock}
+                            updateBlock={handleUpdate}
+                        />
+                        <div className="my-6 border-t border-slate-100"></div>
+                        {renderSpecificSettings()}
+                    </>
                 )}
+            </div>
 
-                {/* 2. Common Settings */}
-                <CommonSettings block={element} updateBlock={handleUpdate} />
-
+            <div className="p-3 border-t bg-slate-50 text-[10px] text-center text-slate-400">
+                ID: {element.id}
             </div>
         </div>
     );
