@@ -1,7 +1,7 @@
 import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { BlockRenderer } from './BlockRenderer';
-import { Trash2 } from 'lucide-react';
+import { Trash2, PlusCircle } from 'lucide-react';
 import { FunnelBlock } from '../../types';
 
 interface EditorCanvasProps {
@@ -11,9 +11,10 @@ interface EditorCanvasProps {
     onDeleteElement: (id: string) => void;
     onUpdateElement?: (id: string, updates: Partial<FunnelBlock>) => void;
     onDuplicateElement?: (id: string) => void;
+    viewMode: 'desktop' | 'mobile';
 }
 
-export const EditorCanvas = ({ elements, onSelectElement, selectedId, onDeleteElement, onUpdateElement, onDuplicateElement }: EditorCanvasProps) => {
+export const EditorCanvas = ({ elements, onSelectElement, selectedId, onDeleteElement, onUpdateElement, onDuplicateElement, viewMode }: EditorCanvasProps) => {
     const { setNodeRef, isOver } = useDroppable({
         id: 'editor-canvas',
     });
@@ -22,17 +23,25 @@ export const EditorCanvas = ({ elements, onSelectElement, selectedId, onDeleteEl
         <div
             ref={setNodeRef}
             className={`
-                w-full min-h-[100vh] bg-white shadow-xl rounded-sm transition-all pb-40
+                transition-all duration-300 ease-in-out mx-auto bg-white shadow-xl
+                ${viewMode === 'mobile'
+                    ? 'w-[375px] min-h-[667px] h-fit border-x-[12px] border-y-[12px] border-slate-800 rounded-[3rem] my-8 overflow-hidden relative'
+                    : 'w-full min-h-[100vh] pb-40 rounded-sm'}
                 ${isOver ? 'bg-purple-50 ring-4 ring-purple-100' : ''}
             `}
         >
-            {elements.length === 0 ? (
-                <div className="h-[600px] flex flex-col items-center justify-center text-slate-400 border-2 border-dashed border-slate-200 m-8 rounded-lg">
-                    <div className="text-xl font-bold mb-2">Start Building</div>
-                    <p className="mb-4">Drag 'Section' here to begin</p>
+            {elements.length === 0 && (
+                <div className="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center mx-4 my-auto max-w-full mt-20">
+                    <div className="text-slate-400 mb-2">
+                        <PlusCircle size={32} className="mx-auto mb-2 opacity-50" />
+                        <span className="font-bold">ابدأ البناء (Start Building)</span>
+                    </div>
+                    <p className="text-xs text-slate-400">اسحب "قسم" هنا للبدء (Drag a Section here)</p>
                 </div>
-            ) : (
-                <div className="flex flex-col relative">
+            )}
+
+            {elements.length > 0 && (
+                <div className={`flex flex-col relative h-full ${viewMode === 'mobile' ? 'pt-14 px-2 pb-10' : ''}`}>
                     {elements.map((element) => (
                         <div key={element.id} className="relative group/top">
                             <BlockRenderer

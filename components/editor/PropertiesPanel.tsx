@@ -1,10 +1,13 @@
 import React, { useMemo } from 'react';
 import { FunnelBlock, FunnelRow, FunnelSection } from '../../types';
-import { ArrowRight, Box, Type, MousePointerClick, Image as ImageIcon, Video, Columns, Layout, Trash2, Clock, HelpCircle, BoxSelect, Code } from 'lucide-react';
+import { ArrowRight, Box, Type, MousePointerClick, Image as ImageIcon, Video, Columns, Layout, Trash2, Clock, HelpCircle, BoxSelect, Code, LayoutGrid, Palette, Square } from 'lucide-react';
 import { CommonSettings } from './settings/CommonSettings';
 import { ButtonSettings } from './settings/ButtonSettings';
 import { MediaSettings } from './settings/MediaSettings';
 import { FormSettings } from './settings/FormSettings';
+import { SpacingControl } from './settings/SpacingControl';
+import { BackgroundControl } from './settings/BackgroundControl';
+import { BorderControl } from './settings/BorderControl';
 
 interface PropertiesPanelProps {
     element: FunnelBlock | FunnelRow | FunnelSection;
@@ -63,15 +66,67 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
     }, [element, elementType]);
 
     const renderSpecificSettings = () => {
-        if (elementType !== 'block') return null;
+        const block = element as any;
+        let normalizedType = block.type?.toLowerCase() || '';
 
-        const block = element as FunnelBlock;
-        const normalizedType = block.type?.toLowerCase() || '';
+        if (elementType === 'section') normalizedType = 'section';
+        else if (elementType === 'row' || normalizedType.startsWith('row')) normalizedType = 'row';
 
-        // Helper to match user snippet
         const updateElement = (id: string, updates: any) => onUpdate(updates);
 
+        // Setup for Section/Row Settings
+        const styles = block.style || {};
+        const updateStyles = (newStyles: any) => onUpdate({ style: { ...styles, ...newStyles } });
+
         switch (normalizedType) {
+            case 'section':
+            case 'row':
+                return (
+                    <div className='flex flex-col gap-6 animate-in fade-in slide-in-from-top-2 duration-300'>
+                        {/* 1. LAYOUT (Spacing) */}
+                        <div className='border-b border-slate-100 pb-4'>
+                            <h4 className='font-bold text-sm mb-3 flex items-center gap-2 text-slate-800'>
+                                <LayoutGrid size={16} className="text-purple-600" /> الأبعاد (Layout)
+                            </h4>
+                            <SpacingControl
+                                label='الهوامش الداخلية (Padding)'
+                                values={styles}
+                                prefix="padding"
+                                onChange={(key: string, val: string) => updateStyles({ [key]: val })}
+                            />
+                            <div className='h-4' />
+                            <SpacingControl
+                                label='الهوامش الخارجية (Margin)'
+                                values={styles}
+                                prefix="margin"
+                                onChange={(key: string, val: string) => updateStyles({ [key]: val })}
+                            />
+                        </div>
+
+                        {/* 2. DECORATION (Background) */}
+                        <div className='border-b border-slate-100 pb-4'>
+                            <h4 className='font-bold text-sm mb-3 flex items-center gap-2 text-slate-800'>
+                                <Palette size={16} className="text-pink-600" /> الخلفية (Background)
+                            </h4>
+                            <BackgroundControl
+                                style={styles}
+                                onChange={(key: string, val: string) => updateStyles({ [key]: val })}
+                            />
+                        </div>
+
+                        {/* 3. BORDERS & SHADOWS */}
+                        <div className='border-b border-slate-100 pb-4'>
+                            <h4 className='font-bold text-sm mb-3 flex items-center gap-2 text-slate-800'>
+                                <Square size={16} className="text-blue-600" /> الحدود (Borders)
+                            </h4>
+                            <BorderControl
+                                style={styles}
+                                onChange={(key: string, val: string) => updateStyles({ [key]: val })}
+                            />
+                        </div>
+                    </div>
+                );
+
             // GROUP ALL TEXT TYPES
             case 'headline':
             case 'subheadline':
@@ -99,7 +154,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                                 {['left', 'center', 'right'].map((align) => (
                                     <button
                                         key={align}
-                                        onClick={() => onUpdate({ style: { ...block.style, textAlign: align } })} // Use style, not styles
+                                        onClick={() => onUpdate({ style: { ...block.style, textAlign: align } })}
                                         className={`flex-1 py-1 rounded text-sm transition ${block.style?.textAlign === align ? 'bg-white shadow text-purple-600 font-bold' : 'text-slate-500 hover:text-slate-700'}`}
                                     >
                                         {align === 'right' ? 'يمين' : align === 'center' ? 'وسط' : 'يسار'}
@@ -291,11 +346,8 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
 
             {/* Scrollable Content */}
             <div className="flex-1 overflow-y-auto p-5 custom-scrollbar pb-20">
-                {elementType === 'section' || elementType === 'row' ? (
-                    <CommonSettings
-                        block={element as FunnelSection}
-                        updateBlock={handleUpdate}
-                    />
+                {(elementType === 'section' || elementType === 'row') ? (
+                    renderSpecificSettings()
                 ) : (
                     <>
                         <CommonSettings

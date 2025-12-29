@@ -42,7 +42,7 @@ const Column = ({ id, children, width, readOnly }: any) => {
 };
 
 export const RowElement = ({ block, selectedId, readOnly, onSelectElement, onUpdateElement, onDeleteElement, onDuplicateElement }: RowElementProps) => {
-    const { id, type, content, style: styles } = block;
+    const { id, type, content, style: styles = {} } = block;
 
     const renderChildren = (children: any) => {
         if (!children || !Array.isArray(children)) return null;
@@ -60,8 +60,33 @@ export const RowElement = ({ block, selectedId, readOnly, onSelectElement, onUpd
         ));
     };
 
+    const bgStyle = styles.backgroundImage
+        ? { backgroundImage: `url(${styles.backgroundImage})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+        : {};
+
     return (
-        <div className={`w-full flex justify-between gap-4 relative ${!readOnly ? 'my-2 group' : ''}`} style={styles}>
+        <div className={`w-full flex justify-between gap-4 relative ${!readOnly ? 'my-2 group' : ''}`}
+            style={{
+                // Layout
+                paddingTop: styles.paddingTop,
+                paddingBottom: styles.paddingBottom,
+                paddingLeft: styles.paddingLeft,
+                paddingRight: styles.paddingRight,
+                marginTop: styles.marginTop,
+                marginBottom: styles.marginBottom,
+
+                // Decoration
+                backgroundColor: styles.backgroundColor || 'transparent',
+                ...bgStyle,
+                boxShadow: styles.boxShadow || 'none',
+                borderRadius: styles.borderRadius || '0px',
+
+                // Border
+                borderStyle: styles.borderStyle || 'none',
+                borderWidth: styles.borderWidth || '0px',
+                borderColor: styles.borderColor || 'transparent',
+            }}
+        >
 
             {!readOnly && (
                 <div className="absolute -left-6 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity z-20">

@@ -15,6 +15,12 @@ const getInitialContent = (type: string) => {
     if (type === 'row-2') return { col1: [], col2: [] };
     if (type === 'row-3') return { col1: [], col2: [], col3: [] };
     if (type === 'section' || type === 'container') return [];
+
+    if (type === 'html') return '';
+    if (type === 'countdown') return { date: new Date().toISOString() };
+    if (type === 'faq') return [{ q: 'السؤال الأول؟', a: 'الإجابة هنا...' }];
+    if (type === 'content-box') return { title: 'عنوان مميز', text: 'أضف النص الخاص بك هنا...' };
+
     return { text: 'New Element' };
 };
 
@@ -112,17 +118,28 @@ const addElementToDeepTree = (nodes: FunnelBlock[], targetId: string, newItem: F
     });
 };
 
-const findElementRecursive = (items: FunnelBlock[], id: string): FunnelBlock | undefined => {
-    for (const item of items) {
-        if (item.id === id) return item;
-        if (Array.isArray(item.content)) {
-            const found = findElementRecursive(item.content, id);
+const findElementRecursive = (nodes: any[], id: string): any | undefined => {
+    // 🛑 1. Guard: If nodes is not an array, stop immediately.
+    if (!nodes || !Array.isArray(nodes)) return undefined;
+
+    for (const node of nodes) {
+        // Found it?
+        if (node.id === id) return node;
+
+        // 🔎 2. Search Children (Recursive)
+        // Path A: Content is an Array (e.g. Sections)
+        if (Array.isArray(node.content)) {
+            const found = findElementRecursive(node.content, id);
             if (found) return found;
         }
-        if (item.content && typeof item.content === 'object' && !Array.isArray(item.content)) {
-            for (const colKey in item.content) {
-                if (Array.isArray(item.content[colKey])) {
-                    const found = findElementRecursive(item.content[colKey], id);
+        // Path B: Content is an Object (e.g. Rows with Columns)
+        else if (node.content && typeof node.content === 'object') {
+            // Loop through keys (col1, col2...)
+            for (const key of Object.keys(node.content)) {
+                const columnItems = (node.content as any)[key];
+                // Only recurse if this column is actually an array
+                if (Array.isArray(columnItems)) {
+                    const found = findElementRecursive(columnItems, id);
                     if (found) return found;
                 }
             }
@@ -240,6 +257,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
 
     const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
     const [activeDragType, setActiveDragType] = useState<string | null>(null);
+    const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -376,13 +394,16 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                     onRedo={redo}
                     canUndo={canUndo}
                     canRedo={canRedo}
+                    viewMode={viewMode}
+                    onChangeView={setViewMode}
                 />
 
                 <div className="flex-1 flex overflow-hidden">
                     <Sidebar />
                     <div className="flex-1 overflow-auto p-12 flex justify-center bg-slate-100/50 custom-scrollbar" onClick={() => setSelectedElementId(null)}>
-                        <div className="w-full max-w-[1200px] min-h-[800px] bg-white shadow-xl transition-transform" onClick={e => e.stopPropagation()}>
+                        <div className="w-full h-full flex justify-center" onClick={e => e.stopPropagation()}>
                             <EditorCanvas
+                                viewMode={viewMode}
                                 elements={elements}
                                 onSelectElement={setSelectedElementId}
                                 selectedId={selectedElementId}

@@ -22,9 +22,9 @@ export const CountdownElement = ({ content, style }: any) => {
     }, [targetDate]);
 
     const Box = ({ val, label }: any) => (
-        <div className="flex flex-col items-center bg-slate-900 text-white p-3 rounded-md min-w-[70px]">
-            <span className="text-2xl font-bold font-mono" dir="ltr">{String(val).padStart(2, '0')}</span>
-            <span className="text-[10px] uppercase text-slate-400 pt-1">{label}</span>
+        <div className="flex flex-col items-center p-2 bg-purple-600 text-white rounded min-w-[50px] md:min-w-[60px] shadow-sm">
+            <span className="text-lg md:text-2xl font-bold" dir="ltr">{String(val).padStart(2, '0')}</span>
+            <span className="text-[8px] md:text-[10px] uppercase opacity-80">{label}</span>
         </div>
     );
 
