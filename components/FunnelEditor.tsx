@@ -306,11 +306,21 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         const newItem: FunnelBlock = {
             id: type === 'section' ? `sec_${Date.now()}` : type.startsWith('row') ? `row_${Date.now()}` : `el_${Date.now()}`,
             type: type as any,
-            content: getInitialContent(type), // getInitialContent helper is assumed
+            content: getInitialContent(type),
             style: type === 'section' ? { padding: '20px', backgroundColor: '#ffffff' } : {}
         };
 
+        // 1. If dropping on main canvas (Root)
         if (over.id === 'editor-canvas') {
+
+            // A. Dropping a Section? (No wrapping needed)
+            if (newItem.type === 'section') {
+                setElements((prev) => [...prev, newItem]);
+                setTimeout(() => setSelectedElementId(newItem.id), 50);
+                return;
+            }
+
+            // B. Dropping a Row? (Wrap in Section)
             if (newItem.type.startsWith('row')) {
                 const autoSection: FunnelBlock = {
                     id: `sec_${Date.now()}`,
@@ -323,10 +333,27 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                 return;
             }
 
-            setElements((prev) => [...prev, newItem]);
-            setSelectedElementId(newItem.id);
+            // C. Dropping an ELEMENT (Text, Countdown, FAQ, etc.)?
+            // Wrap in Section -> Row -> Column
+            const autoRow: FunnelBlock = {
+                id: `row_${Date.now()}`,
+                type: 'row-1',
+                content: { col1: [newItem] },
+                style: { padding: '10px' }
+            };
+
+            const autoSection: FunnelBlock = {
+                id: `sec_${Date.now()}_wrapper`,
+                type: 'section',
+                content: [autoRow],
+                style: { padding: '20px', backgroundColor: '#ffffff' }
+            };
+
+            setElements((prev) => [...prev, autoSection]);
+            setTimeout(() => setSelectedElementId(newItem.id), 50);
             return;
         }
+
         setElements((prev) => addElementToDeepTree(prev, over.id as string, newItem));
 
         setTimeout(() => setSelectedElementId(newItem.id), 50);

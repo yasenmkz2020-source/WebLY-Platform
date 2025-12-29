@@ -1,4 +1,5 @@
 import React from 'react';
+import { useDndContext, useDroppable } from '@dnd-kit/core';
 import { VideoElement } from './elements/VideoElement';
 import { ImageElement } from './elements/ImageElement';
 import { TextElement } from './elements/TextElement';
@@ -37,10 +38,25 @@ export const BlockRenderer = ({
     const isPreviewMode = !!readOnly;
     const isSelected = selectedId ? block.id === selectedId : !!legacyIsSelected;
 
-    const typeLower = block.type.toLowerCase();
+    const typeLower = block.type?.toLowerCase() || 'text';
     let ringColor = 'ring-orange-500';
     if (typeLower === 'section') ringColor = 'ring-green-500';
     else if (typeLower.includes('row')) ringColor = 'ring-blue-500';
+
+    // Determine if this block handles its own drop logic (Containers)
+    const isContainer = ['section', 'row', 'row-1', 'row-2', 'row-3', 'container', 'form-container'].includes(typeLower);
+
+    // Setup Droppable for Leaf Nodes
+    // We use a dummy ID for containers to avoid collision with their internal useDroppable
+    const { setNodeRef } = useDroppable({
+        id: isContainer ? `wrapper-${block.id}` : block.id,
+        disabled: isContainer || !!readOnly,
+        data: { type: block.type, isLeaf: !isContainer }
+    });
+
+    // Access global DnD context to see if THIS block (by ID) is being hovered
+    const { over } = useDndContext();
+    const isOver = over?.id === block.id;
 
     const renderContent = () => {
         const commonProps = {
@@ -109,16 +125,25 @@ export const BlockRenderer = ({
 
     return (
         <div
+            ref={!isContainer ? setNodeRef : null}
             onClick={(e) => {
                 e.stopPropagation();
                 onSelectElement && onSelectElement(block.id);
             }}
-            className={`relative transition-all duration-200 cursor-pointer group/block
+            className={`relative transition-all duration-200 cursor-pointer group/block box-border
             ${isSelected && !readOnly ? `ring-2 ${ringColor} z-20` : 'hover:ring-1 hover:ring-purple-300'}
+            ${isOver && !readOnly ? 'border-b-4 border-blue-500' : ''}
             rounded-sm
          `}
             data-block-id={block.id}
         >
+            {/* Visual Insertion Point Label */}
+            {isOver && !readOnly && (
+                <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-blue-500 text-white text-[10px] px-2 py-0.5 rounded-full z-50 pointer-events-none whitespace-nowrap shadow-sm">
+                    Insert Here
+                </div>
+            )}
+
             {isSelected && !readOnly && (
                 <FloatingToolbar
                     element={block}
