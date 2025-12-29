@@ -255,6 +255,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         canRedo
     } = useHistory<FunnelBlock[]>(Array.isArray(funnel?.content) ? funnel.content : []);
 
+    const [isLoading, setIsLoading] = useState(true);
     const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
     const [activeDragType, setActiveDragType] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
@@ -262,6 +263,33 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
     );
+
+    useEffect(() => {
+        const loadContent = async () => {
+            // 🟢 FIX: Find 'editor' in the path and get the segment BEFORE it
+            const pathSegments = window.location.pathname.split('/');
+            const editorIndex = pathSegments.indexOf('editor');
+            const pageId = editorIndex > -1 ? pathSegments[editorIndex - 1] : pathSegments[pathSegments.length - 2];
+
+            if (!pageId) return;
+            try {
+                const res = await fetch(`/api/pages/${pageId}`);
+                const data = await res.json();
+
+                // Only update if we have valid content
+                if (data.content && Array.isArray(data.content) && data.content.length > 0) {
+                    setElements(data.content);
+                    console.log('✅ Page Loaded');
+                }
+            } catch (err) {
+                console.error('❌ Load Error:', err);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        loadContent();
+    }, []);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -382,36 +410,59 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
     const savePage = async () => {
         setIsSaving(true);
         try {
-            // 1. Get Page ID from URL (assuming route is /editor/[id])
-            const pageId = window.location.pathname.split('/').pop();
+            // 1. Get ID
+            // 🟢 FIX: Find 'editor' in the path and get the segment BEFORE it
+            const pathSegments = window.location.pathname.split('/');
+            const editorIndex = pathSegments.indexOf('editor');
+            const pageId = editorIndex > -1 ? pathSegments[editorIndex - 1] : pathSegments[pathSegments.length - 2];
 
-            // 2. Prepare Data
+            console.log('🔍 Extracted Page ID:', pageId); // Check this in console!
+
+            if (!pageId || pageId.length < 5) {
+                alert('Error: Invalid Page ID in URL. Please use a real UUID.');
+                return;
+            }
+
+            // 2. Prepare Payload
             const payload = {
                 id: pageId,
-                content: JSON.stringify(elements), // Convert entire page to JSON
-                updatedAt: new Date().toISOString()
+                content: elements, // Send raw object, API handles parsing
             };
 
-            // 3. Send to API
+            // 3. Send
             const response = await fetch('/api/pages/save', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
 
-            if (!response.ok) throw new Error('Failed to save');
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.error || 'Failed to save');
+            }
 
-            // 4. Success Feedback
-            alert('تم الحفظ بنجاح! (Saved Successfully)');
-        } catch (error) {
-            console.error(error);
-            alert('حدث خطأ أثناء الحفظ (Error Saving)');
+            console.log('✅ Save Result:', result);
+            alert('تم الحفظ بنجاح! (Saved)');
+        } catch (error: any) {
+            console.error('Save Error:', error);
+            alert(`Error Saving: ${error.message}`);
         } finally {
             setIsSaving(false);
         }
     };
 
     const selectedElement = findElementRecursive(elements, selectedElementId || '');
+
+    if (isLoading) {
+        return (
+            <div className='flex h-screen w-full items-center justify-center bg-slate-50'>
+                <div className='flex flex-col items-center gap-4'>
+                    <div className='w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin'></div>
+                    <p className='text-sm font-bold text-slate-500'>جاري تحميل الصفحة... (Loading)</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <DndContext

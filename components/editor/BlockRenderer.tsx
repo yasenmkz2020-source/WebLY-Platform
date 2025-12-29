@@ -8,7 +8,7 @@ import { HeadlineElement } from './elements/HeadlineElement';
 import { SubheadlineElement } from './elements/SubheadlineElement';
 import { ParagraphElement } from './elements/ParagraphElement';
 import { ButtonElement } from './elements/ButtonElement';
-import { FormContainer } from './elements/FormContainer';
+import { FormContainerElement } from './elements/FormContainerElement';
 import { SectionElement } from './elements/SectionElement';
 import { RowElement } from './elements/RowElement';
 import { CountdownElement } from './elements/CountdownElement';
@@ -127,9 +127,18 @@ export const BlockRenderer = ({
                 return <ButtonElement block={block} />;
 
             case 'form':
-            case 'input':
             case 'form-container':
-                return <FormContainer block={block} isPreviewMode={isPreviewMode} />;
+                return (
+                    <FormContainerElement {...commonProps}>
+                        {Array.isArray(block.content) && block.content.map((child: any) => (
+                            <BlockRenderer
+                                key={child.id}
+                                {...commonProps}
+                                block={child}
+                            />
+                        ))}
+                    </FormContainerElement>
+                );
 
             case 'section':
             case 'container':

@@ -16,7 +16,7 @@ export const FormInputElement = ({ block }: any) => {
                 type={type === 'phone' ? 'tel' : type}
                 placeholder={placeholder + (required ? '*' : '')}
                 readOnly // Read-only in editor 
-                className='w-full outline-none transition-all'
+                className='w-full outline-none transition-all pointer-events-none'
                 style={{
                     padding: '12px 16px',
                     fontSize: styles.fontSize || '16px',

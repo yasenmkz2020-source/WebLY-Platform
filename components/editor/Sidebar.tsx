@@ -96,6 +96,7 @@ export default function Sidebar() {
                         </summary>
                         <div className="pr-2 space-y-1 border-r-2 border-slate-100 mr-1.5 animate-in slide-in-from-top-2 duration-200">
                             <SidebarItem type="input" label="حقل إدخال" icon={FormInput} />
+                            <SidebarItem type="form-container" label="حاوية نموذج (Form Box)" icon={BoxSelect} />
                             <SidebarItem type="button" label="زر إجراء" icon={MousePointerClick} />
                         </div>
                     </details>
