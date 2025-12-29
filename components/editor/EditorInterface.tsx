@@ -1,7 +1,8 @@
 "use client";
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Save, Rocket, Type, Image as ImageIcon, MousePointerClick, Video, Box, FormInput, Monitor, Smartphone, Tablet } from 'lucide-react';
+import { ArrowRight, Save, Rocket, Box, Monitor, Smartphone, Tablet } from 'lucide-react';
+import Sidebar from './Sidebar';
 
 interface Site {
     id: string;
@@ -15,47 +16,14 @@ interface EditorInterfaceProps {
     site: Site;
 }
 
-const DraggableItem = ({ icon: Icon, label }: { icon: any, label: string }) => (
-    <div
-        draggable
-        className="flex flex-col items-center justify-center gap-2 p-4 bg-slate-50 hover:bg-violet-50 border border-slate-200 hover:border-violet-200 rounded-xl cursor-grab active:cursor-grabbing transition-all hover:shadow-md aspect-square group"
-    >
-        <Icon size={24} className="text-slate-600 group-hover:text-violet-600" />
-        <span className="text-xs font-bold text-slate-600 group-hover:text-violet-700">{label}</span>
-    </div>
-);
+
 
 export default function EditorInterface({ site }: EditorInterfaceProps) {
     return (
         <div className="flex h-screen bg-slate-100 overflow-hidden font-sans" dir="rtl">
 
             {/* Sidebar (Tools) - Right side in RTL */}
-            <aside className="w-[280px] bg-white border-l border-slate-200 flex flex-col z-20 shadow-xl shadow-slate-200/50">
-                <div className="p-5 border-b border-slate-100">
-                    <h2 className="font-bold text-lg text-slate-800 flex items-center gap-2">
-                        <Box size={20} className="text-violet-600" />
-                        العناصر
-                    </h2>
-                    <p className="text-xs text-slate-400 mt-1">اسحب العناصر إلى منطقة العمل</p>
-                </div>
-
-                <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
-                    <div className="grid grid-cols-2 gap-3">
-                        <DraggableItem icon={Type} label="نص" />
-                        <DraggableItem icon={ImageIcon} label="صورة" />
-                        <DraggableItem icon={MousePointerClick} label="زر" />
-                        <DraggableItem icon={Video} label="فيديو" />
-                        <DraggableItem icon={Box} label="حاوية" />
-                        <DraggableItem icon={FormInput} label="نموذج" />
-                    </div>
-                </div>
-
-                <div className="p-4 border-t border-slate-100 bg-slate-50/50">
-                    <div className="text-xs text-center text-slate-400">
-                        WebLY Builder v1.0
-                    </div>
-                </div>
-            </aside>
+            <Sidebar />
 
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col min-w-0">
