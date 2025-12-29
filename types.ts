@@ -46,8 +46,17 @@ export type FunnelBlockType =
 export interface FunnelBlock {
   id: string;
   type: FunnelBlockType;
-  content: {
-    // Basic
+  /**
+   * Content can now be recursive:
+   * - Array: For generic containers like Sections.
+   * - Object: For multi-column Rows ({ col1: [...] }) OR Leaf Element data ({ text: '...' }).
+   * - String: Legacy or simple text.
+   */
+  content:
+  | string
+  | FunnelBlock[]
+  | {
+    // Leaf Properties (Merged for autocomplete convenience)
     text?: string;
     url?: string;
     alt?: string;
@@ -78,7 +87,8 @@ export interface FunnelBlock {
     options?: string[]; // For select/radio
     bumpOffer?: { product: string; price: number; description: string; isChecked?: boolean };
 
-    [key: string]: any; // Flex
+    // Recursive Columns (e.g. col1, col2) or generic props
+    [key: string]: any;
   };
   style?: Partial<FunnelStyle>;
   action?: {

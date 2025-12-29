@@ -9,9 +9,11 @@ interface EditorCanvasProps {
     onSelectElement: (id: string) => void;
     selectedId: string | null;
     onDeleteElement: (id: string) => void;
+    onUpdateElement?: (id: string, updates: Partial<FunnelBlock>) => void;
+    onDuplicateElement?: (id: string) => void;
 }
 
-export const EditorCanvas = ({ elements, onSelectElement, selectedId, onDeleteElement }: EditorCanvasProps) => {
+export const EditorCanvas = ({ elements, onSelectElement, selectedId, onDeleteElement, onUpdateElement, onDuplicateElement }: EditorCanvasProps) => {
     const { setNodeRef, isOver } = useDroppable({
         id: 'editor-canvas',
     });
@@ -33,13 +35,17 @@ export const EditorCanvas = ({ elements, onSelectElement, selectedId, onDeleteEl
                 <div className="flex flex-col gap-4 pb-20 relative">
                     {elements.map((element) => (
                         <div key={element.id} className="relative group/top">
+                            {/* Pass Update/Duplicate handlers down */}
                             <BlockRenderer
                                 block={element}
                                 selectedId={selectedId}
                                 onSelectElement={onSelectElement}
+                                onUpdateElement={onUpdateElement}
+                                onDeleteElement={onDeleteElement} // Top level delete usually handled by wrapper, but standardizing
+                                onDuplicateElement={onDuplicateElement}
                             />
 
-                            {/* Top Level Delete Action for Sections */}
+                            {/* Top Level Delete Action for Sections (Legacy/Backup) */}
                             {selectedId === element.id && (
                                 <button
                                     onClick={(e) => {

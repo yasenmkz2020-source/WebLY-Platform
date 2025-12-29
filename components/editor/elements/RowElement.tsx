@@ -1,6 +1,17 @@
 import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { BlockRenderer } from '../BlockRenderer';
+import { FunnelBlock } from '../../types';
+
+interface RowElementProps {
+    block: FunnelBlock;
+    selectedId?: string | null;
+    readOnly?: boolean;
+    onSelectElement?: (id: string) => void;
+    onUpdateElement?: (id: string, updates: Partial<FunnelBlock>) => void;
+    onDeleteElement?: (id: string) => void;
+    onDuplicateElement?: (id: string) => void;
+}
 
 const Column = ({ id, children, width, readOnly }: any) => {
     const { setNodeRef, isOver } = useDroppable({
@@ -30,8 +41,24 @@ const Column = ({ id, children, width, readOnly }: any) => {
     );
 };
 
-export const RowElement = ({ block, selectedId, readOnly, onSelectElement }: { block: any, selectedId?: string | null, readOnly?: boolean, onSelectElement?: (id: string) => void }) => {
+export const RowElement = ({ block, selectedId, readOnly, onSelectElement, onUpdateElement, onDeleteElement, onDuplicateElement }: RowElementProps) => {
     const { id, type, content, style: styles } = block;
+
+    const renderChildren = (children: any) => {
+        if (!children || !Array.isArray(children)) return null;
+        return children.map((el: any) => (
+            <BlockRenderer
+                key={el.id}
+                block={el}
+                selectedId={selectedId}
+                readOnly={readOnly}
+                onSelectElement={onSelectElement}
+                onUpdateElement={onUpdateElement}
+                onDeleteElement={onDeleteElement}
+                onDuplicateElement={onDuplicateElement}
+            />
+        ));
+    };
 
     return (
         <div className={`w-full flex justify-between gap-4 relative ${!readOnly ? 'my-2 group' : ''}`} style={styles}>
@@ -47,31 +74,31 @@ export const RowElement = ({ block, selectedId, readOnly, onSelectElement }: { b
             {type === 'row-2' && (
                 <>
                     <Column id={`${id}-col1`} width="49%" readOnly={readOnly}>
-                        {content?.col1?.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)}
+                        {renderChildren(content?.col1)}
                     </Column>
                     <Column id={`${id}-col2`} width="49%" readOnly={readOnly}>
-                        {content?.col2?.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)}
+                        {renderChildren(content?.col2)}
                     </Column>
                 </>
             )}
             {type === 'row-3' && (
                 <>
                     <Column id={`${id}-col1`} width="32%" readOnly={readOnly}>
-                        {content?.col1?.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)}
+                        {renderChildren(content?.col1)}
                     </Column>
                     <Column id={`${id}-col2`} width="32%" readOnly={readOnly}>
-                        {content?.col2?.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)}
+                        {renderChildren(content?.col2)}
                     </Column>
                     <Column id={`${id}-col3`} width="32%" readOnly={readOnly}>
-                        {content?.col3?.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)}
+                        {renderChildren(content?.col3)}
                     </Column>
                 </>
             )}
             {type === 'row-1' && (
                 <Column id={`${id}-col1`} width="100%" readOnly={readOnly}>
                     {Array.isArray(content)
-                        ? content.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)
-                        : content?.col1?.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)
+                        ? renderChildren(content)
+                        : renderChildren(content?.col1)
                     }
                 </Column>
             )}

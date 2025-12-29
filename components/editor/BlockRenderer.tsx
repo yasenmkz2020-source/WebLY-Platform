@@ -7,6 +7,7 @@ import { FormContainer } from './elements/FormContainer';
 import { SectionElement } from './elements/SectionElement';
 import { RowElement } from './elements/RowElement';
 import { FunnelBlock } from '../../types';
+import { FloatingToolbar } from './FloatingToolbar'; // New Import
 
 interface BlockRendererProps {
     block: FunnelBlock;
@@ -14,16 +15,37 @@ interface BlockRendererProps {
     selectedId?: string | null;
     readOnly?: boolean;
     onSelectElement?: (id: string) => void;
+    onUpdateElement?: (id: string, updates: Partial<FunnelBlock>) => void;
+    onDeleteElement?: (id: string) => void;
+    onDuplicateElement?: (id: string) => void;
 }
 
-export const BlockRenderer = ({ block, isSelected: legacyIsSelected, selectedId, readOnly, onSelectElement }: BlockRendererProps) => {
+export const BlockRenderer = ({
+    block,
+    isSelected: legacyIsSelected,
+    selectedId,
+    readOnly,
+    onSelectElement,
+    onUpdateElement,
+    onDeleteElement,
+    onDuplicateElement
+}: BlockRendererProps) => {
     const isPreviewMode = !!readOnly;
 
-    // Determine selection: Precedence to selectedId if present, else legacy boolean.
     const isSelected = selectedId ? block.id === selectedId : !!legacyIsSelected;
     const isLayoutBlock = block.type === 'section' || block.type === 'container' || block.type.startsWith('row');
 
     const renderContent = () => {
+        const commonProps = {
+            block,
+            selectedId,
+            readOnly,
+            onSelectElement,
+            onUpdateElement,
+            onDeleteElement,
+            onDuplicateElement
+        };
+
         switch (block.type) {
             case 'headline':
             case 'subheadline':
@@ -48,13 +70,13 @@ export const BlockRenderer = ({ block, isSelected: legacyIsSelected, selectedId,
 
             case 'section':
             case 'container':
-                return <SectionElement block={block} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />;
+                return <SectionElement {...commonProps} />;
 
             case 'row':
             case 'row-1':
             case 'row-2':
             case 'row-3':
-                return <RowElement block={block} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />;
+                return <RowElement {...commonProps} />;
 
             default:
                 if (readOnly) return null;
@@ -70,7 +92,7 @@ export const BlockRenderer = ({ block, isSelected: legacyIsSelected, selectedId,
         return renderContent();
     }
 
-    // Wrapper for Editor Mode (Handles Click Capture & Selection Visuals for Leaf Nodes)
+    // Wrapper for Editor Mode
     return (
         <div
             onClick={(e) => {
@@ -83,11 +105,25 @@ export const BlockRenderer = ({ block, isSelected: legacyIsSelected, selectedId,
          `}
             data-block-id={block.id}
         >
-            {/* Label for Leaf Nodes */}
-            {!isLayoutBlock && isSelected && (
-                <div className="absolute -top-5 right-0 bg-purple-500 text-white text-[9px] px-1.5 py-0.5 rounded-t font-bold shadow-sm z-50 pointer-events-none">
-                    {block.type.toUpperCase()}
-                </div>
+            {isSelected && !readOnly && (
+                <React.Fragment>
+                    {/* Top Label */}
+                    {!isLayoutBlock && (
+                        <div className="absolute -top-5 right-0 bg-purple-500 text-white text-[9px] px-1.5 py-0.5 rounded-t font-bold shadow-sm z-50 pointer-events-none">
+                            {block.type.toUpperCase()}
+                        </div>
+                    )}
+
+                    {/* Floating Toolbar */}
+                    <div className="absolute -top-12 left-0 z-50">
+                        <FloatingToolbar
+                            element={block}
+                            onUpdate={(updates) => onUpdateElement && onUpdateElement(block.id, updates)}
+                            onDelete={() => onDeleteElement && onDeleteElement(block.id)}
+                            onDuplicate={() => onDuplicateElement && onDuplicateElement(block.id)}
+                        />
+                    </div>
+                </React.Fragment>
             )}
 
             {renderContent()}

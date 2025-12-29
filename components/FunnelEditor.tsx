@@ -17,55 +17,33 @@ const getInitialContent = (type: string) => {
     return { text: 'New Element' };
 };
 
-// Priority: Pointer > Corners > Rectangle
 const customCollisionDetection = (args: any) => {
-    // First, look for exact pointer match (best for nested items)
     const pointerCollisions = pointerWithin(args);
-    if (pointerCollisions.length > 0) {
-        return pointerCollisions;
-    }
-    // Fallback to closest corners
+    if (pointerCollisions.length > 0) return pointerCollisions;
     return closestCorners(args);
 };
 
-// Recursive function to find the target container and add the new item (Infinite Nesting)
 const addElementToDeepTree = (nodes: FunnelBlock[], targetId: string, newItem: FunnelBlock): FunnelBlock[] => {
     return nodes.map((node) => {
-        // 1. Is this node the Drop Target? (e.g., A generic container)
         if (node.id === targetId && Array.isArray(node.content)) {
             return { ...node, content: [...node.content, newItem] };
         }
-
-        // 2. Is this node a Row, and are we dropping into one of its Columns?
         if (targetId.includes(node.id) && targetId.includes('-col')) {
-            // Target ID format: "row_123-col1"
-            // We check if "row_123" is THIS node.
             const parts = targetId.split(/-col(?=[^-]*$)/);
             if (parts.length >= 2) {
                 const rowId = parts[0];
                 const colSuffix = parts[1];
-
                 if (node.id === rowId) {
                     const currentCols = node.content || {};
-                    // Ensure key matches RowElement expectation (col1, col2...)
                     const actualKey = colSuffix.startsWith('col') ? colSuffix : `col${colSuffix}`;
                     const targetColList = currentCols[actualKey] || [];
-
-                    return {
-                        ...node,
-                        content: { ...currentCols, [actualKey]: [...targetColList, newItem] }
-                    };
+                    return { ...node, content: { ...currentCols, [actualKey]: [...targetColList, newItem] } };
                 }
             }
         }
-
-        // 3. RECURSION: Dig Deeper
-        // Path A: Children is an Array (Sections)
         if (Array.isArray(node.content)) {
             return { ...node, content: addElementToDeepTree(node.content, targetId, newItem) };
         }
-
-        // Path B: Children is an Object (Row Columns)
         if (node.content && typeof node.content === 'object') {
             const newContent: any = { ...node.content };
             Object.keys(newContent).forEach(key => {
@@ -75,7 +53,6 @@ const addElementToDeepTree = (nodes: FunnelBlock[], targetId: string, newItem: F
             });
             return { ...node, content: newContent };
         }
-
         return node;
     });
 };
@@ -141,10 +118,64 @@ const deleteElementRecursive = (items: FunnelBlock[], id: string): FunnelBlock[]
     });
 };
 
+const duplicateElementRecursive = (items: FunnelBlock[], id: string): FunnelBlock[] => {
+    // Helper to deeply clone and regenerate IDs
+    const deepClone = (block: FunnelBlock): FunnelBlock => {
+        const newId = block.type === 'section' ? `sec_${Date.now()}_${Math.random()}` : (block.type.startsWith('row') ? `row_${Date.now()}_${Math.random()}` : `el_${Date.now()}_${Math.random()}`);
+        let newContent = block.content;
+
+        if (Array.isArray(block.content)) {
+            newContent = block.content.map(deepClone);
+        } else if (block.content && typeof block.content === 'object') {
+            const clonedContent: any = { ...block.content };
+            for (const key in clonedContent) {
+                if (Array.isArray(clonedContent[key])) {
+                    clonedContent[key] = clonedContent[key].map(deepClone);
+                }
+            }
+            newContent = clonedContent;
+        }
+
+        return { ...block, id: newId, content: newContent };
+    };
+
+    return items.reduce((acc: FunnelBlock[], item) => {
+        // Deep Recursion First (Depth-First search for target)
+        if (item.id === id) {
+            acc.push(item);
+            acc.push(deepClone(item));
+        } else {
+            let newItem = { ...item };
+            let modified = false;
+
+            if (Array.isArray(item.content)) {
+                const newArr = duplicateElementRecursive(item.content, id);
+                if (newArr !== item.content) {
+                    newItem.content = newArr;
+                    modified = true;
+                }
+            } else if (item.content && typeof item.content === 'object') {
+                const newContent: any = { ...item.content };
+                for (const key in newContent) {
+                    if (Array.isArray(newContent[key])) {
+                        const newCol = duplicateElementRecursive(newContent[key], id);
+                        if (newCol !== newContent[key]) {
+                            newContent[key] = newCol;
+                            modified = true;
+                        }
+                    }
+                }
+                if (modified) newItem.content = newContent;
+            }
+            acc.push(newItem);
+        }
+        return acc;
+    }, []);
+};
+
 // --- COMPONENT ---
 
 export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
-    // State
     const [elements, setElements] = useState<FunnelBlock[]>([]);
     const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
     const [activeDragType, setActiveDragType] = useState<string | null>(null);
@@ -160,7 +191,6 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
         setActiveDragType(null);
-
         if (!over) return;
 
         const type = active.data.current?.type;
@@ -171,17 +201,12 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
             style: type === 'section' ? { padding: '20px', backgroundColor: '#ffffff' } : {}
         };
 
-        // 1. If dropping on main canvas
         if (over.id === 'editor-canvas') {
             setElements((prev) => [...prev, newItem]);
             setSelectedElementId(newItem.id);
             return;
         }
-
-        // 2. If dropping anywhere else, use the search party
         setElements((prev) => addElementToDeepTree(prev, over.id as string, newItem));
-
-        // Auto-select
         setTimeout(() => setSelectedElementId(newItem.id), 50);
     };
 
@@ -203,7 +228,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <button onClick={() => onSave(elements)} className="flex items-center gap-2 px-4 py-1.5 text-sm font-bold text-white bg-purple-600 rounded-md hover:bg-purple-700 shadow-sm transition-all hover:translate-y-[-1px]">
+                        <button onClick={() => onSave(elements)} className="flex items-center gap-2 px-4 py-1.5 text-sm font-bold text-white bg-purple-600 rounded-md hover:bg-purple-700 shadow-sm transition-all hover:translate-y-px">
                             <Save size={16} /> <span>حفظ</span>
                         </button>
                     </div>
@@ -221,6 +246,8 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                                     setElements(prev => deleteElementRecursive(prev, id));
                                     if (selectedElementId === id) setSelectedElementId(null);
                                 }}
+                                onUpdateElement={(id: string, updates: Partial<FunnelBlock>) => setElements(prev => updateElementRecursive(prev, id, updates))}
+                                onDuplicateElement={(id: string) => setElements(prev => duplicateElementRecursive(prev, id))}
                             />
                         </div>
                     </div>

@@ -1,10 +1,20 @@
 import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { BlockRenderer } from '../BlockRenderer';
+import { FunnelBlock } from '../../types';
 
-export const SectionElement = ({ block, selectedId, readOnly, onSelectElement }: { block: any, selectedId?: string | null, readOnly?: boolean, onSelectElement?: (id: string) => void }) => {
+interface SectionElementProps {
+    block: FunnelBlock;
+    selectedId?: string | null;
+    readOnly?: boolean;
+    onSelectElement?: (id: string) => void;
+    onUpdateElement?: (id: string, updates: Partial<FunnelBlock>) => void;
+    onDeleteElement?: (id: string) => void;
+    onDuplicateElement?: (id: string) => void;
+}
+
+export const SectionElement = ({ block, selectedId, readOnly, onSelectElement, onUpdateElement, onDeleteElement, onDuplicateElement }: SectionElementProps) => {
     const { id, content, style: styles } = block;
-    // Use selectedId to determine selection state
     const isSelected = !!selectedId && id === selectedId;
 
     const { setNodeRef, isOver } = useDroppable({
@@ -42,6 +52,9 @@ export const SectionElement = ({ block, selectedId, readOnly, onSelectElement }:
                             selectedId={selectedId}
                             readOnly={readOnly}
                             onSelectElement={onSelectElement}
+                            onUpdateElement={onUpdateElement}
+                            onDeleteElement={onDeleteElement}
+                            onDuplicateElement={onDuplicateElement}
                         />
                     ))}
                 </div>
