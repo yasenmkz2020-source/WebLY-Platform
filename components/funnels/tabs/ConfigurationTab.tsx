@@ -102,8 +102,8 @@ export default function ConfigurationTab({ defaultName, defaultPath }: Configura
                             </label>
                             <div className="md:col-span-3">
                                 <div className="flex items-center dir-ltr">
-                                    <span className="bg-slate-50 text-slate-500 border border-slate-200 border-r-0 px-4 py-2.5 rounded-l-lg text-sm font-medium select-none text-slate-600">
-                                        yaseen.webly.ly/
+                                    <span className="bg-slate-50 border border-slate-200 border-r-0 px-4 py-2.5 rounded-l-lg text-sm font-medium select-none text-slate-600">
+                                        {typeof window !== 'undefined' ? window.location.host : 'yaseen.webly.ly'}/
                                     </span>
                                     <input
                                         type="text"

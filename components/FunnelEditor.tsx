@@ -259,6 +259,14 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
     const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
     const [activeDragType, setActiveDragType] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
+    const [isDebug, setIsDebug] = useState(false);
+
+    // Debug Logger
+    useEffect(() => {
+        if (isDebug) {
+            console.log('🐞 Incoming Data:', elements);
+        }
+    }, [elements, isDebug]);
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -266,23 +274,105 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
 
     useEffect(() => {
         const loadContent = async () => {
-            // 🟢 FIX: Find 'editor' in the path and get the segment BEFORE it
-            const pathSegments = window.location.pathname.split('/');
-            const editorIndex = pathSegments.indexOf('editor');
-            const pageId = editorIndex > -1 ? pathSegments[editorIndex - 1] : pathSegments[pathSegments.length - 2];
-
-            if (!pageId) return;
             try {
-                const res = await fetch(`/api/pages/${pageId}`);
-                const data = await res.json();
+                // 1. Get Funnel ID from URL
+                const pathSegments = window.location.pathname.split('/');
+                const editorIndex = pathSegments.indexOf('editor');
+                const funnelId = editorIndex > -1 ? pathSegments[editorIndex - 1] : pathSegments[pathSegments.length - 2];
 
-                // Only update if we have valid content
-                if (data.content && Array.isArray(data.content) && data.content.length > 0) {
-                    setElements(data.content);
-                    console.log('✅ Page Loaded');
+                if (!funnelId) {
+                    console.warn('No Funnel ID found in URL');
+                    setIsLoading(false);
+                    return;
                 }
+
+                // 2. Get Step from Query
+                const params = new URLSearchParams(window.location.search);
+                const stepParam = params.get('step');
+
+                // 3. Fetch Funnel Structure
+                const funnelRes = await fetch(`/api/funnels/${funnelId}`);
+                if (!funnelRes.ok) throw new Error('Failed to load funnel structure');
+                const funnelData = await funnelRes.json();
+
+                // 4. Resolve Target Page
+                const pages = funnelData.pages || [];
+                let targetPage;
+                if (stepParam) {
+                    // Match by direct ID, path, or slug (if applicable)
+                    // Note: API returns path, not slug explicitly, but path usually == slug
+                    targetPage = pages.find((p: any) => p.path === stepParam || p.id === stepParam);
+                }
+
+                // Fallback to first page if no step or step not found
+                if (!targetPage && pages.length > 0) {
+                    targetPage = pages[0];
+                    console.log('⚠️ Step not found or not provided, falling back to first page:', targetPage.name);
+                }
+
+                if (!targetPage) {
+                    console.error('❌ No pages found in this funnel');
+                    setIsLoading(false);
+                    return;
+                }
+
+                console.log('📄 Loading Page Content For:', targetPage.id);
+
+                // 5. Fetch Content
+                const res = await fetch(`/api/pages/${targetPage.id}`);
+                if (!res.ok) throw new Error('Failed to fetch page data');
+
+                const data = await res.json();
+                console.log('Raw DB Data:', data.content_elements || data.content);
+
+                const normalizeData = (dbData: any) => {
+                    let content = dbData;
+                    if (typeof content === 'string') {
+                        try {
+                            content = JSON.parse(content);
+                        } catch (e) {
+                            console.error('JSON Parse Failed:', e);
+                            content = null;
+                        }
+                    }
+
+                    if (Array.isArray(content) && content.length > 0) {
+                        return content;
+                    }
+
+                    // Fallback / Empty State
+                    console.log('⚠️ Data empty or invalid, initializing default template.');
+                    return [
+                        {
+                            id: `sec_${Date.now()}`,
+                            type: 'section',
+                            content: [
+                                {
+                                    id: `row_${Date.now()}`,
+                                    type: 'row-1',
+                                    content: {
+                                        col1: [
+                                            {
+                                                id: `el_head_${Date.now()}`,
+                                                type: 'headline',
+                                                content: { text: 'Start Building Here' },
+                                                style: { textAlign: 'center', color: '#1e293b' }
+                                            }
+                                        ]
+                                    },
+                                    style: { padding: '10px' }
+                                }
+                            ],
+                            style: { padding: '40px', backgroundColor: '#ffffff', minHeight: '200px' }
+                        }
+                    ];
+                };
+
+                const validElements = normalizeData(data.content_elements || data.content);
+                setElements(validElements);
             } catch (err) {
                 console.error('❌ Load Error:', err);
+                // Optional: Show error toast here
             } finally {
                 setIsLoading(false);
             }
@@ -426,7 +516,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
             // 2. Prepare Payload
             const payload = {
                 id: pageId,
-                content: elements, // Send raw object, API handles parsing
+                content_elements: elements, // Matches DB Schema
             };
 
             // 3. Send
@@ -436,13 +526,18 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                 body: JSON.stringify(payload)
             });
 
-            const result = await response.json();
-            if (!response.ok) {
-                throw new Error(result.error || 'Failed to save');
+            // 🟢 FIX: Handle non-JSON responses (like 500 or 404 HTML pages)
+            const contentType = response.headers.get("content-type");
+            if (contentType && contentType.indexOf("application/json") !== -1) {
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Failed to save');
+                console.log('✅ Save Result:', result);
+                alert('تم الحفظ بنجاح! (Saved)');
+            } else {
+                const text = await response.text();
+                console.error('❌ Server Error (Non-JSON):', text);
+                alert('Server Error: Check Console for details. (likely invalid ID)');
             }
-
-            console.log('✅ Save Result:', result);
-            alert('تم الحفظ بنجاح! (Saved)');
         } catch (error: any) {
             console.error('Save Error:', error);
             alert(`Error Saving: ${error.message}`);
@@ -521,6 +616,27 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
             <DragOverlay>
                 {activeDragType && <div className="px-4 py-2 bg-white border-2 border-purple-500 rounded font-bold shadow-xl rotate-2 opacity-90">{activeDragType}</div>}
             </DragOverlay>
+
+            {/* Debug Tools */}
+            <button
+                onClick={() => setIsDebug(!isDebug)}
+                className="fixed bottom-4 left-4 z-50 px-3 py-1 bg-red-900/80 text-white text-xs rounded-full shadow-lg hover:bg-red-800 transition-all font-bold backdrop-blur-sm"
+            >
+                🪲 وضع التصحيح
+            </button>
+
+            {isDebug && (
+                <div className="fixed top-20 left-4 w-[400px] max-h-[80vh] bg-black/90 text-green-400 p-4 rounded-xl shadow-2xl overflow-auto z-50 text-xs font-mono text-left border border-gray-700" dir="ltr">
+                    <div className="flex justify-between items-center mb-2 border-b border-gray-700 pb-2 sticky top-0 bg-black/90 pt-2">
+                        <span className="font-bold text-white">🪲 Funnel Data State</span>
+                        <button onClick={() => setIsDebug(false)} className="text-gray-400 hover:text-white">✕</button>
+                    </div>
+                    <div className="mb-4">
+                        <span className="text-gray-500">Total Elements:</span> <span className="text-yellow-400">{elements.length}</span>
+                    </div>
+                    <pre className="whitespace-pre-wrap break-all">{JSON.stringify(elements, null, 2)}</pre>
+                </div>
+            )}
         </DndContext>
     );
 };

@@ -15,6 +15,7 @@ interface EditorCanvasProps {
 }
 
 export const EditorCanvas = ({ elements, onSelectElement, selectedId, onDeleteElement, onUpdateElement, onDuplicateElement, viewMode }: EditorCanvasProps) => {
+    const safeElements = elements || [];
     const { setNodeRef, isOver } = useDroppable({
         id: 'editor-canvas',
     });
@@ -25,12 +26,12 @@ export const EditorCanvas = ({ elements, onSelectElement, selectedId, onDeleteEl
             className={`
                 transition-all duration-300 ease-in-out mx-auto bg-white shadow-xl
                 ${viewMode === 'mobile'
-                    ? 'w-[375px] min-h-[667px] h-fit border-x-[12px] border-y-[12px] border-slate-800 rounded-[3rem] my-8 overflow-hidden relative'
+                    ? 'w-[375px] min-h-[667px] h-fit border-x-12 border-y-12 border-slate-800 rounded-[3rem] my-8 overflow-hidden relative'
                     : 'w-full min-h-[100vh] pb-40 rounded-sm'}
                 ${isOver ? 'bg-purple-50 ring-4 ring-purple-100' : ''}
             `}
         >
-            {elements.length === 0 && (
+            {safeElements.length === 0 && (
                 <div className="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center mx-4 my-auto max-w-full mt-20">
                     <div className="text-slate-400 mb-2">
                         <PlusCircle size={32} className="mx-auto mb-2 opacity-50" />
@@ -40,9 +41,9 @@ export const EditorCanvas = ({ elements, onSelectElement, selectedId, onDeleteEl
                 </div>
             )}
 
-            {elements.length > 0 && (
+            {safeElements.length > 0 && (
                 <div className={`flex flex-col relative h-full ${viewMode === 'mobile' ? 'pt-14 px-2 pb-10' : ''}`}>
-                    {elements.map((element) => (
+                    {safeElements.map((element) => (
                         <div key={element.id} className="relative group/top">
                             <BlockRenderer
                                 block={element}

@@ -4,34 +4,27 @@ export function useHistory<T>(initialState: T) {
     const [index, setIndex] = useState(0);
     const [history, setHistory] = useState<T[]>([initialState]);
 
-    const state = history[index];
+    // Robust state retrieval: protect against index out of bounds
+    const state = history[index] !== undefined ? history[index] : history[history.length - 1];
 
-    // Update function (replaces setElements)
     const setState = useCallback((newState: T | ((prev: T) => T)) => {
+        // We use the current state from closure, which is fresh due to [history, index] dep
+        const current = history[index];
+        const resolvedState = typeof newState === 'function' ? (newState as (prev: T) => T)(current) : newState;
+
+        // If no change, do nothing (and DO NOT increment index)
+        if (JSON.stringify(current) === JSON.stringify(resolvedState)) {
+            return;
+        }
+
         setHistory((prev) => {
-            const current = prev[index];
-            const resolvedState = typeof newState === 'function' ? (newState as (prev: T) => T)(current) : newState;
-
-            // If no change, do nothing
-            if (JSON.stringify(current) === JSON.stringify(resolvedState)) return prev;
-
-            // Slice history if we are in the middle of undo stack
             const newHistory = prev.slice(0, index + 1);
             newHistory.push(resolvedState);
-
             return newHistory;
         });
 
-        // We set index inside setHistory callback? No, setState logic ensures new history is pushed.
-        // But we MUST update index AFTER history update.
-        // Wait, React state updates are batched. 
-        // If I call setHistory, 'prev' is the old history. The calculation `index + 1` relies on current index.
-        // The implementation provided in the prompt logic `setIndex((prev) => prev + 1);` runs alongside.
-        // However, if I slice locally in setHistory, the new length is `index + 2`.
-        // So new index should be `index + 1`. This is correct.
-
-        setIndex((prevIndex) => prevIndex + 1);
-    }, [index]);
+        setIndex((prev) => prev + 1);
+    }, [history, index]);
 
     const undo = useCallback(() => {
         setIndex((prev) => (prev > 0 ? prev - 1 : prev));
