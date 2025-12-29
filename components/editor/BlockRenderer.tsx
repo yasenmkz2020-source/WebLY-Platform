@@ -1,5 +1,6 @@
 import React from 'react';
 import { useDndContext, useDroppable } from '@dnd-kit/core';
+import * as Icons from 'lucide-react';
 import { VideoElement } from './elements/VideoElement';
 import { ImageElement } from './elements/ImageElement';
 import { TextElement } from './elements/TextElement';
@@ -11,8 +12,14 @@ import { CountdownElement } from './elements/CountdownElement';
 import { FaqElement } from './elements/FaqElement';
 import { ContentBoxElement } from './elements/ContentBoxElement';
 import { HtmlElement } from './elements/HtmlElement';
+import { AudioElement } from './elements/AudioElement';
+import { DividerElement } from './elements/DividerElement';
+import { SocialShareElement } from './elements/SocialShareElement';
+import { IconElement } from './elements/IconElement';
+import { FormInputElement } from './elements/FormInputElement';
 import { FunnelBlock } from '../../types';
 import { FloatingToolbar } from './FloatingToolbar';
+import { CheckCircle2 } from 'lucide-react';
 
 interface BlockRendererProps {
     block: FunnelBlock;
@@ -43,18 +50,14 @@ export const BlockRenderer = ({
     if (typeLower === 'section') ringColor = 'ring-green-500';
     else if (typeLower.includes('row')) ringColor = 'ring-blue-500';
 
-    // Determine if this block handles its own drop logic (Containers)
     const isContainer = ['section', 'row', 'row-1', 'row-2', 'row-3', 'container', 'form-container'].includes(typeLower);
 
-    // Setup Droppable for Leaf Nodes
-    // We use a dummy ID for containers to avoid collision with their internal useDroppable
     const { setNodeRef } = useDroppable({
         id: isContainer ? `wrapper-${block.id}` : block.id,
         disabled: isContainer || !!readOnly,
         data: { type: block.type, isLeaf: !isContainer }
     });
 
-    // Access global DnD context to see if THIS block (by ID) is being hovered
     const { over } = useDndContext();
     const isOver = over?.id === block.id;
 
@@ -76,8 +79,41 @@ export const BlockRenderer = ({
             case 'subheadline':
             case 'paragraph':
             case 'text':
-            case 'list':
                 return <TextElement block={block} />;
+
+            case 'audio':
+                return <AudioElement block={block} />;
+
+            case 'list':
+            case 'bullet-list': {
+                const items = Array.isArray(block.content) ? block.content : (typeof block.content === 'string' ? [block.content] : ['Item 1', 'Item 2', 'Item 3']);
+                const iconName = block.style?.listIcon || 'CheckCircle';
+                // @ts-ignore
+                const ListIcon = Icons[iconName] || Icons.CheckCircle;
+
+                return (
+                    <ul
+                        className="list-none"
+                        style={{
+                            ...block.style,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: block.style?.gap || '8px'
+                        }}
+                    >
+                        {items.map((item: any, i: number) => (
+                            <li key={i} className="flex items-start gap-2">
+                                <span style={{ color: block.style?.iconColor || 'black', marginTop: '4px', flexShrink: 0 }}>
+                                    <ListIcon size={16} />
+                                </span>
+                                <span>
+                                    {typeof item === 'string' ? item : JSON.stringify(item)}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                );
+            }
 
             case 'image':
                 return <ImageElement block={block} />;
@@ -103,11 +139,18 @@ export const BlockRenderer = ({
             case 'row-3':
                 return <RowElement {...commonProps} />;
 
-            // NEW ELEMENTS
             case 'countdown': return <CountdownElement {...contentProps} />;
             case 'faq': return <FaqElement {...contentProps} />;
             case 'content-box': return <ContentBoxElement {...contentProps} />;
             case 'html': return <HtmlElement {...contentProps} />;
+
+            case 'divider': return <DividerElement {...commonProps} />;
+            case 'social': return <SocialShareElement {...commonProps} />;
+            case 'icon': return <IconElement {...commonProps} />;
+
+            case 'input':
+            case 'form-input':
+                return <FormInputElement {...commonProps} />;
 
             default:
                 if (readOnly) return null;
@@ -137,7 +180,6 @@ export const BlockRenderer = ({
          `}
             data-block-id={block.id}
         >
-            {/* Visual Insertion Point Label */}
             {isOver && !readOnly && (
                 <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-blue-500 text-white text-[10px] px-2 py-0.5 rounded-full z-50 pointer-events-none whitespace-nowrap shadow-sm">
                     Insert Here

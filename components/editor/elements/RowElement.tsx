@@ -60,12 +60,21 @@ export const RowElement = ({ block, selectedId, readOnly, onSelectElement, onUpd
         ));
     };
 
+    // Helper for Visibility Classes
+    const getVisibilityClass = () => {
+        let classes = '';
+        if (styles.hideMobile) classes += ' max-md:hidden';
+        if (styles.hideDesktop) classes += ' md:hidden';
+        return classes;
+    };
+
     const bgStyle = styles.backgroundImage
         ? { backgroundImage: `url(${styles.backgroundImage})`, backgroundSize: 'cover', backgroundPosition: 'center' }
         : {};
 
     return (
-        <div className={`w-full flex justify-between gap-4 relative ${!readOnly ? 'my-2 group' : ''}`}
+        <div id={id}
+            className={`w-full flex justify-between gap-4 relative ${!readOnly ? 'my-2 group' : ''} ${getVisibilityClass()}`}
             style={{
                 // Layout
                 paddingTop: styles.paddingTop,

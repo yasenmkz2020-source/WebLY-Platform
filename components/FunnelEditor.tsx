@@ -377,6 +377,40 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         setTimeout(() => setSelectedElementId(newItem.id), 50);
     };
 
+    const [isSaving, setIsSaving] = useState(false);
+
+    const savePage = async () => {
+        setIsSaving(true);
+        try {
+            // 1. Get Page ID from URL (assuming route is /editor/[id])
+            const pageId = window.location.pathname.split('/').pop();
+
+            // 2. Prepare Data
+            const payload = {
+                id: pageId,
+                content: JSON.stringify(elements), // Convert entire page to JSON
+                updatedAt: new Date().toISOString()
+            };
+
+            // 3. Send to API
+            const response = await fetch('/api/pages/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error('Failed to save');
+
+            // 4. Success Feedback
+            alert('تم الحفظ بنجاح! (Saved Successfully)');
+        } catch (error) {
+            console.error(error);
+            alert('حدث خطأ أثناء الحفظ (Error Saving)');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
     const selectedElement = findElementRecursive(elements, selectedElementId || '');
 
     return (
@@ -389,7 +423,8 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
             <div className="flex flex-col h-screen bg-slate-100 text-right font-sans" dir="rtl">
                 <TopNavigation
                     onBack={onBack}
-                    onSave={() => onSave(elements)}
+                    onSave={savePage}
+                    isSaving={isSaving}
                     onUndo={undo}
                     onRedo={redo}
                     canUndo={canUndo}

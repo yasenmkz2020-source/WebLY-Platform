@@ -15,7 +15,6 @@ interface SectionElementProps {
 
 export const SectionElement = ({ block, selectedId, readOnly, onSelectElement, onUpdateElement, onDeleteElement, onDuplicateElement }: SectionElementProps) => {
     const { id, content, style: styles = {} } = block;
-    const isSelected = !!selectedId && id === selectedId;
 
     const { setNodeRef, isOver } = useDroppable({
         id: id,
@@ -23,15 +22,25 @@ export const SectionElement = ({ block, selectedId, readOnly, onSelectElement, o
         data: { type: 'section', accept: ['row-1', 'row-2', 'row-3'] }
     });
 
+    // Helper for Visibility Classes
+    const getVisibilityClass = () => {
+        let classes = '';
+        if (styles.hideMobile) classes += ' max-md:hidden'; // Hide on phone
+        if (styles.hideDesktop) classes += ' md:hidden';    // Hide on PC
+        return classes;
+    };
+
     const bgStyle = styles.backgroundImage
         ? { backgroundImage: `url(${styles.backgroundImage})`, backgroundSize: 'cover', backgroundPosition: 'center' }
         : {};
 
     return (
         <div
+            id={id}
             ref={readOnly ? null : setNodeRef}
             className={`
-                w-full relative transition-all group
+                w-full relative transition-all duration-200 group
+                ${getVisibilityClass()}
                 ${!readOnly ? 'min-h-[150px]' : ''}
                 ${!readOnly && isOver ? 'bg-green-50/50' : ''} 
             `}

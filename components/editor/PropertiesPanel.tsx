@@ -1,13 +1,17 @@
 import React, { useMemo } from 'react';
 import { FunnelBlock, FunnelRow, FunnelSection } from '../../types';
-import { ArrowRight, Box, Type, MousePointerClick, Image as ImageIcon, Video, Columns, Layout, Trash2, Clock, HelpCircle, BoxSelect, Code, LayoutGrid, Palette, Square } from 'lucide-react';
+import { ArrowRight, Box, Type, MousePointerClick, Image as ImageIcon, Video, Columns, Layout, Trash2, Clock, HelpCircle, BoxSelect, Code, LayoutGrid, Palette, Square, Monitor, Music, Minus, Share2, Star } from 'lucide-react';
 import { CommonSettings } from './settings/CommonSettings';
 import { ButtonSettings } from './settings/ButtonSettings';
 import { MediaSettings } from './settings/MediaSettings';
 import { FormSettings } from './settings/FormSettings';
 import { SpacingControl } from './settings/SpacingControl';
-import { BackgroundControl } from './settings/BackgroundControl';
+import { ShadowControl } from './settings/ShadowControl';
+import { VisibilityControl } from './settings/VisibilityControl';
 import { BorderControl } from './settings/BorderControl';
+import { TypographyControl } from './settings/TypographyControl';
+import { ActionControl } from './settings/ActionControl';
+import { IconPicker } from './settings/IconPicker';
 
 interface PropertiesPanelProps {
     element: FunnelBlock | FunnelRow | FunnelSection;
@@ -18,6 +22,12 @@ interface PropertiesPanelProps {
 }
 
 export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, elementType, onUpdate, onClose, onDelete }) => {
+    const block = element as any;
+    let normalizedType = block.type?.toLowerCase() || '';
+    if (elementType === 'section') normalizedType = 'section';
+    else if (elementType === 'row' || normalizedType.startsWith('row')) normalizedType = 'row';
+
+    const isFullyControlled = ['section', 'row', 'headline', 'subheadline', 'paragraph', 'text', 'button', 'bullet-list', 'list', 'audio', 'divider', 'social', 'icon', 'image', 'video', 'countdown', 'faq', 'content-box', 'html'].includes(normalizedType);
 
     const handleUpdate = (path: string | object, value?: any) => {
         if (typeof path === 'object') {
@@ -42,9 +52,6 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
         if (elementType === 'section') return { label: 'خصائص القسم', icon: <Layout size={16} />, sub: 'تعديل القسم' };
         if (elementType === 'row') return { label: 'خصائص الصف', icon: <Columns size={16} />, sub: 'تعديل الصف' };
 
-        const block = element as FunnelBlock;
-        const normalizedType = block.type?.toLowerCase() || '';
-
         if (!block.type) return { label: 'غير معروف', icon: <Box size={16} />, sub: 'Unknown' };
 
         switch (normalizedType) {
@@ -55,7 +62,15 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
             case 'button': return { label: 'خصائص الزر', icon: <MousePointerClick size={16} />, sub: 'Button Element' };
             case 'image': return { label: 'خصائص الصورة', icon: <ImageIcon size={16} />, sub: 'Image Element' };
             case 'video': return { label: 'خصائص الفيديو', icon: <Video size={16} />, sub: 'Video Element' };
+            case 'audio': return { label: 'خصائص الصوت', icon: <Music size={16} />, sub: 'Audio Element' };
             case 'input': return { label: 'خصائص الحقل', icon: <Type size={16} />, sub: 'Form Input' };
+            case 'bullet-list':
+            case 'list':
+                return { label: 'قائمة نقطية', icon: <BoxSelect size={16} />, sub: 'List Element' };
+            case 'divider': return { label: 'فاصل', icon: <Minus size={16} />, sub: 'Divider Element' };
+            case 'social': return { label: 'مشاركة', icon: <Share2 size={16} />, sub: 'Social Share' };
+            case 'icon': return { label: 'أيقونة', icon: <Star size={16} />, sub: 'Icon Element' };
+
             case 'form-container': return { label: 'نموذج', icon: <Box size={16} />, sub: 'Form Container' };
             case 'countdown': return { label: 'عداد تنازلي', icon: <Clock size={16} />, sub: 'Countdown Timer' };
             case 'faq': return { label: 'أسئلة شائعة', icon: <HelpCircle size={16} />, sub: 'FAQ List' };
@@ -63,167 +78,535 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
             case 'html': return { label: 'كود HTML', icon: <Code size={16} />, sub: 'Raw HTML' };
             default: return { label: 'خصائص العنصر', icon: <Box size={16} />, sub: `${block.type} Element` };
         }
-    }, [element, elementType]);
+    }, [block.type, elementType, normalizedType]);
 
     const renderSpecificSettings = () => {
-        const block = element as any;
-        let normalizedType = block.type?.toLowerCase() || '';
-
-        if (elementType === 'section') normalizedType = 'section';
-        else if (elementType === 'row' || normalizedType.startsWith('row')) normalizedType = 'row';
-
         const updateElement = (id: string, updates: any) => onUpdate(updates);
 
-        // Setup for Section/Row Settings
         const styles = block.style || {};
         const updateStyles = (newStyles: any) => onUpdate({ style: { ...styles, ...newStyles } });
 
         switch (normalizedType) {
+            // 🔊 AUDIO SETTINGS
+            case 'audio':
+                const audioSrc = block.content?.src || (typeof block.content === 'string' ? block.content : '');
+                return (
+                    <div className='flex flex-col gap-6 px-1 pb-10 animate-in fade-in slide-in-from-top-2 duration-300'>
+                        {/* 1. Audio File Source */}
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800 flex items-center gap-2'>
+                                <Music size={16} className='text-purple-600' /> ملف الصوت (Audio Source)
+                            </h4>
+                            <label className='text-[10px] uppercase font-bold text-slate-500 mb-2 block'>Audio URL</label>
+                            <textarea
+                                placeholder='https://example.com/audio.mp3'
+                                value={audioSrc}
+                                onChange={(e) => updateElement(block.id, { content: { ...(typeof block.content === 'object' ? block.content : {}), src: e.target.value } })}
+                                className='w-full border rounded p-2 text-xs bg-slate-50 focus:bg-white transition dir-ltr font-mono'
+                                rows={2}
+                            />
+                            <p className='text-[10px] text-slate-400 mt-2'>
+                                * Supports MP3, WAV. Paste a direct link.
+                            </p>
+                        </div>
+
+                        <CommonSettings styles={styles} onChange={updateStyles} />
+                    </div>
+                );
+
+            // ➖ DIVIDER SETTINGS
+            case 'divider':
+                return (
+                    <div className='flex flex-col gap-6 px-1 pb-10 animate-in fade-in slide-in-from-top-2 duration-300'>
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800 flex items-center gap-2'>
+                                <Minus size={16} className='text-purple-600' /> الخط (Line Style)
+                            </h4>
+                            {/* Color */}
+                            <div className='flex items-center justify-between bg-slate-50 p-2 rounded mb-2'>
+                                <span className='text-xs font-bold text-slate-500'>Color</span>
+                                <input type='color' value={styles.color || '#e2e8f0'}
+                                    onChange={(e) => updateStyles({ color: e.target.value })}
+                                    className='w-6 h-6 rounded cursor-pointer border-none bg-transparent' />
+                            </div>
+                            {/* Thickness */}
+                            <div className='mb-2'>
+                                <label className='text-[10px] text-slate-500 font-bold block mb-1'>Thickness (سمك)</label>
+                                <input type='range' min='1' max='10' className='w-full accent-purple-600'
+                                    value={parseInt(styles.thickness) || 2}
+                                    onChange={(e) => updateStyles({ thickness: e.target.value + 'px' })} />
+                            </div>
+                            {/* Width % */}
+                            <div>
+                                <label className='text-[10px] text-slate-500 font-bold block mb-1'>Width (العرض)</label>
+                                <input type='range' min='10' max='100' className='w-full accent-purple-600'
+                                    value={parseInt(styles.width) || 100}
+                                    onChange={(e) => updateStyles({ width: e.target.value + '%' })} />
+                            </div>
+                        </div>
+
+                        <CommonSettings styles={styles} onChange={updateStyles} />
+                    </div>
+                );
+
+            // 📢 SOCIAL SHARE SETTINGS
+            case 'social':
+                return (
+                    <div className='flex flex-col gap-6 px-1 pb-10 animate-in fade-in slide-in-from-top-2 duration-300'>
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800 flex items-center gap-2'>
+                                <Share2 size={16} className='text-purple-600' /> منصة المشاركة (Platform)
+                            </h4>
+
+                            <div className="mb-3">
+                                <select
+                                    value={block.content?.platform || 'facebook'}
+                                    onChange={(e) => updateElement(block.id, { content: { ...block.content, platform: e.target.value } })}
+                                    className='w-full border rounded p-2 text-xs mb-3 bg-white focus:ring-1 focus:ring-purple-500'
+                                >
+                                    <option value='facebook'>Facebook</option>
+                                    <option value='x'>X (Twitter)</option>
+                                    <option value='instagram'>Instagram</option>
+                                    <option value='whatsapp'>WhatsApp</option>
+                                    <option value='messenger'>Messenger</option>
+                                    <option value='linkedin'>LinkedIn</option>
+                                    <option value='email'>Email</option>
+                                </select>
+
+                                <label className='text-[10px] uppercase font-bold text-slate-500 mb-1 block'>Button Label</label>
+                                <input type='text' value={block.content?.label || 'Share'}
+                                    onChange={(e) => updateElement(block.id, { content: { ...block.content, label: e.target.value } })}
+                                    className='w-full border rounded p-2 text-xs'
+                                    placeholder='e.g. Share on X'
+                                />
+                            </div>
+
+                            <div className="flex items-center justify-between mb-3 border p-2 rounded">
+                                <span className="text-xs font-bold text-slate-600">Full Width</span>
+                                <input
+                                    type="checkbox"
+                                    checked={styles.width === '100%'}
+                                    onChange={(e) => updateStyles({ width: e.target.checked ? '100%' : 'auto' })}
+                                />
+                            </div>
+
+                            <div className='flex items-center justify-between bg-slate-50 p-2 rounded mb-2'>
+                                <span className='text-xs font-bold text-slate-500'>Button Color</span>
+                                <input type='color' value={styles.backgroundColor || '#1877F2'}
+                                    onChange={(e) => updateStyles({ backgroundColor: e.target.value })}
+                                    className='w-6 h-6 rounded cursor-pointer border-none bg-transparent' />
+                            </div>
+                        </div>
+
+                        <CommonSettings styles={styles} onChange={updateStyles} />
+                    </div>
+                );
+
+            // ⭐ ICON SETTINGS
+            case 'icon':
+                return (
+                    <div className='flex flex-col gap-6 px-1 pb-10 animate-in fade-in slide-in-from-top-2 duration-300'>
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800 flex items-center gap-2'>
+                                <Star size={16} className='text-purple-600' /> إعدادات الأيقونة
+                            </h4>
+
+                            {/* 🟢 NEW: Icon Picker */}
+                            <div className="mb-3">
+                                <label className='text-[10px] uppercase font-bold text-slate-500 mb-1 block'>Icon Name</label>
+                                <IconPicker
+                                    value={block.content?.icon || 'Star'}
+                                    onChange={(val: string) => updateElement(block.id, { content: { ...block.content, icon: val } })}
+                                />
+                            </div>
+
+                            <div className='grid grid-cols-2 gap-2 mt-2'>
+                                <div>
+                                    <label className='text-[10px] text-slate-500 font-bold block mb-1'>Size (px)</label>
+                                    <input type='number' value={parseInt(styles.fontSize) || 48}
+                                        onChange={(e) => updateStyles({ fontSize: e.target.value + 'px' })}
+                                        className='w-full border rounded p-1.5 text-xs' />
+                                </div>
+                                <div>
+                                    <label className='text-[10px] text-slate-500 font-bold block mb-1'>Color</label>
+                                    <div className='flex items-center justify-end border rounded p-1'>
+                                        <input type='color' value={styles.color || '#F59E0B'}
+                                            onChange={(e) => updateStyles({ color: e.target.value })}
+                                            className='w-8 h-8 rounded border-none cursor-pointer bg-transparent' />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <CommonSettings styles={styles} onChange={updateStyles} />
+                    </div>
+                );
+
+            // 📋 LIST SETTINGS
+            case 'list':
+            case 'bullet-list': {
+                const items = Array.isArray(block.content) ? block.content : ['Item 1', 'Item 2', 'Item 3'];
+
+                const updateListItem = (idx: number, val: string) => {
+                    const newItems = [...items];
+                    newItems[idx] = val;
+                    updateElement(block.id, { content: newItems });
+                };
+                const addListItem = () => updateElement(block.id, { content: [...items, 'New Item'] });
+                const removeListItem = (idx: number) => {
+                    const newItems = items.filter((_: any, i: number) => i !== idx);
+                    updateElement(block.id, { content: newItems });
+                };
+
+                return (
+                    <div className='flex flex-col gap-6 px-1 pb-10 animate-in fade-in slide-in-from-top-2 duration-300'>
+                        {/* LIST ITEMS MANAGER */}
+                        <div className='border-b border-slate-100 pb-4'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800 flex items-center gap-2'>
+                                <BoxSelect size={16} className="text-purple-600" /> القائمة (List Items)
+                            </h4>
+                            <div className='flex flex-col gap-2'>
+                                {items.map((item: string, i: number) => (
+                                    <div key={i} className='flex items-center gap-2'>
+                                        <span className='text-xs font-bold text-slate-400 w-4'>{i + 1}.</span>
+                                        <input
+                                            type='text'
+                                            value={item}
+                                            onChange={(e) => updateListItem(i, e.target.value)}
+                                            className='flex-1 border rounded p-1.5 text-xs focus:ring-1 focus:ring-purple-500 outline-none'
+                                        />
+                                        <button onClick={() => removeListItem(i)} className='text-slate-400 hover:text-red-500 transition-colors'>
+                                            <Trash2 size={14} />
+                                        </button>
+                                    </div>
+                                ))}
+                                <button onClick={addListItem} className='mt-2 flex items-center justify-center gap-2 text-xs font-bold text-purple-600 bg-purple-50 p-2 rounded hover:bg-purple-100 transition'>
+                                    + إضافة عنصر
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* LIST STYLING */}
+                        <div className='border-b border-slate-100 pb-4'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800 flex items-center gap-2'>
+                                <Palette size={16} className="text-purple-600" /> التنسيق (Styling)
+                            </h4>
+
+                            {/* 🟢 NEW: Icon Picker for Bullets */}
+                            <div className='mb-3'>
+                                <label className='text-[10px] text-slate-500 font-bold block mb-1'>Bullet Icon</label>
+                                <IconPicker
+                                    value={styles.listIcon || 'CheckCircle'}
+                                    onChange={(val: string) => updateStyles({ listIcon: val })}
+                                />
+                            </div>
+
+                            {/* Icon Color */}
+                            <div className='flex items-center justify-between mb-2'>
+                                <span className='text-xs font-bold text-slate-500'>Icon Color</span>
+                                <input type='color' value={styles.iconColor || '#000000'}
+                                    onChange={(e) => updateStyles({ iconColor: e.target.value })}
+                                    className='w-6 h-6 rounded cursor-pointer border-none bg-transparent' />
+                            </div>
+
+                            {/* Typography */}
+                            <TypographyControl styles={styles} onChange={updateStyles} />
+                        </div>
+
+                        <CommonSettings styles={styles} onChange={updateStyles} />
+                    </div>
+                );
+            }
+
             case 'section':
             case 'row':
+                // Section and Row keep their custom layout settings as they are distinct (Padding, Background, etc.)
                 return (
-                    <div className='flex flex-col gap-6 animate-in fade-in slide-in-from-top-2 duration-300'>
-                        {/* 1. LAYOUT (Spacing) */}
-                        <div className='border-b border-slate-100 pb-4'>
-                            <h4 className='font-bold text-sm mb-3 flex items-center gap-2 text-slate-800'>
-                                <LayoutGrid size={16} className="text-purple-600" /> الأبعاد (Layout)
+                    <div className='flex flex-col gap-6 px-1 pb-10 animate-in fade-in slide-in-from-top-2 duration-300'>
+                        {/* 1. LAYOUT SECTION */}
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 flex items-center gap-2 text-slate-800'>
+                                <LayoutGrid size={16} className='text-purple-600' /> التخطيط (Layout)
                             </h4>
-                            <SpacingControl
-                                label='الهوامش الداخلية (Padding)'
-                                values={styles}
-                                prefix="padding"
-                                onChange={(key: string, val: string) => updateStyles({ [key]: val })}
-                            />
-                            <div className='h-4' />
-                            <SpacingControl
-                                label='الهوامش الخارجية (Margin)'
-                                values={styles}
-                                prefix="margin"
-                                onChange={(key: string, val: string) => updateStyles({ [key]: val })}
-                            />
+                            <div className='flex flex-col gap-4'>
+                                <SpacingControl
+                                    label='Padding (داخلي)'
+                                    values={styles}
+                                    prefix="padding"
+                                    onChange={updateStyles}
+                                />
+                                <SpacingControl
+                                    label='Margin (خارجي)'
+                                    values={styles}
+                                    prefix="margin"
+                                    onChange={updateStyles}
+                                />
+                            </div>
                         </div>
 
-                        {/* 2. DECORATION (Background) */}
-                        <div className='border-b border-slate-100 pb-4'>
-                            <h4 className='font-bold text-sm mb-3 flex items-center gap-2 text-slate-800'>
-                                <Palette size={16} className="text-pink-600" /> الخلفية (Background)
+                        {/* 2. BACKGROUND SECTION */}
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 flex items-center gap-2 text-slate-800'>
+                                <Palette size={16} className='text-purple-600' /> الخلفية (Background)
                             </h4>
-                            <BackgroundControl
-                                style={styles}
-                                onChange={(key: string, val: string) => updateStyles({ [key]: val })}
-                            />
+                            <div className='flex flex-col gap-3'>
+                                <div className='flex items-center justify-between bg-slate-50 p-2 rounded border'>
+                                    <span className='text-xs font-bold text-slate-600'>Color</span>
+                                    <div className='flex items-center gap-2'>
+                                        <span className='text-[10px] text-slate-400'>{styles.backgroundColor || 'None'}</span>
+                                        <input type='color' value={styles.backgroundColor || '#ffffff'}
+                                            onChange={(e) => updateStyles({ backgroundColor: e.target.value })}
+                                            className='w-6 h-6 rounded cursor-pointer border-none bg-transparent' />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className='text-[10px] font-bold text-slate-500 mb-1 block'>Image URL</label>
+                                    <input type='text' placeholder='https://...'
+                                        className='w-full border rounded p-2 text-xs bg-slate-50 focus:bg-white transition'
+                                        value={styles.backgroundImage || ''}
+                                        onChange={(e) => updateStyles({ backgroundImage: e.target.value })} />
+                                </div>
+                            </div>
                         </div>
 
-                        {/* 3. BORDERS & SHADOWS */}
-                        <div className='border-b border-slate-100 pb-4'>
-                            <h4 className='font-bold text-sm mb-3 flex items-center gap-2 text-slate-800'>
-                                <Square size={16} className="text-blue-600" /> الحدود (Borders)
+                        {/* 3. DECORATION & 4. VISIBILITY */}
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 flex items-center gap-2 text-slate-800'>
+                                <Square size={16} className='text-purple-600' /> الحدود والظلال (Decor)
                             </h4>
-                            <BorderControl
-                                style={styles}
-                                onChange={(key: string, val: string) => updateStyles({ [key]: val })}
-                            />
+                            <BorderControl styles={styles} onChange={updateStyles} />
+                            <div className='h-4'></div>
+                            <ShadowControl value={styles.boxShadow} onChange={(val: string) => updateStyles({ boxShadow: val })} />
+                        </div>
+                        <div>
+                            <h4 className='font-bold text-sm mb-4 flex items-center gap-2 text-slate-800'>
+                                <Monitor size={16} className='text-purple-600' /> الظهور (Visibility)
+                            </h4>
+                            <VisibilityControl
+                                values={{ hideDesktop: styles.hideDesktop, hideMobile: styles.hideMobile }}
+                                onChange={updateStyles} />
                         </div>
                     </div>
                 );
 
-            // GROUP ALL TEXT TYPES
+            // 🅰️ TEXT ELEMENTS
             case 'headline':
             case 'subheadline':
             case 'paragraph':
             case 'text':
-            case 'bullet-list':
                 return (
-                    <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                        {/* Content Input */}
-                        <div>
-                            <label className="text-xs font-bold text-slate-500 mb-1 block">المحتوى</label>
+                    <div className='flex flex-col gap-6 px-1 pb-10'>
+                        <div className='border-b border-slate-100 pb-5'>
+                            <label className='text-[10px] uppercase font-bold text-slate-500 mb-2 block'>
+                                المحتوى (Content)
+                            </label>
                             <textarea
-                                value={typeof block.content === 'string' ? block.content : (block.content as any)?.text || ''}
-                                onChange={(e) => onUpdate({ content: e.target.value })}
-                                className="w-full p-3 border border-slate-200 rounded-lg text-sm outline-none focus:border-purple-500 transition-all min-h-[100px] bg-slate-50 focus:bg-white resize-y"
-                                placeholder="اكتب شيئاً..."
-                                dir="auto"
+                                // 🟢 FIX: Force content to be a string. If it's an object, use empty string.
+                                value={typeof block.content === 'string' ? block.content : ''}
+                                onChange={(e) => {
+                                    // 🟢 FIX: Direct update for text elements
+                                    updateElement(block.id, { content: e.target.value });
+                                }}
+                                className='w-full border rounded p-2 text-sm min-h-[120px] focus:ring-2 focus:ring-purple-500 outline-none transition'
+                                placeholder="Type your text here..."
                             />
                         </div>
 
-                        {/* ALIGNMENT */}
-                        <div>
-                            <label className="text-xs font-bold text-slate-500 mb-1 block">المحاذاة (Alignment)</label>
-                            <div className="flex bg-slate-100 p-1 rounded-md">
-                                {['left', 'center', 'right'].map((align) => (
-                                    <button
-                                        key={align}
-                                        onClick={() => onUpdate({ style: { ...block.style, textAlign: align } })}
-                                        className={`flex-1 py-1 rounded text-sm transition ${block.style?.textAlign === align ? 'bg-white shadow text-purple-600 font-bold' : 'text-slate-500 hover:text-slate-700'}`}
-                                    >
-                                        {align === 'right' ? 'يمين' : align === 'center' ? 'وسط' : 'يسار'}
-                                    </button>
-                                ))}
-                            </div>
+                        {/* Typography & Common Settings */}
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800'>الخط (Typography)</h4>
+                            <TypographyControl styles={styles} onChange={updateStyles} />
                         </div>
-
-                        {/* FONT COLORS & SIZE */}
-                        <div className="grid grid-cols-2 gap-3 mt-2">
-                            <div>
-                                <label className="text-xs text-slate-500 mb-1 block">اللون</label>
-                                <div className="flex items-center gap-2 border rounded p-1">
-                                    <input
-                                        type="color"
-                                        value={block.style?.color || '#000000'}
-                                        onChange={(e) => onUpdate({ style: { ...block.style, color: e.target.value } })}
-                                        className="w-8 h-8 rounded cursor-pointer border-none bg-transparent p-0"
-                                    />
-                                    <span className="text-xs text-slate-400 font-mono dir-ltr">{block.style?.color || '#000'}</span>
-                                </div>
-                            </div>
-                            <div>
-                                <label className="text-xs text-slate-500 mb-1 block">الحجم (px)</label>
-                                <input
-                                    type="number"
-                                    value={parseInt(block.style?.fontSize?.toString().replace('px', '') || '16')}
-                                    onChange={(e) => onUpdate({ style: { ...block.style, fontSize: `${e.target.value}px` } })}
-                                    className="w-full p-2 border rounded text-sm"
-                                />
-                            </div>
-                        </div>
+                        <CommonSettings styles={styles} onChange={updateStyles} />
                     </div>
                 );
 
+            // 🔘 BUTTON SETTINGS
             case 'button':
-                return <ButtonSettings block={block} updateBlock={handleUpdate} />;
+                return (
+                    <div className='flex flex-col gap-6 px-1 pb-10'>
+
+                        {/* 🟢 NEW: Button Label Input */}
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800'>نص الزر (Button Label)</h4>
+                            <input
+                                type='text'
+                                // 🟢 FIX: Access content.text safely
+                                value={block.content?.text || 'Click Me'}
+                                onChange={(e) => updateElement(block.id, {
+                                    content: { ...block.content, text: e.target.value }
+                                })}
+                                className='w-full border rounded p-2 text-sm font-bold focus:ring-2 focus:ring-purple-500 outline-none'
+                                placeholder="e.g. Subscribe Now"
+                            />
+                        </div>
+
+                        {/* Action Settings (URL/Submit) */}
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800'>الإجراء (Action)</h4>
+                            <ActionControl element={block} onChange={updateElement} />
+                        </div>
+
+                        {/* Typography (for the button text) */}
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800'>الخط (Typography)</h4>
+                            <TypographyControl styles={styles} onChange={updateStyles} />
+                        </div>
+
+                        {/* Design (Color, Border, Shadow) */}
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800'>المظهر (Design)</h4>
+                            <div className='flex items-center justify-between bg-slate-50 p-2 rounded mb-2'>
+                                <span className='text-xs font-bold text-slate-600'>Button Color</span>
+                                <input type='color' value={styles.backgroundColor || '#7e22ce'}
+                                    onChange={(e) => updateStyles({ backgroundColor: e.target.value })}
+                                    className='w-6 h-6 rounded border-none cursor-pointer' />
+                            </div>
+                        </div>
+
+                        <CommonSettings styles={styles} onChange={updateStyles} />
+                    </div>
+                );
+
             case 'image':
             case 'video':
-                return <MediaSettings block={block} updateBlock={handleUpdate} />;
+                return (
+                    <div className='flex flex-col gap-6 px-1 pb-10 animate-in fade-in slide-in-from-top-2 duration-300'>
+                        <MediaSettings block={block} updateBlock={handleUpdate} />
+                        <CommonSettings styles={styles} onChange={updateStyles} />
+                    </div>
+                );
+
             case 'input':
+            case 'form-input':
+                return (
+                    <div className='flex flex-col gap-6 px-1 pb-10 animate-in fade-in slide-in-from-top-2 duration-300'>
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800 flex items-center gap-2'>
+                                <Type size={16} className='text-purple-600' /> إعدادات الحقل (Field Settings)
+                            </h4>
+
+                            {/* Input Type */}
+                            <div className='mb-3'>
+                                <label className='text-[10px] font-bold text-slate-500 mb-1 block'>Input Type</label>
+                                <select
+                                    value={block.content?.type || 'text'}
+                                    onChange={(e) => updateElement(block.id, { content: { ...block.content, type: e.target.value } })}
+                                    className='w-full border rounded p-2 text-xs bg-white focus:ring-1 focus:ring-purple-500'
+                                >
+                                    <option value='text'>Custom Text</option>
+                                    <option value='email'>Email Address</option>
+                                    <option value='name'>First Name</option>
+                                    <option value='phone'>Phone Number</option>
+                                    <option value='password'>Password</option>
+                                    <option value='number'>Number</option>
+                                </select>
+                            </div>
+
+                            {/* Placeholder */}
+                            <div className='mb-3'>
+                                <label className='text-[10px] font-bold text-slate-500 mb-1 block'>Placeholder Text</label>
+                                <input
+                                    type='text'
+                                    value={block.content?.placeholder || ''}
+                                    onChange={(e) => updateElement(block.id, { content: { ...block.content, placeholder: e.target.value } })}
+                                    className='w-full border rounded p-2 text-xs'
+                                    placeholder='e.g. Enter your email...'
+                                />
+                            </div>
+
+                            {/* Required Toggle */}
+                            <label className='flex items-center gap-2 cursor-pointer bg-slate-50 p-2 rounded hover:bg-slate-100 transition'>
+                                <input
+                                    type='checkbox'
+                                    checked={block.content?.required || false}
+                                    onChange={(e) => updateElement(block.id, { content: { ...block.content, required: e.target.checked } })}
+                                    className='accent-purple-600 rounded w-4 h-4'
+                                />
+                                <span className='text-xs font-bold text-slate-700'>Required Field (مطلوب)</span>
+                            </label>
+                        </div>
+
+                        {/* Typography */}
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800 flex items-center gap-2'>
+                                <Type size={16} className='text-purple-600' /> الخط (Text Style)
+                            </h4>
+                            <TypographyControl styles={styles} onChange={updateStyles} />
+                        </div>
+
+                        {/* Design (Background) */}
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800 flex items-center gap-2'>
+                                <Palette size={16} className='text-purple-600' /> المظهر (Appearance)
+                            </h4>
+                            <div className='flex items-center justify-between bg-slate-50 p-2 rounded mb-2'>
+                                <span className='text-xs font-bold text-slate-600'>Background</span>
+                                <input type='color' value={styles.backgroundColor || '#ffffff'}
+                                    onChange={(e) => updateStyles({ backgroundColor: e.target.value })}
+                                    className='w-6 h-6 rounded border-none cursor-pointer bg-transparent' />
+                            </div>
+                        </div>
+
+                        <CommonSettings styles={styles} onChange={updateStyles} />
+                    </div>
+                );
+
             case 'textarea':
             case 'select':
             case 'checkbox':
             case 'radio':
             case 'form':
-                return <FormSettings block={block} updateBlock={handleUpdate} />;
-            case 'form-container':
-                return <div className="p-4 text-xs text-gray-500">حاوية النموذج (إعدادات قريباً)</div>;
-
-            // 1. COUNTDOWN SETTINGS
-            case 'countdown':
                 return (
-                    <div className='flex flex-col gap-3'>
-                        <label className='font-bold text-xs text-slate-500'>تاريخ الانتهاء (End Date)</label>
-                        <input
-                            type='datetime-local'
-                            value={(block.content as any)?.date || ''}
-                            onChange={(e) => updateElement(block.id, { content: { ...(block.content as any), date: e.target.value } })}
-                            className='border p-2 rounded bg-white w-full text-xs'
-                        />
-                        <p className='text-[10px] text-slate-400'>The timer will count down to this date.</p>
+                    <div className='flex flex-col gap-6 px-1 pb-10 animate-in fade-in slide-in-from-top-2 duration-300'>
+                        <FormSettings block={block} updateBlock={handleUpdate} />
+                        <CommonSettings styles={styles} onChange={updateStyles} />
                     </div>
                 );
 
-            // 2. CONTENT BOX SETTINGS
+            case 'form-container':
+                return <div className="p-4 text-xs text-gray-500">حاوية النموذج (إعدادات قريباً)</div>;
+
+            // ⏳ COUNTDOWN
+            case 'countdown':
+                return (
+                    <div className='flex flex-col gap-6 px-1 pb-10 animate-in fade-in slide-in-from-top-2 duration-300'>
+                        {/* 🟢 TOP: Core Settings (Date) */}
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800 flex items-center gap-2'>
+                                <Clock size={16} className='text-purple-600' /> تاريخ الانتهاء (End Date)
+                            </h4>
+                            <input
+                                type='datetime-local'
+                                value={(block.content as any)?.date || ''}
+                                onChange={(e) => updateElement(block.id, { content: { ...(block.content as any), date: e.target.value } })}
+                                className='w-full border rounded p-2 text-xs bg-slate-50 focus:bg-white transition dir-ltr'
+                            />
+                            <p className='text-[10px] text-slate-400 mt-2'>The timer will count down to this date.</p>
+                        </div>
+
+                        {/* 🟢 BOTTOM: Generic Settings */}
+                        <div className='border-b border-slate-100 pb-5'>
+                            <h4 className='font-bold text-sm mb-4 text-slate-800 flex items-center gap-2'>
+                                <Palette size={16} className='text-purple-600' /> التصميم (Design)
+                            </h4>
+                            <div className='flex items-center justify-between bg-slate-50 p-2 rounded mb-2'>
+                                <span className='text-xs font-bold text-slate-500'>Label Color</span>
+                                <input type='color' value={styles.color || '#ffffff'} onChange={(e) => updateStyles({ color: e.target.value })} className='w-6 h-6 rounded cursor-pointer border-none bg-transparent' />
+                            </div>
+                            <div className='flex items-center justify-between bg-slate-50 p-2 rounded'>
+                                <span className='text-xs font-bold text-slate-500'>Box Color</span>
+                                <input type='color' value={styles.backgroundColor || '#7e22ce'} onChange={(e) => updateStyles({ backgroundColor: e.target.value })} className='w-6 h-6 rounded cursor-pointer border-none bg-transparent' />
+                            </div>
+                        </div>
+
+                        <CommonSettings styles={styles} onChange={updateStyles} />
+                    </div>
+                );
+
             case 'content-box':
                 return (
-                    <div className='flex flex-col gap-3'>
+                    <div className='flex flex-col gap-3 px-1 pb-10'>
                         <div>
                             <label className='font-bold text-xs text-slate-500 block mb-1'>العنوان (Title)</label>
                             <input
@@ -244,13 +627,13 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                         <div className='bg-yellow-50 p-2 text-xs text-yellow-700 rounded'>
                             Tip: Useful for guarantees or highlights.
                         </div>
+                        <CommonSettings styles={styles} onChange={updateStyles} />
                     </div>
                 );
 
-            // 3. HTML SETTINGS
             case 'html':
                 return (
-                    <div className='flex flex-col gap-3'>
+                    <div className='flex flex-col gap-3 px-1 pb-10'>
                         <div>
                             <label className='font-bold text-xs text-slate-500 block mb-1'>كود HTML (Code)</label>
                             <textarea
@@ -261,59 +644,35 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                             />
                         </div>
                         <p className='text-[10px] text-red-500'>Warning: Invalid HTML can break the layout.</p>
+                        <CommonSettings styles={styles} onChange={updateStyles} />
                     </div>
                 );
 
-            // 4. FAQ SETTINGS
-            case 'faq':
+            case 'faq': {
                 const items = Array.isArray(block.content) ? block.content : [{ q: 'Question?', a: 'Answer' }];
-
-                const updateItem = (index: number, key: string, val: string) => {
+                const updateFaq = (idx: number, key: string, val: string) => {
                     const newItems = [...items];
-                    newItems[index] = { ...newItems[index], [key]: val };
+                    newItems[idx] = { ...newItems[idx], [key]: val };
                     updateElement(block.id, { content: newItems });
                 };
-
-                const addItem = () => {
-                    updateElement(block.id, { content: [...items, { q: 'New Question', a: 'New Answer' }] });
-                };
-
-                const removeItem = (index: number) => {
-                    const newItems = items.filter((_: any, i: number) => i !== index);
-                    updateElement(block.id, { content: newItems });
-                };
+                const addFaq = () => updateElement(block.id, { content: [...items, { q: 'New Q', a: 'New A' }] });
+                const removeFaq = (idx: number) => updateElement(block.id, { content: items.filter((_: any, i: number) => i !== idx) });
 
                 return (
-                    <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-4 px-1 pb-10">
                         <label className='font-bold text-xs text-slate-500'>الأسئلة والأجوبة</label>
                         {items.map((item: any, i: number) => (
                             <div key={i} className="flex flex-col gap-2 p-3 border rounded bg-slate-50 relative group">
-                                <button
-                                    onClick={() => removeItem(i)}
-                                    className="absolute top-2 left-2 text-slate-400 hover:text-red-500"
-                                    title="Remove Question"
-                                >
-                                    <Trash2 size={14} />
-                                </button>
-                                <input
-                                    value={item.q}
-                                    onChange={(e) => updateItem(i, 'q', e.target.value)}
-                                    className="border p-1.5 rounded text-sm w-full font-bold"
-                                    placeholder="Question"
-                                />
-                                <textarea
-                                    value={item.a}
-                                    onChange={(e) => updateItem(i, 'a', e.target.value)}
-                                    className="border p-1.5 rounded text-sm w-full h-16"
-                                    placeholder="Answer"
-                                />
+                                <button onClick={() => removeFaq(i)} className="absolute top-2 left-2 text-slate-400 hover:text-red-500"><Trash2 size={14} /></button>
+                                <input value={item.q} onChange={(e) => updateFaq(i, 'q', e.target.value)} className="border p-1.5 rounded text-sm w-full font-bold" />
+                                <textarea value={item.a} onChange={(e) => updateFaq(i, 'a', e.target.value)} className="border p-1.5 rounded text-sm w-full h-16" />
                             </div>
                         ))}
-                        <button onClick={addItem} className="w-full py-2 bg-purple-100 text-purple-700 font-bold rounded text-sm hover:bg-purple-200">
-                            + سؤال جديد
-                        </button>
+                        <button onClick={addFaq} className="w-full py-2 bg-purple-100 text-purple-700 font-bold rounded text-sm">+ سؤال جديد</button>
+                        <CommonSettings styles={styles} onChange={updateStyles} />
                     </div>
                 );
+            }
 
             default:
                 return null;
@@ -346,13 +705,14 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
 
             {/* Scrollable Content */}
             <div className="flex-1 overflow-y-auto p-5 custom-scrollbar pb-20">
-                {(elementType === 'section' || elementType === 'row') ? (
+                {isFullyControlled ? (
                     renderSpecificSettings()
                 ) : (
                     <>
+                        {/* Fallback for unknown elements */}
                         <CommonSettings
-                            block={element as FunnelBlock}
-                            updateBlock={handleUpdate}
+                            styles={block.style || {}}
+                            onChange={(s: any) => handleUpdate({ style: { ...block.style, ...s } })}
                         />
                         <div className="my-6 border-t border-slate-100"></div>
                         {renderSpecificSettings()}

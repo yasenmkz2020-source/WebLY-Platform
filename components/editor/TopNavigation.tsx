@@ -1,9 +1,10 @@
 import React from 'react';
-import { ArrowRight, Monitor, Save, Undo2, Redo2, Smartphone } from 'lucide-react';
+import { ArrowRight, Monitor, Save, Undo2, Redo2, Smartphone, Loader2 } from 'lucide-react';
 
 interface TopNavigationProps {
     onBack: () => void;
     onSave: () => void;
+    isSaving: boolean;
     onUndo: () => void;
     onRedo: () => void;
     canUndo: boolean;
@@ -12,7 +13,7 @@ interface TopNavigationProps {
     onChangeView: (mode: 'desktop' | 'mobile') => void;
 }
 
-export const TopNavigation = ({ onBack, onSave, onUndo, onRedo, canUndo, canRedo, viewMode, onChangeView }: TopNavigationProps) => {
+export const TopNavigation = ({ onBack, onSave, isSaving = false, onUndo, onRedo, canUndo, canRedo, viewMode, onChangeView }: TopNavigationProps) => {
     return (
         <div className="h-14 border-b border-gray-200 flex items-center justify-between px-4 bg-white z-40 shadow-sm relative flex-shrink-0">
             <div className="flex items-center gap-4">
@@ -60,8 +61,25 @@ export const TopNavigation = ({ onBack, onSave, onUndo, onRedo, canUndo, canRedo
                     </button>
                 </div>
 
-                <button onClick={onSave} className="flex items-center gap-2 px-4 py-1.5 text-sm font-bold text-white bg-purple-600 rounded-md hover:bg-purple-700 shadow-sm transition-all hover:translate-y-px">
-                    <Save size={16} /> <span>حفظ</span>
+                <button
+                    onClick={onSave}
+                    disabled={isSaving}
+                    className={`
+                      flex items-center gap-2 px-6 py-2 rounded-lg font-bold transition-all
+                      ${isSaving ? 'bg-purple-300 cursor-not-allowed' : 'bg-purple-600 hover:bg-purple-700 text-white shadow-lg hover:shadow-purple-500/30'}
+                   `}
+                >
+                    {isSaving ? (
+                        <>
+                            <Loader2 size={18} className='animate-spin' />
+                            <span>جاري الحفظ...</span>
+                        </>
+                    ) : (
+                        <>
+                            <Save size={18} />
+                            <span>حفظ (Save)</span>
+                        </>
+                    )}
                 </button>
             </div>
         </div>

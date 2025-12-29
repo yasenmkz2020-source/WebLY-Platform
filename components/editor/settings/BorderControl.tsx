@@ -1,66 +1,35 @@
 import React from 'react';
-
-export const BorderControl = ({ style, onChange }: any) => {
-    return (
-        <div className="flex flex-col gap-3">
-            {/* Border Style */}
-            <div>
-                <span className="text-xs font-bold text-slate-700">نمط الحدود (Style)</span>
-                <select
-                    value={style.borderStyle || 'none'}
-                    onChange={(e) => onChange('borderStyle', e.target.value)}
-                    className="w-full text-xs p-1 mt-1 border rounded bg-white"
-                >
-                    <option value="none">بدون (None)</option>
-                    <option value="solid">متصل (Solid)</option>
-                    <option value="dashed">متقطع (Dashed)</option>
-                    <option value="dotted">منقط (Dotted)</option>
-                </select>
-            </div>
-
-            {style.borderStyle && style.borderStyle !== 'none' && (
-                <>
-                    {/* Width */}
-                    <div>
-                        <div className="flex justify-between text-xs mb-1">
-                            <span className="font-bold text-slate-700">السُمك (Width)</span>
-                            <span className="text-slate-500">{style.borderWidth || '0px'}</span>
-                        </div>
-                        <input
-                            type="range" min="0" max="20"
-                            value={parseInt(style.borderWidth || '0')}
-                            onChange={(e) => onChange('borderWidth', e.target.value + 'px')}
-                            className="w-full accent-purple-600 h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-                        />
-                    </div>
-                    {/* Color */}
-                    <div>
-                        <span className="text-xs font-bold text-slate-700">اللون (Color)</span>
-                        <div className="flex items-center gap-2 mt-1">
-                            <input
-                                type="color"
-                                value={style.borderColor || '#000000'}
-                                onChange={(e) => onChange('borderColor', e.target.value)}
-                                className="w-full h-8 p-0 border rounded cursor-pointer"
-                            />
-                        </div>
-                    </div>
-                </>
-            )}
-
-            {/* Radius */}
-            <div>
-                <div className="flex justify-between text-xs mb-1">
-                    <span className="font-bold text-slate-700">نصف القطر (Radius)</span>
-                    <span className="text-slate-500">{style.borderRadius || '0px'}</span>
-                </div>
-                <input
-                    type="range" min="0" max="50"
-                    value={parseInt(style.borderRadius || '0')}
-                    onChange={(e) => onChange('borderRadius', e.target.value + 'px')}
-                    className="w-full accent-purple-600 h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-                />
-            </div>
+export const BorderControl = ({ styles, onChange }: any) => (
+    <div className='flex flex-col gap-3'>
+        <div className='flex gap-2'>
+            {/* Style Dropdown */}
+            <select value={styles.borderStyle || 'none'} onChange={(e) => onChange({ borderStyle: e.target.value })}
+                className='flex-1 p-1.5 text-xs border rounded bg-white outline-none'>
+                <option value='none'>None</option>
+                <option value='solid'>Solid (متصل)</option>
+                <option value='dashed'>Dashed (متقطع)</option>
+                <option value='dotted'>Dotted (نقطي)</option>
+            </select>
+            {/* Color Picker */}
+            <input type='color' value={styles.borderColor || '#000000'}
+                onChange={(e) => onChange({ borderColor: e.target.value })}
+                className='w-8 h-8 rounded border cursor-pointer p-0' />
         </div>
-    );
-};
+        {styles.borderStyle && styles.borderStyle !== 'none' && (
+            <div className='grid grid-cols-2 gap-3'>
+                <div>
+                    <label className='text-[10px] text-slate-500 mb-1 block'>Width: {parseInt(styles.borderWidth) || 0}px</label>
+                    <input type='range' min='0' max='20' className='w-full accent-purple-600'
+                        value={parseInt(styles.borderWidth) || 0}
+                        onChange={(e) => onChange({ borderWidth: e.target.value + 'px' })} />
+                </div>
+                <div>
+                    <label className='text-[10px] text-slate-500 mb-1 block'>Radius: {parseInt(styles.borderRadius) || 0}px</label>
+                    <input type='range' min='0' max='50' className='w-full accent-purple-600'
+                        value={parseInt(styles.borderRadius) || 0}
+                        onChange={(e) => onChange({ borderRadius: e.target.value + 'px' })} />
+                </div>
+            </div>
+        )}
+    </div>
+);

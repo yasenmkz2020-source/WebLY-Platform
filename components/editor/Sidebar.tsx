@@ -5,7 +5,7 @@ import {
     LayoutGrid, Type, Image, Play, Music,
     AlignLeft, List, MousePointerClick, FormInput,
     Box, Columns, GripVertical, ChevronDown, RectangleHorizontal,
-    Clock, HelpCircle, BoxSelect, Code
+    Clock, HelpCircle, BoxSelect, Code, Minus, Share2, Star
 } from 'lucide-react';
 
 // Draggable Item Helper Component
@@ -97,6 +97,19 @@ export default function Sidebar() {
                         <div className="pr-2 space-y-1 border-r-2 border-slate-100 mr-1.5 animate-in slide-in-from-top-2 duration-200">
                             <SidebarItem type="input" label="حقل إدخال" icon={FormInput} />
                             <SidebarItem type="button" label="زر إجراء" icon={MousePointerClick} />
+                        </div>
+                    </details>
+
+                    {/* Visuals Group */}
+                    <details className="group" open>
+                        <summary className="flex items-center justify-between cursor-pointer list-none mb-3 text-sm font-bold text-slate-800 hover:text-purple-600 select-none">
+                            <span className="flex items-center gap-2"><Star size={16} /> عناصر بصرية</span>
+                            <ChevronDown size={14} className="transition-transform group-open:rotate-180 text-slate-400" />
+                        </summary>
+                        <div className="pr-2 space-y-1 border-r-2 border-slate-100 mr-1.5 animate-in slide-in-from-top-2 duration-200">
+                            <SidebarItem type="divider" label="فاصل (Divider)" icon={Minus} />
+                            <SidebarItem type="social" label="مشاركة (Share)" icon={Share2} />
+                            <SidebarItem type="icon" label="أيقونة (Icon)" icon={Star} />
                         </div>
                     </details>
 
