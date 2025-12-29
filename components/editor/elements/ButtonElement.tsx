@@ -1,38 +1,32 @@
 import React from 'react';
 import { FunnelBlock } from '../../types';
-import { MousePointerClick } from 'lucide-react';
 
-interface ButtonElementProps {
-    block: FunnelBlock;
-}
-
-export const ButtonElement: React.FC<ButtonElementProps> = ({ block }) => {
-    const { text, url, width, icon } = block.content;
-    const style = block.style || {};
-    const isFullWidth = width === '100%' || style.width === '100%';
+export const ButtonElement = ({ block }: { block: FunnelBlock }) => {
+    const styles = block.style || {};
+    const content = block.content || {};
 
     return (
-        <div className={`flex ${style.align === 'left' ? 'justify-start' : style.align === 'right' ? 'justify-end' : 'justify-center'} w-full`}>
-            <a
-                href={url || '#'}
-                onClick={(e) => e.preventDefault()} // Prevent navigation in editor
-                className="flex items-center justify-center gap-2 transition-all hover:brightness-110 active:scale-95 cursor-pointer text-center"
+        <div className="w-full relative" style={{ textAlign: styles.textAlign as any || 'center', padding: styles.margin || '0' }}>
+            <button
+                className="px-8 py-3 transition-all transform active:scale-95 inline-flex items-center justify-center"
                 style={{
-                    backgroundColor: style.backgroundColor || '#7c3aed',
-                    color: style.color || '#ffffff',
-                    padding: style.padding || '12px 24px',
-                    borderRadius: style.borderRadius || '8px',
-                    fontSize: style.fontSize || '16px',
-                    fontWeight: style.fontWeight || 'bold',
-                    width: isFullWidth ? '100%' : 'auto',
-                    border: style.border || 'none',
-                    boxShadow: style.shadow || 'none',
-                    ...style
+                    backgroundColor: styles.backgroundColor || '#7c3aed',
+                    color: styles.color || '#ffffff',
+                    border: styles.border || 'none',
+                    borderRadius: styles.borderRadius || '4px',
+                    fontSize: styles.fontSize || '1rem',
+                    fontWeight: styles.fontWeight || 'bold',
+                    boxShadow: styles.boxShadow || '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                    opacity: styles.opacity || 1,
+                    width: styles.width === '100%' ? '100%' : 'auto',
+                    // Apply any other styles spread
+                    ...styles,
+                    // Ensure textAlign doesn't override flex centering of button text unless intended
+                    textAlign: 'center'
                 }}
             >
-                {icon && <span className="text-xl">{icon}</span>}
-                <span>{text || 'Click Here'}</span>
-            </a>
+                {content.buttonText || content.text || 'Call to Action'}
+            </button>
         </div>
     );
 };

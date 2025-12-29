@@ -1,7 +1,7 @@
-
 import React from 'react';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { BlockRenderer } from '@/components/editor/BlockRenderer';
 
 // Server Component for Dynamic Subdomain Resolution
 export default async function SitePage({ params }: { params: Promise<{ domain: string }> }) {
@@ -23,7 +23,7 @@ export default async function SitePage({ params }: { params: Promise<{ domain: s
     // Query Funnels or Sites table
     const { data: funnel, error } = await supabase
         .from('funnels')
-        .select('*')
+        .select('*') // We need 'content' or whatever stores the JSON
         .or(`subdomain.eq.${subdomain},custom_domain.eq.${domain}`)
         .single();
 
@@ -33,32 +33,38 @@ export default async function SitePage({ params }: { params: Promise<{ domain: s
         notFound(); // Renders the closest not-found.tsx
     }
 
+    // Extract Content (Assuming 'content' column holds the elements array as per user instruction)
+    // Fallback's to empty array if null
+    const pageContent = funnel.content || [];
+
     // 4. Render Wrapper
     return (
-        <div dir="rtl" className="min-h-screen flex flex-col items-center justify-center bg-gray-50 font-sans p-4">
-            <div className="bg-white p-10 rounded-2xl shadow-xl text-center max-w-lg w-full border border-gray-100">
-                <div className="w-16 h-16 bg-violet-100 text-violet-600 rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-6">
-                    {funnel.name.substring(0, 1)}
+        <main dir="rtl" className="min-h-screen font-sans bg-white selection:bg-purple-100 selection:text-purple-900">
+            {Array.isArray(pageContent) && pageContent.length > 0 ? (
+                <div className="w-full">
+                    {pageContent.map((block: any) => (
+                        <BlockRenderer
+                            key={block.id}
+                            block={block}
+                            isSelected={false}
+                            readOnly={true} // Critical: Ensures elements render in "View Mode" (no drag handles)
+                        />
+                    ))}
                 </div>
-
-                <h1 className="text-3xl font-extrabold text-gray-900 mb-2">
-                    {funnel.name}
-                </h1>
-
-                <div className="h-px bg-gray-100 w-full my-6"></div>
-
-                <p className="text-xl text-gray-600">
-                    أهلاً بك في العالم! 🌍
-                    <br />
-                    <span className="text-sm text-gray-400 mt-2 block">
-                        (Hello World)
-                    </span>
-                </p>
-
-                <div className="mt-8 pt-6 border-t border-gray-50 text-xs text-gray-400">
-                    معرف القمع: {funnel.id}
+            ) : (
+                // Fallback for empty sites
+                <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4">
+                    <div className="bg-white p-10 rounded-2xl shadow-xl text-center max-w-lg w-full border border-gray-100">
+                        <div className="w-16 h-16 bg-violet-100 text-violet-600 rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-6">
+                            {funnel.name.substring(0, 1)}
+                        </div>
+                        <h1 className="text-3xl font-extrabold text-gray-900 mb-2">{funnel.name}</h1>
+                        <p className="text-gray-500 mt-4">This site is published but currently empty.</p>
+                        <div className="h-px bg-gray-100 w-full my-6"></div>
+                        <div className="text-xs text-gray-300">ID: {funnel.id}</div>
+                    </div>
                 </div>
-            </div>
-        </div>
+            )}
+        </main>
     );
 }

@@ -30,7 +30,9 @@ export interface FunnelAnimation {
 
 export type FunnelBlockType =
   // Basic
-  | 'text' | 'headline' | 'paragraph' | 'image' | 'button' | 'video' | 'divider' | 'spacer' | 'icon'
+  | 'text' | 'headline' | 'paragraph' | 'subheadline' | 'list' | 'image' | 'button' | 'video' | 'divider' | 'spacer' | 'icon'
+  // Layout
+  | 'section' | 'container' | 'row' | 'row-1' | 'row-2' | 'row-3'
   // Design
   | 'accordion' | 'tabs' | 'pricing-table' | 'testimonial' | 'quote' | 'guarantee' | 'feature-block'
   // Interactive
@@ -39,7 +41,7 @@ export type FunnelBlockType =
   | 'pdf' | 'html-embed' | 'background-video' | 'audio' | 'file'
   // Forms & Funnel
   | 'input' | 'textarea' | 'select' | 'checkbox' | 'radio' | 'datepicker'
-  | 'multi-step-form' | 'popup-optin' | 'popup-exit' | 'order-bump' | 'upsell-block' | 'payment-form' | 'order-summary' | 'nested_group' | 'form' | 'funnel-form';
+  | 'multi-step-form' | 'popup-optin' | 'popup-exit' | 'order-bump' | 'upsell-block' | 'payment-form' | 'order-summary' | 'nested_group' | 'form' | 'funnel-form' | 'form-container';
 
 export interface FunnelBlock {
   id: string;

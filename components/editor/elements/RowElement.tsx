@@ -1,0 +1,80 @@
+import React from 'react';
+import { useDroppable } from '@dnd-kit/core';
+import { BlockRenderer } from '../BlockRenderer';
+
+const Column = ({ id, children, width, readOnly }: any) => {
+    const { setNodeRef, isOver } = useDroppable({
+        id: id,
+        disabled: !!readOnly,
+        data: { type: 'column' }
+    });
+
+    return (
+        <div
+            ref={readOnly ? null : setNodeRef}
+            style={{ width }}
+            className={`
+                flex flex-col transition-all
+                ${!readOnly ? 'min-h-[100px] border border-dashed p-3 rounded-md gap-3' : ''}
+                ${!readOnly && isOver ? 'bg-blue-50 border-blue-500 scale-[1.01]' : !readOnly ? 'border-slate-300 bg-slate-50/50 hover:border-blue-300' : ''}
+            `}
+        >
+            {children && React.Children.count(children) > 0 ? children : (
+                !readOnly && (
+                    <div className="h-full flex flex-col items-center justify-center pointer-events-none text-slate-300">
+                        <span className="text-xs font-medium">Drop Content</span>
+                    </div>
+                )
+            )}
+        </div>
+    );
+};
+
+export const RowElement = ({ block, selectedId, readOnly, onSelectElement }: { block: any, selectedId?: string | null, readOnly?: boolean, onSelectElement?: (id: string) => void }) => {
+    const { id, type, content, style: styles } = block;
+
+    return (
+        <div className={`w-full flex justify-between gap-4 relative ${!readOnly ? 'my-2 group' : ''}`} style={styles}>
+
+            {!readOnly && (
+                <div className="absolute -left-6 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                    <div className="bg-slate-800 text-white text-[9px] font-bold px-1 py-3 rounded-l writing-vertical flex items-center gap-1 cursor-grab active:cursor-grabbing shadow-sm">
+                        ROW
+                    </div>
+                </div>
+            )}
+
+            {type === 'row-2' && (
+                <>
+                    <Column id={`${id}-col1`} width="49%" readOnly={readOnly}>
+                        {content?.col1?.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)}
+                    </Column>
+                    <Column id={`${id}-col2`} width="49%" readOnly={readOnly}>
+                        {content?.col2?.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)}
+                    </Column>
+                </>
+            )}
+            {type === 'row-3' && (
+                <>
+                    <Column id={`${id}-col1`} width="32%" readOnly={readOnly}>
+                        {content?.col1?.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)}
+                    </Column>
+                    <Column id={`${id}-col2`} width="32%" readOnly={readOnly}>
+                        {content?.col2?.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)}
+                    </Column>
+                    <Column id={`${id}-col3`} width="32%" readOnly={readOnly}>
+                        {content?.col3?.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)}
+                    </Column>
+                </>
+            )}
+            {type === 'row-1' && (
+                <Column id={`${id}-col1`} width="100%" readOnly={readOnly}>
+                    {Array.isArray(content)
+                        ? content.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)
+                        : content?.col1?.map((el: any) => <BlockRenderer key={el.id} block={el} selectedId={selectedId} readOnly={readOnly} onSelectElement={onSelectElement} />)
+                    }
+                </Column>
+            )}
+        </div>
+    );
+};
