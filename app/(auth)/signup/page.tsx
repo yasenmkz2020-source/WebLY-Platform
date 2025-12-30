@@ -1,3 +1,4 @@
+"use client";
 import { registerUser } from './actions';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

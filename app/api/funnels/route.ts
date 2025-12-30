@@ -96,6 +96,8 @@ export async function POST(request: Request) {
 
         const finalHeadline = headline || name;
         const slug = name.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
+        // Generate Domain
+        const domain = name.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-');
 
         const { data: funnelData, error: funnelError } = await supabaseAdmin
             .from('funnels')
@@ -103,6 +105,7 @@ export async function POST(request: Request) {
                 name: name,
                 headline: finalHeadline,
                 slug: slug,
+                domain: domain,
                 type: 'lead',
                 user_id: user.id,
                 updated_at: new Date().toISOString()

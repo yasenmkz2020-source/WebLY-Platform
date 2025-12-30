@@ -71,7 +71,7 @@ export const funnelService = {
                 id: f.id,
                 userId: f.user_id,
                 name: f.name,
-                domain: f.domain || 'pending...',
+                domain: f.domain ? `${f.domain}.webly.ly` : `/${f.id}`,
                 goal: f.type || 'lead',
                 currency: 'LYD',
                 status: 'active',
