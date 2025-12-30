@@ -347,8 +347,10 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
 
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
+        console.log('🏁 Drag End:', { activeId: active.id, overId: over?.id, activeData: active.data.current });
 
         if (!over || !over.id) {
+            console.log('🚫 Drop outside target.');
             setActiveDragType(null);
             return;
         }
@@ -357,6 +359,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
 
         // REORDER EXISTING
         if (active.data.current?.isExisting) {
+            console.log('🔄 Reordering existing item...');
             const { nodes: cleanedTree, item } = findAndRemoveItem(elements, active.id as string);
             if (!item) return;
 
@@ -382,12 +385,20 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
 
         // ADD NEW ITEM
         const type = active.data.current?.type;
+        console.log('✨ Dropping NEW Item Type:', type);
+
+        if (!type) {
+            console.error('❌ No type found in active.data.current');
+            return;
+        }
+
         const newItem: FunnelBlock = {
             id: type === 'section' ? `sec_${Date.now()}` : type.startsWith('row') ? `row_${Date.now()}` : `el_${Date.now()}`,
             type: type as any,
             content: getInitialContent(type),
             style: type === 'section' ? { padding: '20px', backgroundColor: '#ffffff' } : {}
         };
+        console.log('🛠️ Created Item:', newItem);
 
         if (over.id === 'editor-canvas') {
             if (newItem.type === 'section') {

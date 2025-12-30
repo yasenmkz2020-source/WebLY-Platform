@@ -1,12 +1,15 @@
+export const dynamic = 'force-dynamic';
+
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 
-export async function POST(request: Request) {
+// GET: List Funnels
+export async function GET(request: Request) {
     const cookieStore = await cookies();
 
-    // 1. User Auth Client (Read-Only Check)
     const supabaseAuth = createServerClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -24,14 +27,62 @@ export async function POST(request: Request) {
         }
     );
 
-    // 2. Admin Client (Write Access - Bypasses RLS)
     const supabaseAdmin = createClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.SUPABASE_SERVICE_ROLE_KEY!
     );
 
     try {
-        // Step 1: Verify User
+        // Authenticate
+        const { data: { user }, error: authError } = await supabaseAuth.auth.getUser();
+        if (authError || !user) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
+        // Fetch Funnels (Admin to bypass RLS if strictly needed, or just standard if policies allow, but Admin is safer for now per instructions)
+        const { data: funnels, error } = await supabaseAdmin
+            .from('funnels')
+            .select('*')
+            //.eq('user_id', user.id) // Filter by user
+            .order('created_at', { ascending: false }); // Sort Newest First
+
+        if (error) throw error;
+
+        return NextResponse.json(funnels);
+
+    } catch (error: any) {
+        console.error('List Funnels Error:', error);
+        return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+}
+
+// POST: Create Funnel
+export async function POST(request: Request) {
+    const cookieStore = await cookies();
+
+    const supabaseAuth = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+            cookies: {
+                getAll() { return cookieStore.getAll(); },
+                setAll(cookiesToSet) {
+                    try {
+                        cookiesToSet.forEach(({ name, value, options }) =>
+                            cookieStore.set(name, value, options)
+                        );
+                    } catch { }
+                },
+            },
+        }
+    );
+
+    const supabaseAdmin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!
+    );
+
+    try {
         const { data: { user }, error: authError } = await supabaseAuth.auth.getUser();
 
         if (authError || !user) {
@@ -44,11 +95,8 @@ export async function POST(request: Request) {
         if (!name) return NextResponse.json({ error: 'Missing Funnel Name' }, { status: 400 });
 
         const finalHeadline = headline || name;
-        // Basic slugify
         const slug = name.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
 
-        // Step 3: Admin Database Operations
-        // Create Funnel
         const { data: funnelData, error: funnelError } = await supabaseAdmin
             .from('funnels')
             .insert({
@@ -56,14 +104,13 @@ export async function POST(request: Request) {
                 headline: finalHeadline,
                 slug: slug,
                 type: 'lead',
-                user_id: user.id, // Real ID from Auth check
+                user_id: user.id,
                 updated_at: new Date().toISOString()
             })
             .select()
             .single();
 
         if (funnelError) {
-            // Handle unique constraint (Duplicate Slug)
             if (funnelError.code === '23505') {
                 return NextResponse.json({
                     error: 'Funnel name already taken. Please choose another.'
@@ -72,14 +119,13 @@ export async function POST(request: Request) {
             throw new Error(`Funnel DB Error: ${funnelError.message}`);
         }
 
-        // Create Default Page (Landing Page)
         const { data: pageData, error: pageError } = await supabaseAdmin
             .from('pages')
             .insert({
                 funnel_id: funnelData.id,
                 name: 'Landing Page',
                 slug: 'landing-page',
-                content_elements: [], // Initialize empty
+                content_elements: [],
                 updated_at: new Date().toISOString()
             })
             .select()
@@ -89,6 +135,10 @@ export async function POST(request: Request) {
             console.error('Page Creation Error:', pageError);
             throw new Error(`Page DB Error: ${pageError.message}`);
         }
+
+        // Force Refresh of key paths
+        revalidatePath('/funnels');
+        revalidatePath('/(platform)/funnels');
 
         return NextResponse.json({
             success: true,

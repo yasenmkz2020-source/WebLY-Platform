@@ -58,7 +58,33 @@ let MOCK_FUNNEL_DETAILS: { [key: string]: FunnelPage[] } = {
 
 export const funnelService = {
     getFunnels: async (): Promise<Funnel[]> => {
-        return new Promise(resolve => setTimeout(() => resolve([...MOCK_FUNNELS]), 600));
+        try {
+            const res = await fetch('/api/funnels', { cache: 'no-store' });
+            if (!res.ok) {
+                console.error('Failed to fetch funnels');
+                return [];
+            }
+            const data = await res.json();
+
+            // Map DB response to Funnel type
+            return data.map((f: any) => ({
+                id: f.id,
+                userId: f.user_id,
+                name: f.name,
+                domain: f.domain || 'pending...',
+                goal: f.type || 'lead',
+                currency: 'LYD',
+                status: 'active',
+                stepsCount: 1, // Default
+                conversions: 0,
+                revenue: 0,
+                createdAt: f.created_at,
+                updatedAt: f.updated_at
+            }));
+        } catch (e) {
+            console.error('Error loading funnels:', e);
+            return [];
+        }
     },
 
     getFunnel: async (id: string): Promise<Funnel | undefined> => {
