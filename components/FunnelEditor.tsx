@@ -1,5 +1,6 @@
 ﻿'use client';
 import React, { useState, useEffect } from 'react';
+import { Toaster, toast } from 'sonner';
 import { DndContext, useSensor, useSensors, PointerSensor, DragOverlay, DragEndEvent, DragStartEvent, pointerWithin } from '@dnd-kit/core';
 import Sidebar from './editor/Sidebar';
 import { EditorCanvas } from './editor/EditorCanvas';
@@ -8,7 +9,7 @@ import { FunnelBlock } from '../types';
 import { useHistory } from './editor/hooks/useHistory';
 import { TopNavigation } from './editor/TopNavigation';
 
-// --- HELPERS ---
+// --- HELPERS (Keep existing logic) ---
 
 const getInitialContent = (type: string) => {
     if (type === 'row-1') return { col1: [] };
@@ -30,17 +31,15 @@ const findAndRemoveItem = (nodes: FunnelBlock[], itemId: string): { nodes: Funne
     const newNodes = nodes.reduce((acc: FunnelBlock[], node) => {
         if (node.id === itemId) {
             foundItem = node;
-            return acc; // Skip this item (removing it)
+            return acc;
         }
 
-        // Recurse children
         if (Array.isArray(node.content)) {
             const result = findAndRemoveItem(node.content, itemId);
             if (result.item) foundItem = result.item;
             return [...acc, { ...node, content: result.nodes }];
         }
 
-        // Recurse columns
         if (node.content && typeof node.content === 'object') {
             const newContent: any = { ...node.content };
             Object.keys(newContent).forEach(key => {
@@ -59,14 +58,10 @@ const findAndRemoveItem = (nodes: FunnelBlock[], itemId: string): { nodes: Funne
 };
 
 const addElementToDeepTree = (nodes: FunnelBlock[], targetId: string, newItem: FunnelBlock): FunnelBlock[] => {
-    // 1. SEARCH CURRENT LEVEL (Sibling Check)
     const targetIndex = nodes.findIndex(n => n.id === targetId);
 
     if (targetIndex !== -1) {
         const targetNode = nodes[targetIndex];
-
-        // Only insert sibling if it's NOT a container we want to drop INTO (like Section).
-        // Rows are treated as siblings (insert after row) because we drop into their Columns, not the Row itself.
         if (targetNode.type !== 'section' && targetNode.type !== 'container') {
             const newNodes = [...nodes];
             newNodes.splice(targetIndex + 1, 0, newItem);
@@ -74,20 +69,16 @@ const addElementToDeepTree = (nodes: FunnelBlock[], targetId: string, newItem: F
         }
     }
 
-    // 2. SEARCH DEEPER (Recursion)
     return nodes.map((node) => {
-        // A. Append to Section (Container)
         if (node.id === targetId && Array.isArray(node.content)) {
             return { ...node, content: [...node.content, newItem] };
         }
 
-        // B. Column Check
         if (targetId.includes(node.id) && targetId.includes('-col')) {
             const parts = targetId.split(/-col(?=[^-]*$)/);
             if (parts.length >= 2) {
                 const colSuffix = parts[1];
                 const currentCols: any = node.content || {};
-
                 let actualKey = colSuffix;
                 if (!actualKey.startsWith('col')) actualKey = 'col' + actualKey;
 
@@ -98,12 +89,10 @@ const addElementToDeepTree = (nodes: FunnelBlock[], targetId: string, newItem: F
             }
         }
 
-        // C. Recurse Array
         if (Array.isArray(node.content)) {
             return { ...node, content: addElementToDeepTree(node.content, targetId, newItem) };
         }
 
-        // D. Recurse Object
         if (node.content && typeof node.content === 'object') {
             const newContent: any = { ...node.content };
             Object.keys(newContent).forEach(key => {
@@ -119,25 +108,18 @@ const addElementToDeepTree = (nodes: FunnelBlock[], targetId: string, newItem: F
 };
 
 const findElementRecursive = (nodes: any[], id: string): any | undefined => {
-    // 🛑 1. Guard: If nodes is not an array, stop immediately.
     if (!nodes || !Array.isArray(nodes)) return undefined;
 
     for (const node of nodes) {
-        // Found it?
         if (node.id === id) return node;
 
-        // 🔎 2. Search Children (Recursive)
-        // Path A: Content is an Array (e.g. Sections)
         if (Array.isArray(node.content)) {
             const found = findElementRecursive(node.content, id);
             if (found) return found;
         }
-        // Path B: Content is an Object (e.g. Rows with Columns)
         else if (node.content && typeof node.content === 'object') {
-            // Loop through keys (col1, col2...)
             for (const key of Object.keys(node.content)) {
                 const columnItems = (node.content as any)[key];
-                // Only recurse if this column is actually an array
                 if (Array.isArray(columnItems)) {
                     const found = findElementRecursive(columnItems, id);
                     if (found) return found;
@@ -206,7 +188,6 @@ const duplicateElementRecursive = (items: FunnelBlock[], id: string): FunnelBloc
             }
             newContent = clonedContent;
         }
-
         return { ...block, id: newId, content: newContent };
     };
 
@@ -243,9 +224,10 @@ const duplicateElementRecursive = (items: FunnelBlock[], id: string): FunnelBloc
     }, []);
 };
 
-// --- COMPONENT ---
+// --- MAIN COMPONENT ---
 
 export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
+    // History Hook
     const {
         state: elements,
         set: setElements,
@@ -253,7 +235,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         redo,
         canUndo,
         canRedo
-    } = useHistory<FunnelBlock[]>(Array.isArray(funnel?.content) ? funnel.content : []);
+    } = useHistory<FunnelBlock[]>([]);
 
     const [isLoading, setIsLoading] = useState(true);
     const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
@@ -261,118 +243,78 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
     const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
     const [isDebug, setIsDebug] = useState(false);
 
-    // Debug Logger
-    useEffect(() => {
-        if (isDebug) {
-            console.log('🐞 Incoming Data:', elements);
-        }
-    }, [elements, isDebug]);
-
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
     );
 
+    // --- DATA LOADING ---
     useEffect(() => {
         const loadContent = async () => {
             try {
-                // 1. Get Funnel ID from URL
+                // 1. Get Funnel ID
                 const pathSegments = window.location.pathname.split('/');
                 const editorIndex = pathSegments.indexOf('editor');
                 const funnelId = editorIndex > -1 ? pathSegments[editorIndex - 1] : pathSegments[pathSegments.length - 2];
 
-                if (!funnelId) {
-                    console.warn('No Funnel ID found in URL');
-                    setIsLoading(false);
-                    return;
-                }
+                if (!funnelId) throw new Error('No Funnel ID found in URL');
 
-                // 2. Get Step from Query
+                // 2. Get Step Name
                 const params = new URLSearchParams(window.location.search);
                 const stepParam = params.get('step');
 
-                // 3. Fetch Funnel Structure
+                // 3. Fetch Funnel Manifest
                 const funnelRes = await fetch(`/api/funnels/${funnelId}`);
                 if (!funnelRes.ok) throw new Error('Failed to load funnel structure');
                 const funnelData = await funnelRes.json();
 
-                // 4. Resolve Target Page
+                // 4. Find Target Page
                 const pages = funnelData.pages || [];
-                let targetPage;
-                if (stepParam) {
-                    // Match by direct ID, path, or slug (if applicable)
-                    // Note: API returns path, not slug explicitly, but path usually == slug
-                    targetPage = pages.find((p: any) => p.path === stepParam || p.id === stepParam);
-                }
+                console.log('Available Pages:', pages);
+                let targetPage = pages.find((p: any) => p.slug === stepParam || p.id === stepParam);
 
-                // Fallback to first page if no step or step not found
+                // Fallback to first page
                 if (!targetPage && pages.length > 0) {
                     targetPage = pages[0];
-                    console.log('⚠️ Step not found or not provided, falling back to first page:', targetPage.name);
+                    console.log('⚠️ Falling back to first page:', targetPage.name);
                 }
 
-                if (!targetPage) {
-                    console.error('❌ No pages found in this funnel');
-                    setIsLoading(false);
-                    return;
-                }
+                if (!targetPage) throw new Error('No page found to edit.');
 
-                console.log('📄 Loading Page Content For:', targetPage.id);
-
-                // 5. Fetch Content
+                // 5. Fetch Actual Page Content
                 const res = await fetch(`/api/pages/${targetPage.id}`);
                 if (!res.ok) throw new Error('Failed to fetch page data');
-
                 const data = await res.json();
-                console.log('Raw DB Data:', data.content_elements || data.content);
 
-                const normalizeData = (dbData: any) => {
-                    let content = dbData;
-                    if (typeof content === 'string') {
-                        try {
-                            content = JSON.parse(content);
-                        } catch (e) {
-                            console.error('JSON Parse Failed:', e);
-                            content = null;
-                        }
+                console.log('📡 DB Data:', data.content_elements);
+
+                // 6. NORMALIZE & REPAIR DATA
+                let finalContent = [];
+                let rawContent = data.content_elements || data.content;
+
+                // Handle stringified JSON (common DB issue)
+                if (typeof rawContent === 'string') {
+                    try {
+                        rawContent = JSON.parse(rawContent);
+                    } catch (e) {
+                        console.error('JSON Parse Failed, resetting content.');
+                        rawContent = null;
                     }
+                }
 
-                    if (Array.isArray(content) && content.length > 0) {
-                        return content;
-                    }
+                // Check if content is valid array
+                // Check if content is valid array (even if empty)
+                if (Array.isArray(rawContent)) {
+                    finalContent = rawContent;
+                } else {
+                    console.warn('⚠️ Data invalid, defaulting to empty canvas.');
+                    finalContent = [];
+                }
 
-                    // Fallback / Empty State
-                    console.log('⚠️ Data empty or invalid, initializing default template.');
-                    return [
-                        {
-                            id: `sec_${Date.now()}`,
-                            type: 'section',
-                            content: [
-                                {
-                                    id: `row_${Date.now()}`,
-                                    type: 'row-1',
-                                    content: {
-                                        col1: [
-                                            {
-                                                id: `el_head_${Date.now()}`,
-                                                type: 'headline',
-                                                content: { text: 'Start Building Here' },
-                                                style: { textAlign: 'center', color: '#1e293b' }
-                                            }
-                                        ]
-                                    },
-                                    style: { padding: '10px' }
-                                }
-                            ],
-                            style: { padding: '40px', backgroundColor: '#ffffff', minHeight: '200px' }
-                        }
-                    ];
-                };
+                setElements(finalContent);
 
-                const validElements = normalizeData(data.content_elements || data.content);
-                setElements(validElements);
             } catch (err) {
                 console.error('❌ Load Error:', err);
-                // Optional: Show error toast here
+                alert('Could not load page. See console.');
             } finally {
                 setIsLoading(false);
             }
@@ -381,6 +323,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         loadContent();
     }, []);
 
+    // Keyboard Shortcuts
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
@@ -396,6 +339,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [undo, redo]);
 
+    // --- DRAG & DROP HANDLERS ---
     const handleDragStart = (event: DragStartEvent) => {
         const currentData = event.active.data.current;
         setActiveDragType(currentData?.type || null);
@@ -405,20 +349,19 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         const { active, over } = event;
 
         if (!over || !over.id) {
-            console.log('Drop cancelled: Mouse is outside valid zone.');
             setActiveDragType(null);
             return;
         }
 
         setActiveDragType(null);
 
-        // --- REORDER EXISTING ITEM ---
+        // REORDER EXISTING
         if (active.data.current?.isExisting) {
             const { nodes: cleanedTree, item } = findAndRemoveItem(elements, active.id as string);
-
             if (!item) return;
 
             if (over.id === 'editor-canvas') {
+                // Wrap rows in section if dropped on root
                 if (item.type.startsWith('row')) {
                     const autoSection: FunnelBlock = {
                         id: `sec_${Date.now()}`,
@@ -437,7 +380,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
             return;
         }
 
-        // --- ADD NEW ITEM ---
+        // ADD NEW ITEM
         const type = active.data.current?.type;
         const newItem: FunnelBlock = {
             id: type === 'section' ? `sec_${Date.now()}` : type.startsWith('row') ? `row_${Date.now()}` : `el_${Date.now()}`,
@@ -446,18 +389,10 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
             style: type === 'section' ? { padding: '20px', backgroundColor: '#ffffff' } : {}
         };
 
-        // 1. If dropping on main canvas (Root)
         if (over.id === 'editor-canvas') {
-
-            // A. Dropping a Section? (No wrapping needed)
             if (newItem.type === 'section') {
                 setElements((prev) => [...prev, newItem]);
-                setTimeout(() => setSelectedElementId(newItem.id), 50);
-                return;
-            }
-
-            // B. Dropping a Row? (Wrap in Section)
-            if (newItem.type.startsWith('row')) {
+            } else if (newItem.type.startsWith('row')) {
                 const autoSection: FunnelBlock = {
                     id: `sec_${Date.now()}`,
                     type: 'section',
@@ -465,58 +400,61 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                     style: { padding: '20px', backgroundColor: '#ffffff' }
                 };
                 setElements((prev) => [...prev, autoSection]);
-                setTimeout(() => setSelectedElementId(newItem.id), 50);
-                return;
+            } else {
+                // Auto-wrap elements
+                const autoRow: FunnelBlock = {
+                    id: `row_${Date.now()}`,
+                    type: 'row-1',
+                    content: { col1: [newItem] },
+                    style: { padding: '10px' }
+                };
+                const autoSection: FunnelBlock = {
+                    id: `sec_${Date.now()}_wrapper`,
+                    type: 'section',
+                    content: [autoRow],
+                    style: { padding: '20px', backgroundColor: '#ffffff' }
+                };
+                setElements((prev) => [...prev, autoSection]);
             }
-
-            // C. Dropping an ELEMENT (Text, Countdown, FAQ, etc.)?
-            // Wrap in Section -> Row -> Column
-            const autoRow: FunnelBlock = {
-                id: `row_${Date.now()}`,
-                type: 'row-1',
-                content: { col1: [newItem] },
-                style: { padding: '10px' }
-            };
-
-            const autoSection: FunnelBlock = {
-                id: `sec_${Date.now()}_wrapper`,
-                type: 'section',
-                content: [autoRow],
-                style: { padding: '20px', backgroundColor: '#ffffff' }
-            };
-
-            setElements((prev) => [...prev, autoSection]);
-            setTimeout(() => setSelectedElementId(newItem.id), 50);
-            return;
+        } else {
+            setElements((prev) => addElementToDeepTree(prev, over.id as string, newItem));
         }
-
-        setElements((prev) => addElementToDeepTree(prev, over.id as string, newItem));
 
         setTimeout(() => setSelectedElementId(newItem.id), 50);
     };
 
     const [isSaving, setIsSaving] = useState(false);
 
+    // --- SAVE FUNCTION ---
     const savePage = async () => {
         setIsSaving(true);
         try {
-            // 1. Get ID
-            // 🟢 FIX: Find 'editor' in the path and get the segment BEFORE it
+            // Robust ID Extraction
             const pathSegments = window.location.pathname.split('/');
             const editorIndex = pathSegments.indexOf('editor');
-            const pageId = editorIndex > -1 ? pathSegments[editorIndex - 1] : pathSegments[pathSegments.length - 2];
 
-            console.log('🔍 Extracted Page ID:', pageId); // Check this in console!
+            // We need the Page ID. But the URL likely has the Funnel ID.
+            // So we must rely on the 'step' param to find the Page ID again, OR
+            // if you already have the page ID stored in state, use that.
+            // For now, let's fetch the mapping again to be safe.
 
-            if (!pageId || pageId.length < 5) {
-                alert('Error: Invalid Page ID in URL. Please use a real UUID.');
-                return;
-            }
+            const funnelId = editorIndex > -1 ? pathSegments[editorIndex - 1] : pathSegments[pathSegments.length - 2];
+            const params = new URLSearchParams(window.location.search);
+            const stepParam = params.get('step');
+
+            // 1. Resolve Page ID
+            // (We do this lookup again to ensure we save to the correct ID)
+            const funnelRes = await fetch(`/api/funnels/${funnelId}`);
+            const funnelData = await funnelRes.json();
+            const pages = funnelData.pages || [];
+            const targetPage = pages.find((p: any) => p.slug === stepParam || p.id === stepParam) || pages[0];
+
+            if (!targetPage) throw new Error('Cannot resolve Page ID to save to.');
 
             // 2. Prepare Payload
             const payload = {
-                id: pageId,
-                content_elements: elements, // Matches DB Schema
+                id: targetPage.id, // Use the real Page ID
+                content_elements: elements,
             };
 
             // 3. Send
@@ -526,21 +464,26 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                 body: JSON.stringify(payload)
             });
 
-            // 🟢 FIX: Handle non-JSON responses (like 500 or 404 HTML pages)
             const contentType = response.headers.get("content-type");
             if (contentType && contentType.indexOf("application/json") !== -1) {
                 const result = await response.json();
                 if (!response.ok) throw new Error(result.error || 'Failed to save');
-                console.log('✅ Save Result:', result);
-                alert('تم الحفظ بنجاح! (Saved)');
+
+                toast.success('تم الحفظ بنجاح! (Saved)', {
+                    position: 'top-center',
+                    style: { background: '#10B981', color: '#fff', fontSize: '16px' }
+                });
+
+                console.log('✅ Save Success');
             } else {
-                const text = await response.text();
-                console.error('❌ Server Error (Non-JSON):', text);
-                alert('Server Error: Check Console for details. (likely invalid ID)');
+                throw new Error('Server returned non-JSON error.');
             }
         } catch (error: any) {
             console.error('Save Error:', error);
-            alert(`Error Saving: ${error.message}`);
+            toast.error(`Error Saving: ${error.message}`, {
+                position: 'top-center',
+                style: { background: '#EF4444', color: '#fff' }
+            });
         } finally {
             setIsSaving(false);
         }
@@ -637,6 +580,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                     <pre className="whitespace-pre-wrap break-all">{JSON.stringify(elements, null, 2)}</pre>
                 </div>
             )}
+            <Toaster richColors closeButton />
         </DndContext>
     );
 };

@@ -1,39 +1,65 @@
-import { NextResponse } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
+import { cookies } from 'next/headers';
+import { NextResponse } from 'next/server';
 
-const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+export async function POST(request: Request) {
+    const cookieStore = await cookies();
 
-export async function POST(req: Request) {
+    // 1. Auth Client (For Verification)
+    const supabaseAuth = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+            cookies: {
+                getAll() { return cookieStore.getAll(); },
+                setAll(cookiesToSet) {
+                    try {
+                        cookiesToSet.forEach(({ name, value, options }) =>
+                            cookieStore.set(name, value, options)
+                        );
+                    } catch { }
+                },
+            },
+        }
+    );
+
+    // 2. Admin Client (For Write Operation)
+    const supabaseAdmin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!
+    );
+
     try {
-        const body = await req.json();
-        const { id, content } = body;
+        // Verify User
+        const { data: { user }, error: authError } = await supabaseAuth.auth.getUser();
+        if (authError || !user) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
+        const body = await request.json();
+        const { id, content_elements, content } = body;
 
         if (!id) return NextResponse.json({ error: 'Missing Page ID' }, { status: 400 });
-        console.log('💾 Saving Page ID:', id);
 
-        // ⚡ UPSERT: Update if exists, Insert if not.
-        const { data, error } = await supabase
+        // Prefer content_elements, fallback to content
+        const finalContent = content_elements || content;
+
+        // Update DB
+        const { error: updateError } = await supabaseAdmin
             .from('pages')
-            .upsert({
-                id: id,
-                content: typeof content === 'string' ? JSON.parse(content) : content,
-                // If your table requires site_id or funnel_id, you might need to handle that.
-                // For now, we trust the ID is valid or we create a raw entry.
+            .update({
+                content_elements: finalContent,
                 updated_at: new Date().toISOString()
-            }, { onConflict: 'id' })
-            .select();
+            })
+            .eq('id', id);
 
-        if (error) {
-            console.error('Supabase Error:', error);
-            return NextResponse.json({ error: error.message }, { status: 500 });
-        }
-        return NextResponse.json({ success: true, data });
+        if (updateError) throw updateError;
 
-    } catch (error: any) {
-        console.error('Server Error:', error.message);
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return NextResponse.json({ success: true });
+
+    } catch (e: any) {
+        console.error('Save API Error:', e.message);
+        return NextResponse.json({ error: e.message }, { status: 500 });
     }
 }

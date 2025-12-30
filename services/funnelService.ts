@@ -62,24 +62,60 @@ export const funnelService = {
     },
 
     getFunnel: async (id: string): Promise<Funnel | undefined> => {
-        return new Promise(resolve => setTimeout(() => resolve(MOCK_FUNNELS.find(f => f.id === id)), 400));
+        try {
+            const res = await fetch(`/api/funnels/${id}`);
+            if (!res.ok) return undefined;
+            const data = await res.json();
+            return {
+                ...data,
+                userId: data.user_id,
+                createdAt: data.created_at,
+                updatedAt: data.updated_at,
+                stepsCount: data.pages ? data.pages.length : 0
+            };
+        } catch (e) {
+            return undefined;
+        }
     },
 
     createFunnel: async (dto: CreateFunnelDTO): Promise<Funnel> => {
-        const newFunnel: Funnel = {
-            id: `f_${Math.floor(Math.random() * 10000)}`,
-            userId: 'u_1',
-            ...dto,
-            status: 'active', // Default status
-            stepsCount: dto.initialPages ? dto.initialPages.length : 1,
-            conversions: 0,
-            revenue: 0,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString()
-        };
-        MOCK_FUNNELS = [newFunnel, ...MOCK_FUNNELS];
-        MOCK_FUNNEL_DETAILS[newFunnel.id] = dto.initialPages || [{ id: `p_${newFunnel.id}_1`, name: 'Home', type: 'landing', sections: [] }];
-        return new Promise(resolve => setTimeout(() => resolve(newFunnel), 800));
+        try {
+            const res = await fetch('/api/funnels', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: dto.name,
+                    headline: (dto as any).headline || dto.name,
+                    userId: 'u_1'
+                })
+            });
+
+            if (!res.ok) {
+                const err = await res.json();
+                throw new Error(err.error || 'Failed to create funnel');
+            }
+
+            const { funnelId } = await res.json();
+
+            // Return minimal object to satisfy UI
+            return {
+                id: funnelId,
+                userId: 'u_1',
+                name: dto.name,
+                domain: 'pending...',
+                goal: 'custom',
+                currency: 'USD',
+                status: 'active',
+                stepsCount: 1,
+                conversions: 0,
+                revenue: 0,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
     },
 
     updateFunnelStatus: async (id: string, status: FunnelStatus): Promise<void> => {

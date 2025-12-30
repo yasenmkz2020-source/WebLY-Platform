@@ -1,23 +1,36 @@
-import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { NextResponse } from 'next/server';
 
-const supabase = createClient(
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+
+  const supabaseAdmin = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+  );
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
-    try {
-        const { data, error } = await supabase
-            .from('pages')
-            .select('content')
-            .eq('id', params.id)
-            .single();
+  try {
+    console.log("📄 Fetching Page ID (Admin):", id);
 
-        // If no content found, return empty array (new page)
-        if (error || !data) return NextResponse.json({ content: [] });
-        return NextResponse.json({ content: data.content });
-    } catch (error) {
-        return NextResponse.json({ content: [] });
+    const { data: page, error } = await supabaseAdmin
+      .from('pages')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error || !page) {
+      console.error('Page Fetch Error:', error);
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 });
     }
+
+    // Return the page immediately
+    return NextResponse.json(page);
+
+  } catch (e: any) {
+    console.error('Server Error:', e.message);
+    return NextResponse.json({ error: e.message }, { status: 500 });
+  }
 }
