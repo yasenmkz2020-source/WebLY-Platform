@@ -1,9 +1,10 @@
-"use client";
 import React from 'react';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { BlockRenderer } from '@/components/editor/BlockRenderer';
 import { isTrialExpired } from '@/lib/plans';
+
+export const dynamic = "force-dynamic";
 
 // Server Component for Dynamic Subdomain Resolution
 export default async function SitePage({ params }: { params: Promise<{ domain: string }> }) {
