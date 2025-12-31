@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { Rocket, CheckCircle, Zap, Layout, Users, ChevronLeft, Play, CreditCard, ArrowRight, Menu, Facebook, Instagram, Linkedin } from 'lucide-react';
 import PricingSection from '@/components/landing/PricingSection';
+import SocialProofToast from '@/components/landing/SocialProofToast';
 
 export default function Home() {
     return (
@@ -60,12 +61,12 @@ export default function Home() {
                 </div>
 
                 <h1 className="text-5xl md:text-7xl font-black leading-tight mb-8 text-slate-900 animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-100">
-                    أنشئ مسارات مبيعاتك<br />
-                    <span className="bg-clip-text text-transparent bg-linear-to-r from-indigo-600 to-purple-600">واطلق مشروعك في دقائق.</span>
+                    حول تجارتك إلى<br />
+                    <span className="bg-clip-text text-transparent bg-linear-to-r from-indigo-600 to-purple-600">نظام آلي يعمل من أجلك.</span>
                 </h1>
 
                 <p className="text-xl md:text-2xl text-slate-500 max-w-3xl mx-auto leading-relaxed mb-12 animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200">
-                    المنصة الليبية الأولى لبناء صفحات الهبوط وإدارة العملاء دون الحاجة لخبرة تقنية.
+                    أنشئ موقعك بنفسك باستخدام تقنية <span className="text-slate-900 font-bold">السحب والإفلات</span> واختر من مكتبة <span className="text-slate-900 font-bold">القوالب الجاهزة</span>.<br className="hidden md:block" /> صمم <span className="text-slate-900 font-bold">مسارات بيع</span> (Sales Funnels) احترافية وضاعف أرباحك.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-300">
@@ -242,6 +243,7 @@ export default function Home() {
                     </div>
                 </div>
             </footer>
+            <SocialProofToast />
         </div>
     );
 }
