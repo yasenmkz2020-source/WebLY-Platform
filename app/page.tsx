@@ -98,7 +98,7 @@ export default function Home() {
                                 alt="Webly Dashboard"
                                 width="1200"
                                 height="675"
-                                className="relative z-10 opacity-100 block w-full h-auto"
+                                className="relative z-10 rounded-xl shadow-2xl w-full h-auto block"
                             />
                         </div>
 
