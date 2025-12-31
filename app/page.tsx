@@ -66,7 +66,7 @@ export default function Home() {
                 </h1>
 
                 <p className="text-xl md:text-2xl text-slate-500 max-w-3xl mx-auto leading-relaxed mb-12 animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200">
-                    أنشئ موقعك بنفسك باستخدام تقنية <span className="text-slate-900 font-bold">السحب والإفلات</span> واختر من مكتبة <span className="text-slate-900 font-bold">القوالب الجاهزة</span>.<br className="hidden md:block" /> صمم <span className="text-slate-900 font-bold">مسارات بيع</span> (Sales Funnels) احترافية وضاعف أرباحك.
+                    المنصة الليبية الأولى لبناء صفحات الهبوط، <span className="text-slate-900 font-bold">القوالب الجاهزة</span>، قمع مبيعات (Funnels) <span className="text-slate-900 font-bold">بالسحب والإفلات</span> - دون الحاجة لخبرة تقنية.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-300">
