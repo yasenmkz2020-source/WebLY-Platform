@@ -1,3 +1,4 @@
+"use client";
 import React from 'react';
 import { useDndContext, useDroppable } from '@dnd-kit/core';
 import * as Icons from 'lucide-react';
