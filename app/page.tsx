@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { Rocket, CheckCircle, Zap, Layout, Users, ChevronLeft, Play, CreditCard, ArrowRight, Menu, Facebook, Instagram, Linkedin } from 'lucide-react';
 import PricingSection from '@/components/landing/PricingSection';
 
-export default function WebsiteHome() {
+export default function Home() {
     return (
         <div className="min-h-screen flex flex-col bg-white font-[IBM Plex Sans Arabic] text-slate-900 selection:bg-indigo-500 selection:text-white relative">
 
