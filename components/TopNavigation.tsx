@@ -276,7 +276,7 @@ export const TopNavigation = () => {
                         <Link href="/dashboard" className='flex items-center'>
                             {/* FIXED: Using standard img tag instead of Next.js Image for reliability */}
                             <img
-                                src="/logo.png"
+                                src="/logo.png?v=1"
                                 alt="Webly Logo"
                                 className="h-10 md:h-14 w-auto object-contain"
                             />
