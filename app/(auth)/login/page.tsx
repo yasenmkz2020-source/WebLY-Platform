@@ -38,7 +38,7 @@ export default function LoginPage() {
             {/* Header */}
             <div className="text-center">
                 <Link href="/" className="inline-block mb-6 hover:opacity-80 transition-opacity">
-                    <Image src="/logo.png?v=1" alt="Webly Logo" width={150} height={50} priority className="h-10 w-auto mx-auto object-contain" />
+                    <img src="/logo.png?v=1" alt="Webly Logo" width="150" height="50" className="h-10 w-auto mx-auto object-contain" />
                 </Link>
                 <h1 className="text-3xl font-black text-slate-900 mb-2">مرحباً بعودتك 👋</h1>
                 <p className="text-slate-500">أدخل بياناتك للدخول إلى لوحة التحكم</p>
