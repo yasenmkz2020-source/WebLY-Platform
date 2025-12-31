@@ -93,6 +93,15 @@ server {
     listen 80;
     server_name _;  # Replace '_' with your domain (e.g., example.com) if you have one
 
+    # Serve static assets (images) directly from the public folder
+    # This fixes 404 errors for logo.png and dashboard-mockup.png
+    location ~ \.(png|jpg|jpeg|gif|ico|svg)$ {
+        root /var/www/WebLY-Platform/public;  # IMPORTANT: Update this path to match your actual project folder!
+        try_files $uri $uri/ @nextjs;
+        expires 30d;
+        access_log off;
+    }
+
     location / {
         proxy_pass http://localhost:3000;
         proxy_http_version 1.1;
@@ -101,7 +110,21 @@ server {
         proxy_set_header Host $host;
         proxy_cache_bypass $http_upgrade;
     }
+
+    location @nextjs {
+        proxy_pass http://localhost:3000;
+    }
 }
+```
+
+### Important: Fix Permissions
+If images are still returning 404, run this command to verify Nginx can read the folder:
+```bash
+# Give ownership to Nginx user (www-data)
+sudo chown -R www-data:www-data /var/www/WebLY-Platform
+
+# Set correct read permissions
+sudo chmod -R 755 /var/www/WebLY-Platform
 ```
    > Press `Ctrl+X` to exit, then `Y` to save, then `Enter`.
 
