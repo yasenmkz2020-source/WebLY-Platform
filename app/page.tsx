@@ -20,7 +20,7 @@ export default function Home() {
                     {/* Right Side: Logo (Systeme style: Logo Left in LTR, Right in RTL) */}
                     <div className="flex items-center gap-2 shrink-0">
                         <Link href="/" className='flex items-center hover:opacity-80 transition-opacity'>
-                            <Image src="/logo.png" alt="Webly Logo" width={140} height={44} priority className="h-9 md:h-10 w-auto object-contain" />
+                            <Image src="/logo.png" alt="Webly Logo" width={150} height={50} priority className="h-9 md:h-10 w-auto object-contain" />
                         </Link>
                     </div>
 
@@ -177,7 +177,7 @@ export default function Home() {
                         {/* Col 1: Brand & Slogan */}
                         <div className="col-span-1 md:col-span-1">
                             <div className="flex items-center gap-2 mb-4">
-                                <Image src="/logo.png" alt="Webly Logo" width={120} height={40} className="h-8 w-auto opacity-90" />
+                                <Image src="/logo.png" alt="Webly Logo" width={150} height={50} className="h-8 w-auto opacity-90" />
                             </div>
                             <p className="text-gray-500 leading-relaxed mb-6 text-sm">
                                 منصتك الأولى لبناء مسارات البيع، إدارة العملاء، واستلام المدفوعات في ليبيا.
