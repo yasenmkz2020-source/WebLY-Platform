@@ -94,11 +94,11 @@ export default function Home() {
                         {/* 2. The Image Container (The 3D Glass Slab) */}
                         <div className="relative rounded-2xl bg-gray-900/5 ring-1 ring-inset ring-gray-900/10 lg:rounded-3xl transform rotate-x-6 -rotate-y-2 hover:rotate-0 transition-transform duration-700 ease-out">
                             <img
-                                src="/dashboard-mockup.png?v=4"
+                                src="/dashboard-mockup.png"
                                 alt="Webly Dashboard"
                                 width="1200"
                                 height="675"
-                                className="relative z-10 rounded-xl shadow-2xl w-full h-auto max-w-full"
+                                className="relative z-10 opacity-100 block w-full h-auto"
                             />
                         </div>
 
