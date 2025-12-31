@@ -92,11 +92,11 @@ export default function Home() {
                         <div className="absolute -inset-1 bg-linear-to-r from-indigo-500 to-purple-600 rounded-3xl blur-lg opacity-40 animate-pulse"></div>
 
                         {/* 2. The Image Container (The 3D Glass Slab) */}
-                        <div className="relative rounded-2xl bg-gray-900/5 ring-1 ring-inset ring-gray-900/10 lg:rounded-3xl transform rotate-x-6 -rotate-y-2 hover:rotate-0 transition-transform duration-700 ease-out">
+                        <div className="relative rounded-2xl bg-gray-900/5 ring-1 ring-inset ring-gray-900/10 lg:rounded-3xl transform rotate-x-6 -rotate-y-2 hover:rotate-0 transition-transform duration-700 ease-out aspect-video overflow-hidden">
                             <img
-                                src="/dashboard-mockup.png"
+                                src="/dashboard-mockup.png?v=1"
                                 alt="Webly Dashboard"
-                                className="rounded-xl shadow-2xl w-full h-auto"
+                                className="rounded-xl shadow-2xl w-full h-full object-cover"
                             />
                         </div>
 
