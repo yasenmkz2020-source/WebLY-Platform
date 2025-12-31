@@ -39,7 +39,7 @@ export default function SignupPage() {
         <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
             <div className="bg-white p-10 rounded-2xl shadow-xl w-full max-w-md border border-slate-100">
                 <div className="text-center mb-8">
-                    <Image src='/logo.png' alt='Webly' width={150} height={50} priority className="mx-auto mb-6" />
+                    <Image src='/logo.png' alt='Webly Logo' width={150} height={50} priority className="mx-auto mb-6" />
                     <h1 className="text-3xl font-bold text-slate-800 mb-2">أنشئ حسابك مجاناً</h1>
                     <p className="text-slate-500">ابدأ تجربتك المجانية لمدة 14 يوماً بدون بطاقة ائتمان.</p>
                 </div>
