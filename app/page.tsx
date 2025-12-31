@@ -7,7 +7,7 @@ import PricingSection from '@/components/landing/PricingSection';
 
 export default function Home() {
     return (
-        <div className="min-h-screen flex flex-col bg-white font-[IBM Plex Sans Arabic] text-slate-900 selection:bg-indigo-500 selection:text-white relative">
+        <div className="min-h-screen flex flex-col bg-white font-[IBM Plex Sans Arabic] text-slate-900 selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
 
             {/* Mesh Gradients Background (Revised for subtle look) */}
             <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-50/80 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
@@ -92,11 +92,11 @@ export default function Home() {
                         <div className="absolute -inset-1 bg-linear-to-r from-indigo-500 to-purple-600 rounded-3xl blur-lg opacity-40 animate-pulse"></div>
 
                         {/* 2. The Image Container (The 3D Glass Slab) */}
-                        <div className="relative rounded-2xl bg-gray-900/5 ring-1 ring-inset ring-gray-900/10 lg:rounded-3xl transform rotate-x-6 -rotate-y-2 hover:rotate-0 transition-transform duration-700 ease-out aspect-video overflow-hidden">
+                        <div className="relative rounded-2xl bg-gray-900/5 ring-1 ring-inset ring-gray-900/10 lg:rounded-3xl transform rotate-x-6 -rotate-y-2 hover:rotate-0 transition-transform duration-700 ease-out">
                             <img
-                                src="/dashboard-mockup.png?v=1"
+                                src="/dashboard-mockup.png"
                                 alt="Webly Dashboard"
-                                className="rounded-xl shadow-2xl w-full h-full object-cover"
+                                className="rounded-xl shadow-2xl w-full h-auto max-w-full"
                             />
                         </div>
 
