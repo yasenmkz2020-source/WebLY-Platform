@@ -7,7 +7,7 @@ import PricingSection from '@/components/landing/PricingSection';
 
 export default function Home() {
     return (
-        <div className="min-h-screen flex flex-col bg-white font-[IBM Plex Sans Arabic] text-slate-900 selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
+        <div className="flex flex-col bg-white font-[IBM Plex Sans Arabic] text-slate-900 selection:bg-indigo-500 selection:text-white relative">
 
             {/* Mesh Gradients Background (Revised for subtle look) */}
             <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-50/80 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
@@ -16,7 +16,7 @@ export default function Home() {
             {/* Navbar */}
             <nav className="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-xl shadow-slate-200 transition-all duration-300">
                 <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-
+                    { /* ... unchanged ... */}
                     {/* Right Side: Logo (Systeme style: Logo Left in LTR, Right in RTL) */}
                     <div className="flex items-center gap-2 shrink-0">
                         <Link href="/" className='flex items-center hover:opacity-80 transition-opacity'>
@@ -51,7 +51,7 @@ export default function Home() {
             </nav>
 
             {/* Hero Section */}
-            <header className="relative z-10 pt-40 pb-32 text-center max-w-5xl mx-auto px-6 overflow-x-clip">
+            <header className="relative z-10 pt-40 pb-32 text-center max-w-5xl mx-auto px-6 overflow-hidden">
 
                 {/* Trust Banner - Top */}
                 <div className="inline-flex items-center gap-2 bg-white border border-slate-200 px-4 py-1.5 rounded-full text-sm font-bold text-slate-600 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700 shadow-sm">
@@ -94,9 +94,9 @@ export default function Home() {
                         {/* 2. The Image Container (The 3D Glass Slab) */}
                         <div className="relative rounded-2xl bg-gray-900/5 ring-1 ring-inset ring-gray-900/10 lg:rounded-3xl transform rotate-x-6 -rotate-y-2 hover:rotate-0 transition-transform duration-700 ease-out">
                             <img
-                                src="/dashboard-mockup.png"
+                                src="/dashboard-mockup.png?v=3"
                                 alt="Webly Dashboard"
-                                className="rounded-xl shadow-2xl w-full h-auto max-w-full"
+                                className="relative z-10 rounded-xl shadow-2xl w-full h-auto max-w-full"
                             />
                         </div>
 
