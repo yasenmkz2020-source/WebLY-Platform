@@ -9,12 +9,13 @@ export const TrialGuard = ({ user }: { user: any }) => {
     const pathname = usePathname();
 
     useEffect(() => {
-        if (isTrialExpired(user)) {
-            // Allow access to billing and maybe upgrade pages
-            if (!pathname?.includes('/billing') && !pathname?.includes('/upgrade')) {
-                router.push('/billing?expired=true');
-            }
-        }
+        // 🔓 OVERRIDE: Allow everyone in for development
+        // if (isTrialExpired(user)) {
+        //     // Allow access to billing and maybe upgrade pages
+        //     if (!pathname?.includes('/billing') && !pathname?.includes('/upgrade')) {
+        //         router.push('/billing?expired=true');
+        //     }
+        // }
     }, [user, pathname, router]);
 
     return null;

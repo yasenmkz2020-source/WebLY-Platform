@@ -6,7 +6,7 @@ import { FunnelData } from '@/types';
 import { X, Search, ChevronRight, Check, TrendingUp, Users, ArrowRight, ArrowLeft, Target, Layout, FileText, Eye, Type, Globe, ShoppingBag, Video, Wrench, FastForward } from 'lucide-react';
 import { FUNNEL_TEMPLATES, FunnelTemplateConfig } from '@/data/funnelTemplates';
 import { TemplatePreview } from './funnels/TemplatePreview';
-import { funnelService } from '@/services/funnelService';
+import { createFunnel } from '@/actions/funnel-actions';
 
 interface CreateFunnelModalProps {
     isOpen: boolean;
@@ -37,13 +37,12 @@ export const CreateFunnelModal: React.FC<CreateFunnelModalProps> = ({ isOpen, on
         if (!selectedTemplate) return;
 
         try {
-            // Save using service
-            const newFunnel = await funnelService.createFunnel({
+            // Save using server action
+            const newFunnel = await createFunnel({
                 name: formData.name,
                 domain: `${formData.path}.${userSubdomain}.webly.ly`,
-                goal: selectedGoal,
-                currency: 'USD',
-                initialPages: selectedTemplate.schema.pages || []
+                templateId: selectedTemplate.id,
+                initialPages: selectedTemplate?.schema?.pages || []
             });
 
             // Close & Navigate

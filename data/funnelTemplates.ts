@@ -4,10 +4,13 @@ export interface FunnelTemplateConfig {
     id: string;
     name: string;
     description: string;
-    category: 'audience' | 'sales' | 'webinar' | 'custom';
+    category: 'audience' | 'sales' | 'webinar' | 'course' | 'custom';
     previewUrl: string;
     thumbnail: string;
     schema: FunnelData;
+    steps?: string[];
+    isPro?: boolean;
+    previewImage?: string;
 }
 
 // --- HELPER FUNCTIONS ---
@@ -142,48 +145,127 @@ export const FUNNEL_TEMPLATES: FunnelTemplateConfig[] = [
     // SELL (بيع)
     // ===================================
     {
-        id: 'sales-course',
-        name: 'Design Course',
-        description: 'قالب جاهز لبيع الدورات والكورسات.',
+        id: 'course-funnel-01',
+        name: 'دورة تعليمية احترافية',
+        description: 'قالب متكامل لبيع الدورات: صفحة هبوط + دفع + شكر',
+        thumbnail: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80',
+        previewImage: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80',
+        previewUrl: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80',
         category: 'sales',
-        previewUrl: 'https://images.unsplash.com/photo-1556742049-0cfed4f7a07d?auto=format&fit=crop&w=1200&q=80',
-        thumbnail: 'https://images.unsplash.com/photo-1556742049-0cfed4f7a07d?auto=format&fit=crop&w=800&q=80',
-        schema: createTemplate('tmpl_sales_1', 'Design Course', '#ef4444', [
+        steps: ['Sales Page', 'Checkout', 'Thank You'],
+        isPro: false,
+        schema: createTemplate('tmpl_course_1', 'Course Funnel', '#7c3aed', [
+            // STEP 1: Sales Page
             createPage('landing', 'Sales Page', [
-                // Hero with Video
-                createSection('section', {}, { backgroundColor: 'white', paddingY: '60px', textAlign: 'center' }, [
+                // Sticky Bar
+                createSection('section', {}, { backgroundColor: '#ef4444', paddingY: '10px', textAlign: 'center', color: 'white' }, [
                     createRow([
                         createColumn([
-                            createBlock('headline', { text: 'الدورة الشاملة في التصميم', align: 'center' }, { fontSize: '3rem', fontWeight: 'bold', marginBottom: '20px' }),
-                            createBlock('video', { videoType: 'youtube', videoId: 'dQw4w9WgXcQ' }, { width: '100%', aspectRatio: '16/9', borderRadius: '15px', marginBottom: '30px' })
+                            createBlock('headline', { text: 'العرض ينتهي قريباً: خصم 50%', align: 'center' }, { fontSize: '1.2rem', fontWeight: 'bold', color: 'white', display: 'inline-block', marginRight: '15px' }),
+                            createBlock('countdown', { deadline: new Date(Date.now() + 86400000).toISOString() }, { color: 'white', fontSize: '1.5rem', fontWeight: 'bold', display: 'inline-block' })
                         ])
                     ])
                 ]),
-                // 3-Column Features
-                createSection('section', {}, { backgroundColor: '#f9fafb', paddingY: '60px' }, [
+                // Hero Section
+                createSection('section', {}, { backgroundColor: '#1e1b4b', color: 'white', paddingY: '80px', textAlign: 'center' }, [
                     createRow([
                         createColumn([
-                            createBlock('icon', { icon: 'Layout' }, { fontSize: '40px', color: '#ef4444', marginBottom: '15px', align: 'center' }),
-                            createBlock('headline', { text: 'أساسيات التصميم', align: 'center' }, { fontSize: '1.2rem', fontWeight: 'bold' }),
-                            createBlock('paragraph', { text: 'تعلم القواعد الذهبية للتصميم.', align: 'center' })
-                        ], '33%'),
-                        createColumn([
-                            createBlock('icon', { icon: 'PenTool' }, { fontSize: '40px', color: '#ef4444', marginBottom: '15px', align: 'center' }),
-                            createBlock('headline', { text: 'أدوات المحترفين', align: 'center' }, { fontSize: '1.2rem', fontWeight: 'bold' }),
-                            createBlock('paragraph', { text: 'اتقن استخدام Photoshop و Figma.', align: 'center' })
-                        ], '33%'),
-                        createColumn([
-                            createBlock('icon', { icon: 'Briefcase' }, { fontSize: '40px', color: '#ef4444', marginBottom: '15px', align: 'center' }),
-                            createBlock('headline', { text: 'سوق العمل', align: 'center' }, { fontSize: '1.2rem', fontWeight: 'bold' }),
-                            createBlock('paragraph', { text: 'كيف تجد وظيفتك الأولى.', align: 'center' })
-                        ], '33%')
+                            createBlock('headline', { text: 'تعلم كيف تطلق مشروعك التجاري في 30 يوماً', align: 'center' }, { fontSize: '3.5rem', fontWeight: 'bold', color: 'white' }),
+                            createBlock('paragraph', { text: 'كورس مكثف يأخذك من الصفر إلى أول مبيعة.', align: 'center' }, { fontSize: '1.5rem', color: '#cbd5e1', marginBottom: '40px' }),
+                            createBlock('image', { url: 'https://placehold.co/800x450/1e1b4b/white?text=Course+Interface+Mockup' }, { borderRadius: '15px', boxShadow: '0 20px 50px rgba(0,0,0,0.5)', maxWidth: '800px', margin: '0 auto 30px' }),
+                            createBlock('button', { text: 'سجل الآن - خصم 50%' }, { backgroundColor: '#7c3aed', color: 'white', padding: '20px 60px', borderRadius: '50px', fontSize: '1.5rem', fontWeight: 'bold', boxShadow: '0 0 30px rgba(124, 58, 237, 0.4)' }),
+                            createBlock('paragraph', { text: '⭐⭐⭐⭐⭐ موثوق من قبل +1000 طالب', align: 'center' }, { color: '#fbbf24', marginTop: '20px', fontWeight: 'bold' })
+                        ])
                     ])
                 ]),
-                // CTA
-                createSection('section', {}, { backgroundColor: 'white', paddingY: '80px', textAlign: 'center' }, [
+                // Problem / Solution
+                createSection('section', {}, { backgroundColor: 'white', paddingY: '80px' }, [
                     createRow([
                         createColumn([
-                            createBlock('button', { text: 'اشتر الآن - 49 د.ل' }, { backgroundColor: '#ef4444', color: 'white', fontSize: '1.5rem', padding: '20px 60px', borderRadius: '8px', fontWeight: 'bold', boxShadow: '0 10px 20px rgba(239, 68, 68, 0.3)' })
+                            createBlock('headline', { text: 'بدون الكورس ❌', align: 'center' }, { color: '#ef4444', marginBottom: '20px' }),
+                            createBlock('paragraph', { text: '❌ تضيع وقتك في البحث العشوائي.\n❌ تخسر مالك في تجارب فاشلة.\n❌ لا تجد من يوجهك.', align: 'right' }, { lineHeight: '2' })
+                        ], '50%'),
+                        createColumn([
+                            createBlock('headline', { text: 'مع الكورس ✅', align: 'center' }, { color: '#10b981', marginBottom: '20px' }),
+                            createBlock('paragraph', { text: '✅ خطة واضحة خطوة بخطوة.\n✅ توفير المال والجهد.\n✅ دعم فني ودخول لمجتمع خاص.', align: 'right' }, { lineHeight: '2' })
+                        ], '50%')
+                    ])
+                ]),
+                // Curriculum (Modules)
+                createSection('section', {}, { backgroundColor: '#f8fafc', paddingY: '80px' }, [
+                    createRow([
+                        createColumn([
+                            createBlock('headline', { text: 'محتوى الكورس', align: 'center' }, { fontSize: '2.5rem', marginBottom: '40px', color: '#1e1b4b' }),
+                            createBlock('headline', { text: 'Module 1: الأساسيات', align: 'right' }, { backgroundColor: 'white', padding: '15px', borderRadius: '8px', boxShadow: '0 2px 5px rgba(0,0,0,0.05)', marginBottom: '10px', fontSize: '1.2rem' }),
+                            createBlock('headline', { text: 'Module 2: التسويق الرقمي', align: 'right' }, { backgroundColor: 'white', padding: '15px', borderRadius: '8px', boxShadow: '0 2px 5px rgba(0,0,0,0.05)', marginBottom: '10px', fontSize: '1.2rem' }),
+                            createBlock('headline', { text: 'Module 3: المبيعات والإغلاق', align: 'right' }, { backgroundColor: 'white', padding: '15px', borderRadius: '8px', boxShadow: '0 2px 5px rgba(0,0,0,0.05)', marginBottom: '10px', fontSize: '1.2rem' }),
+                            createBlock('headline', { text: 'Module 4: التوسع والنمو', align: 'right' }, { backgroundColor: 'white', padding: '15px', borderRadius: '8px', boxShadow: '0 2px 5px rgba(0,0,0,0.05)', marginBottom: '10px', fontSize: '1.2rem' })
+                        ])
+                    ])
+                ]),
+                // Instructor Bio
+                createSection('section', {}, { backgroundColor: 'white', paddingY: '80px' }, [
+                    createRow([
+                        createColumn([
+                            createBlock('image', { url: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80' }, { borderRadius: '50%', width: '200px', height: '200px', objectFit: 'cover', margin: '0 auto' })
+                        ], '30%'),
+                        createColumn([
+                            createBlock('headline', { text: 'مدربك: أحمد الفلاني', align: 'right' }, { fontSize: '2rem', color: '#1e1b4b' }),
+                            createBlock('paragraph', { text: 'رائد أعمال متسلسل ساعد أكثر من 500 شركة ناشئة على النمو. خبرة 10 سنوات في السوق العربي والعالمي.', align: 'right' }, { fontSize: '1.1rem', color: '#475569' })
+                        ], '70%')
+                    ])
+                ]),
+                // FAQ
+                createSection('section', {}, { backgroundColor: '#f1f5f9', paddingY: '80px', textAlign: 'center' }, [
+                    createRow([
+                        createColumn([
+                            createBlock('headline', { text: 'الأسئلة الشائعة', align: 'center' }, { fontSize: '2.5rem', marginBottom: '30px' }),
+                            createBlock('paragraph', { text: 'هل الكورس مناسب للمبتدئين؟ نعم بالتأكيد...', align: 'right' }, { backgroundColor: 'white', padding: '20px', borderRadius: '10px', marginBottom: '10px' }),
+                            createBlock('paragraph', { text: 'كيف أحصل على الدعم؟ عبر مجتمعنا الخاص...', align: 'right' }, { backgroundColor: 'white', padding: '20px', borderRadius: '10px', marginBottom: '10px' }),
+                            createBlock('button', { text: 'انضم الآن' }, { backgroundColor: '#7c3aed', color: 'white', padding: '20px 60px', borderRadius: '50px', marginTop: '30px', fontWeight: 'bold' })
+                        ])
+                    ])
+                ])
+            ]),
+
+            // STEP 2: Checkout Page
+            createPage('checkout', 'Checkout', [
+                createSection('section', {}, { backgroundColor: '#f8fafc', paddingY: '60px' }, [
+                    createRow([
+                        createColumn([
+                            createBlock('headline', { text: 'أكمل بياناتك للتسجيل', align: 'center' }, { fontSize: '2rem', marginBottom: '30px', color: '#1e1b4b' }),
+                            createBlock('input', { placeholder: 'الاسم الكامل' }, { padding: '15px', borderRadius: '5px', width: '100%', marginBottom: '15px', border: '1px solid #cbd5e1' }),
+                            createBlock('input', { placeholder: 'البريد الإلكتروني' }, { padding: '15px', borderRadius: '5px', width: '100%', marginBottom: '15px', border: '1px solid #cbd5e1' }),
+                            createBlock('input', { placeholder: 'رقم الهاتف' }, { padding: '15px', borderRadius: '5px', width: '100%', marginBottom: '30px', border: '1px solid #cbd5e1' }),
+
+                            createBlock('headline', { text: 'بيانات الدفع', align: 'right' }, { fontSize: '1.2rem', marginBottom: '10px', fontWeight: 'bold' }),
+                            createBlock('input', { placeholder: 'رقم البطاقة' }, { padding: '15px', borderRadius: '5px', width: '100%', marginBottom: '15px', border: '1px solid #cbd5e1' }),
+
+                            // Order Bump
+                            createBlock('paragraph', { text: '🔲 إضافة جلسة استشارية خاصة (فقط 50 د.ل)', align: 'right' }, { backgroundColor: '#eff6ff', padding: '15px', borderRadius: '5px', border: '1px dashed #3b82f6', color: '#1e40af', fontWeight: 'bold', marginBottom: '30px' }),
+
+                            createBlock('button', { text: 'إتمام الطلب - 199 د.ل' }, { backgroundColor: '#10b981', color: 'white', padding: '20px', borderRadius: '5px', width: '100%', fontSize: '1.2rem', fontWeight: 'bold', boxShadow: '0 4px 6px rgba(16, 185, 129, 0.3)' }),
+
+                            createBlock('paragraph', { text: '🔒 دفع آمن ومشفر 100% | ضمان استعادة الأموال لمدة 30 يوم', align: 'center' }, { fontSize: '0.9rem', color: '#64748b', marginTop: '20px' })
+                        ], '60%'),
+                        createColumn([
+                            createBlock('headline', { text: 'ملخص الطلب', align: 'right' }),
+                            createBlock('paragraph', { text: 'دورة إطلاق المشاريع (199 د.ل)', align: 'right' }, { borderBottom: '1px solid #eee', paddingBottom: '10px', marginBottom: '10px' }),
+                            createBlock('paragraph', { text: 'الإجمالي: 199 د.ل', align: 'right' }, { fontWeight: 'bold', fontSize: '1.2rem' })
+                        ], '40%')
+                    ])
+                ])
+            ]),
+
+            // STEP 3: Thank You Page
+            createPage('thankyou', 'Thank You', [
+                createSection('section', {}, { backgroundColor: 'white', paddingY: '100px', textAlign: 'center' }, [
+                    createRow([
+                        createColumn([
+                            createBlock('icon', { icon: 'CheckCircle' }, { fontSize: '80px', color: '#10b981', marginBottom: '20px' }),
+                            createBlock('headline', { text: 'شكراً لثقتك! تم تأكيد تسجيلك', align: 'center' }, { fontSize: '3rem', color: '#1e1b4b', marginBottom: '20px' }),
+                            createBlock('paragraph', { text: 'لقد أرسلنا تفاصيل الدخول إلى بريدك الإلكتروني.', align: 'center' }, { fontSize: '1.2rem', color: '#64748b', marginBottom: '40px' }),
+                            createBlock('button', { text: 'الدخول لمنطقة الأعضاء' }, { backgroundColor: '#7c3aed', color: 'white', padding: '20px 50px', borderRadius: '50px', fontWeight: 'bold' })
                         ])
                     ])
                 ])
