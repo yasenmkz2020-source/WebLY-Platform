@@ -3,29 +3,42 @@ import React, { useState, useEffect } from 'react';
 import { CheckCircle, X } from 'lucide-react';
 
 const NAMES = [
-    { name: "أحمد المرغني", city: "طرابلس" },
-    { name: "سالم الورفلي", city: "بنغازي" },
-    { name: "فاطمة الزهراء", city: "مصراتة" },
-    { name: "محمد الكوني", city: "الزاوية" },
-    { name: "علي التاجوري", city: "تاجوراء" },
-    { name: "سارة بن عامر", city: "سبها" },
-    { name: "Khaled Al-Faitori", city: "Benghazi" },
-    { name: "Amani Yusuf", city: "Tripoli" }
+    { arabic: "أحمد المرغني", english: "Ahmed Almarghini", city: "طرابلس" },
+    { arabic: "سالم الورفلي", english: "Salem Al-Warfali", city: "بنغازي" },
+    { arabic: "فاطمة الزهراء", english: "Fatima Al-Zahra", city: "مصراتة" },
+    { arabic: "محمد الكوني", english: "Mohammed Al-Koni", city: "الزاوية" },
+    { arabic: "علي التاجوري", english: "Ali Al-Tajouri", city: "تاجوراء" },
+    { arabic: "سارة بن عامر", english: "Sara Ben Amer", city: "سبها" },
+    { arabic: "خالد الفيتوري", english: "Khaled Al-Faitori", city: "بنغازي" },
+    { arabic: "أماني يوسف", english: "Amani Yusuf", city: "طرابلس" },
+    { arabic: "مصطفى قدور", english: "Mustafa Qaddour", city: "مصراتة" },
+    { arabic: "ناجي الشيباني", english: "Naji Al-Shaibani", city: "طرابلس" },
+    { arabic: "هدى العبيدي", english: "Huda Al-Obeidi", city: "بنغازي" },
+    { arabic: "عمر المختار", english: "Omar Mukhtar", city: "طبرق" },
+    { arabic: "ياسين الفلاني", english: "Yaseen Al-Fulani", city: "طرابلس" },
+    { arabic: "رانيا الكيب", english: "Rania Al-Keib", city: "صبراتة" },
+    { arabic: "محمود الديب", english: "Mahmoud Al-Deeb", city: "زليتن" },
+    { arabic: "ليلى المغربي", english: "Laila Al-Maghrabi", city: "أجدابيا" },
+    { arabic: "طارق السويحلي", english: "Tariq Al-Swehli", city: "مصراتة" },
+    { arabic: "نور الدين", english: "Nour Al-Din", city: "غريان" },
+    { arabic: "جمال بن حليم", english: "Jamal Ben Halim", city: "درنة" },
+    { arabic: "سميرة القذافي", english: "Samira Al-Gaddafi", city: "سرت" },
+    { arabic: "وليد الرجباني", english: "Walid Al-Rajbani", city: "الزنتان" }
 ];
 
 export default function SocialProofToast() {
     const [visible, setVisible] = useState(false);
-    const [currentProof, setCurrentProof] = useState(NAMES[0]);
+    const [currentProof, setCurrentProof] = useState<{ name: string; city: string } | null>(null);
     const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
         setMounted(true);
 
-        // Randomly pick a name initially or from local storage if available
-        const savedName = localStorage.getItem('webly_signup_name');
+        // Check for recent signup
+        const savedName = localStorage.getItem('recentSignup');
         if (savedName) {
             setCurrentProof({ name: savedName, city: "انضم الآن" });
-            localStorage.removeItem('webly_signup_name'); // Show once
+            localStorage.removeItem('recentSignup'); // Show once
             setVisible(true);
             setTimeout(() => setVisible(false), 6000);
         } else {
@@ -45,7 +58,10 @@ export default function SocialProofToast() {
 
     const triggerProof = () => {
         const random = NAMES[Math.floor(Math.random() * NAMES.length)];
-        setCurrentProof(random);
+        setCurrentProof({
+            name: `${random.arabic} | ${random.english}`,
+            city: random.city
+        });
         setVisible(true);
 
         setTimeout(() => {
@@ -53,7 +69,7 @@ export default function SocialProofToast() {
         }, 6000); // Show for 6 seconds
     };
 
-    if (!mounted || !visible) return null;
+    if (!mounted || !visible || !currentProof) return null;
 
     return (
         <div

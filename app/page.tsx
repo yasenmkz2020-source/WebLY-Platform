@@ -66,7 +66,7 @@ export default function Home() {
                 </h1>
 
                 <p className="text-xl md:text-2xl text-slate-500 max-w-3xl mx-auto leading-relaxed mb-12 animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200">
-                    المنصة الليبية الأولى لبناء صفحات الهبوط، <span className="text-slate-900 font-bold">القوالب الجاهزة</span>، قمع مبيعات (Funnels) <span className="text-slate-900 font-bold">بالسحب والإفلات</span> - دون الحاجة لخبرة تقنية.
+                    المنصة الليبية الأولى لبناء صفحات الهبوط، <span className="text-slate-900 font-bold">القوالب الجاهزة</span>، ومسارات البيع (Funnels) <span className="text-slate-900 font-bold">بالسحب والإفلات</span> - دون الحاجة لخبرة تقنية.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-300">
@@ -138,7 +138,7 @@ export default function Home() {
                             </div>
                             <h3 className="text-2xl font-bold mb-3 text-slate-900">بناء صفحات الهبوط</h3>
                             <p className="text-slate-500 leading-relaxed">
-                                صمم صفحات هبوط احترافية ومسارات مبيعات عالية التحويل باستخدام محرر السحب والإفلات البسيط. لا يتطلب أي كود.
+                                صمم صفحات هبوط احترافية باستخدام <strong>محرر السحب والإفلات</strong> ومجموعة من <strong>القوالب الجاهزة</strong>. لا يتطلب أي كود.
                             </p>
                         </div>
 
