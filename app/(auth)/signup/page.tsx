@@ -37,7 +37,7 @@ export default function SignupPage() {
 
     return (
         <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
-            <div className="bg-white p-10 rounded-2xl shadow-xl w-full max-w-md border border-slate-100">
+            <div className="bg-white p-6 md:p-10 rounded-2xl shadow-xl w-full max-w-md border border-slate-100 mx-4">
                 <div className="text-center mb-8">
                     <img src='/logo.png' alt='Webly Logo' width="150" height="50" className="mx-auto mb-6" />
                     <h1 className="text-3xl font-bold text-slate-800 mb-2">أنشئ حسابك مجاناً</h1>
@@ -46,33 +46,33 @@ export default function SignupPage() {
 
                 <form onSubmit={handleRegister} className="space-y-4">
                     <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-1">الاسم الكامل</label>
+                        <label className="block text-base font-bold text-slate-700 mb-1">الاسم الكامل</label>
                         <input
                             type="text"
                             placeholder="أحمد علي"
-                            className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition-all"
+                            className="w-full px-4 h-12 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition-all"
                             required
                             value={fullName}
                             onChange={(e) => setFullName(e.target.value)}
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+                        <label className="block text-base font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
                         <input
                             type="email"
                             placeholder="name@example.com"
-                            className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition-all"
+                            className="w-full px-4 h-12 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition-all"
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-1">كلمة المرور</label>
+                        <label className="block text-base font-bold text-slate-700 mb-1">كلمة المرور</label>
                         <input
                             type="password"
                             placeholder="••••••••"
-                            className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition-all"
+                            className="w-full px-4 h-12 rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition-all"
                             required
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}

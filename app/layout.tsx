@@ -10,8 +10,8 @@ const font = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-    title: 'Webly',
-    description: 'Webly Platform',
+    title: 'Webly | المنصة الليبية الأولى لبناء صفحات الهبوط',
+    description: 'ابنِ تجارتك الإلكترونية في دقائق.',
 };
 
 export default function RootLayout({
@@ -20,8 +20,13 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="ar" dir="rtl">
-            <body className={`${font.className} min-h-screen bg-gray-50 flex flex-col`}>
+        <html lang="ar" dir="rtl" className="scroll-smooth">
+            {/* CRITICAL FIX: 
+                 1. No h-screen
+                 2. No overflow-hidden
+                 3. min-h-screen allows it to grow naturally 
+              */}
+            <body className={`${font.className} min-h-screen bg-white font-sans antialiased`}>
                 {children}
             </body>
         </html>

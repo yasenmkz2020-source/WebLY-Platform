@@ -8,7 +8,7 @@ import SocialProofToast from '@/components/landing/SocialProofToast';
 
 export default function Home() {
     return (
-        <div className="flex flex-col bg-white font-[IBM Plex Sans Arabic] text-slate-900 selection:bg-indigo-500 selection:text-white relative">
+        <main className="w-full relative flex flex-col items-center justify-start bg-white font-[IBM Plex Sans Arabic] text-slate-900 selection:bg-indigo-500 selection:text-white">
 
             {/* Mesh Gradients Background (Revised for subtle look) */}
             <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-50/80 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
@@ -21,12 +21,12 @@ export default function Home() {
                     {/* Right Side: Logo (Systeme style: Logo Left in LTR, Right in RTL) */}
                     <div className="flex items-center gap-2 shrink-0">
                         <Link href="/" className='flex items-center hover:opacity-80 transition-opacity'>
-                            <img src="/logo.png" alt="Webly Logo" width="150" height="50" className="h-9 md:h-10 w-auto object-contain" />
+                            <img src="/logo.png" alt="Webly Logo" width="150" height="50" className="h-10 w-auto md:h-14 object-contain" />
                         </Link>
                     </div>
 
                     {/* Center: Navigation Links */}
-                    <div className="hidden md:flex items-center gap-8 font-medium text-slate-600 text-sm">
+                    <div className="hidden md:flex items-center gap-8 font-medium text-slate-700 text-base">
                         <a href="#features" className="hover:text-indigo-600 transition-colors">المميزات</a>
                         <a href="#pricing" className="hover:text-indigo-600 transition-colors">الأسعار</a>
                         <a href="#testimonials" className="hover:text-indigo-600 transition-colors">آراء العملاء</a>
@@ -40,10 +40,10 @@ export default function Home() {
                         </button>
 
                         <div className="hidden md:flex items-center gap-3">
-                            <Link href="/login" className="text-slate-600 font-medium hover:text-indigo-600 text-sm px-4 py-2 transition-colors">
+                            <Link href="/login" className="text-slate-600 font-medium hover:text-indigo-600 text-lg px-4 py-2 transition-colors">
                                 دخول
                             </Link>
-                            <Link href="/signup" className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-5 py-2 rounded-full font-bold shadow-lg shadow-indigo-200 transition-all hover:scale-105 active:scale-95">
+                            <Link href="/signup" className="bg-indigo-600 hover:bg-indigo-700 text-white text-lg px-6 py-2.5 rounded-full font-bold shadow-md shadow-indigo-200 transition-all hover:scale-105 active:scale-95 flex items-center h-12">
                                 ابدأ مجاناً
                             </Link>
                         </div>
@@ -244,6 +244,6 @@ export default function Home() {
                 </div>
             </footer>
             <SocialProofToast />
-        </div>
+        </main>
     );
 }

@@ -2,15 +2,22 @@
 
 @layer base {
 
-  html,
-  body {
+  /* KEEP THIS: This forces the browser to handle scrolling */
+  html {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
     scroll-behavior: smooth;
   }
 
+  /* KEEP THIS: This prevents the body from trapping scroll */
   body {
-    overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    /* Let content flow naturally */
+    position: relative;
   }
 }
 
