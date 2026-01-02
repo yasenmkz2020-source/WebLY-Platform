@@ -262,10 +262,13 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                 const params = new URLSearchParams(window.location.search);
                 const stepParam = params.get('step');
 
-                // 3. Fetch Funnel Manifest
-                const funnelRes = await fetch(`/api/funnels/${funnelId}`);
-                if (!funnelRes.ok) throw new Error('Failed to load funnel structure');
-                const funnelData = await funnelRes.json();
+                // 3. Fetch Funnel Manifest (Use Prop if available)
+                let funnelData = funnel;
+                if (!funnelData) {
+                    const funnelRes = await fetch(`/api/funnels/${funnelId}`);
+                    if (!funnelRes.ok) throw new Error('Failed to load funnel structure');
+                    funnelData = await funnelRes.json();
+                }
 
                 // 4. Find Target Page
                 const pages = funnelData.pages || [];
