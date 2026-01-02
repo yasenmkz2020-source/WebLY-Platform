@@ -1,46 +1,19 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
-export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params;
+export async function GET(request: Request, { params }: { params: { id: string } }) {
+  const supabase = await createClient();
 
-  const supabaseAdmin = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
+  // Fetch Funnel + Linked Pages (Note: we use the relation 'funnel_pages')
+  const { data, error } = await supabase
+    .from('funnels')
+    .select('*, funnel_pages(*)')
+    .eq('id', params.id)
+    .single();
 
-  try {
-    const { data: funnel, error } = await supabaseAdmin
-      .from('funnels')
-      .select(`
-                *,
-                pages (
-                    id,
-                    name,
-                    slug,
-                    updated_at
-                )
-            `)
-      .eq('id', id)
-      .single();
-
-    if (error || !funnel) {
-      console.error('Funnel Fetch Error:', error);
-      return NextResponse.json({ error: 'Funnel not found' }, { status: 404 });
-    }
-
-    // Sort pages by updated_at (or creation order ideally, but updated_at provided)
-    if (funnel.pages && Array.isArray(funnel.pages)) {
-      funnel.pages.sort((a: any, b: any) => new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime());
-    }
-
-    return NextResponse.json(funnel);
-
-  } catch (e: any) {
-    console.error('Server Error:', e.message);
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 404 });
   }
+
+  return NextResponse.json(data);
 }

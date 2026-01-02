@@ -149,7 +149,7 @@ export interface FunnelPage {
   sections: FunnelSection[];
 }
 
-export type FunnelTemplate = 'business' | 'fashion' | 'tech';
+export type FunnelTemplate = 'business' | 'fashion' | 'tech' | 'custom';
 
 export interface FunnelData {
   id: string;

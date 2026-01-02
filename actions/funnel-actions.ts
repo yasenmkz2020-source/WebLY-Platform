@@ -2,7 +2,38 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
-import { COURSE_TEMPLATE_DATA } from '@/data/templates/courseContent';
+
+// --- 1. DEFINE THE FURNITURE (DEFAULT CONTENT) ---
+const DEFAULT_FUNNEL_CONTENT = {
+    version: "1",
+    elements: [
+        {
+            id: "hero-section",
+            type: "section",
+            content: {
+                headline: "ابدأ رحلتك التعليمية اليوم",
+                subheadline: "دورة شاملة تأخذك من المبتدئ إلى المحترف"
+            },
+            styles: {
+                padding: "80px 20px",
+                textAlign: "center",
+                backgroundColor: "#f8fafc"
+            }
+        },
+        {
+            id: "text-demo",
+            type: "text",
+            content: {
+                text: "هذا النص تم إضافته تلقائياً. يمكنك تعديله أو حذفه."
+            },
+            styles: {
+                marginTop: "20px",
+                fontSize: "18px",
+                color: "#64748b"
+            }
+        }
+    ]
+};
 
 export async function createFunnel(input: {
     name: string;
@@ -17,7 +48,7 @@ export async function createFunnel(input: {
         throw new Error('Unauthorized');
     }
 
-    // 1. Create Funnel
+    // --- 2. CREATE THE FUNNEL CONTAINER ---
     const { data: funnel, error: funnelError } = await supabase
         .from('funnels')
         .insert({
@@ -25,52 +56,40 @@ export async function createFunnel(input: {
             domain: input.domain,
             user_id: user.id,
             status: 'draft',
-            type: 'course', // Defaulting to course as per use case, or derive
-            steps_count: input.initialPages?.length || 0
+            type: 'course',
+            steps_count: input.initialPages?.length || 0,
+            slug: input.name.toLowerCase().replace(/\s+/g, '-') // Auto-generate slug
         })
         .select()
         .single();
 
     if (funnelError) throw new Error(funnelError.message);
 
-    // 2. Create Pages
+    // --- 3. CREATE THE PAGES (IN THE CORRECT TABLE) ---
     if (input.initialPages && input.initialPages.length > 0) {
         let orderIndex = 0;
+        
         for (const page of input.initialPages) {
-            let pageContent = [];
-
-            // COURSE FUNNEL LOGIC
-            if (input.templateId === 'course-funnel-01') {
-                // Determine content based on page type 
-                // In funnelTemplates.ts, Sales Page is 'landing'
-                if (page.type === 'landing' || page.name === 'Sales Page') {
-                    pageContent = COURSE_TEMPLATE_DATA.salesPage.elements;
-                } else if (page.type === 'checkout') {
-                    pageContent = COURSE_TEMPLATE_DATA.checkoutPage.elements;
-                } else if (page.type === 'thankyou') {
-                    pageContent = COURSE_TEMPLATE_DATA.thankYouPage.elements;
-                }
-            } else {
-                // Default content from template schema if available?
-                // For now, if provided in schema, maybe we should use it?
-                // But the schema structure in funnelTemplates.ts (sections/rows) is simpler than 'elements'.
-                // If the builder expects 'elements', we need to transform or use empty.
-                // Assuming empty for others as per current valid behavior.
-            }
+            
+            // Force the content to always be the default (Fixes the Empty Error)
+            const contentToSave = DEFAULT_FUNNEL_CONTENT;
 
             const { error: pageError } = await supabase
-                .from('pages')
+                .from('funnel_pages') // <--- FIXED: WRITING TO CORRECT TABLE
                 .insert({
                     funnel_id: funnel.id,
                     name: page.name,
+                    // Slug logic: ensure it is url-friendly
                     slug: page.name.toLowerCase().replace(/\s+/g, '-'),
                     type: page.type,
-                    order_index: orderIndex,
-                    content_elements: pageContent.length > 0 ? pageContent : [], // Use pre-filled furniture
-                    updated_at: new Date().toISOString()
+                    order: orderIndex, // <--- FIXED: MATCHING DB COLUMN NAME
+                    content: contentToSave, // <--- FIXED: SAVING JSON OBJECT DIRECTLY
+                    is_published: false
                 });
 
-            if (pageError) console.error('Error creating page:', pageError);
+            if (pageError) {
+                console.error('Error creating page:', pageError);
+            }
             orderIndex++;
         }
     }
@@ -78,7 +97,6 @@ export async function createFunnel(input: {
     revalidatePath('/funnels');
     return funnel;
 }
-
 
 export async function getFunnelDetails(funnelId: string) {
     const supabase = await createClient();
@@ -88,10 +106,7 @@ export async function getFunnelDetails(funnelId: string) {
         .eq('id', funnelId)
         .single();
 
-    if (error) {
-        // console.error(error); 
-        return null;
-    }
+    if (error) return null;
     return data;
 }
 
@@ -106,11 +121,27 @@ export async function updateFunnelOffer(funnelId: string, offerData: { type: 'le
         })
         .eq('id', funnelId);
 
+    if (error) throw new Error(error.message);
+
+    revalidatePath(`/funnels/${funnelId}/settings`);
+    return { success: true };
+}
+
+export async function deleteFunnel(funnelId: string) {
+    const supabase = await createClient();
+
+    // The 'Cascade Delete' in Supabase will automatically wipe the pages
+    const { error } = await supabase
+        .from('funnels')
+        .delete()
+        .eq('id', funnelId);
+
     if (error) {
-        console.error('Update Offer Error:', error);
+        console.error('Delete Funnel Error:', error);
         throw new Error(error.message);
     }
 
-    revalidatePath(`/funnels/${funnelId}/settings`);
+    revalidatePath('/dashboard/funnels');
+    revalidatePath('/funnels');
     return { success: true };
 }

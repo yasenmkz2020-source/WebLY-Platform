@@ -1,10 +1,12 @@
 "use client";
 import React, { useState } from 'react';
-import { Search, Plus, MoreVertical, Settings } from 'lucide-react';
+import { Search, Plus, MoreVertical, Settings, Trash2 } from 'lucide-react'; // Added Trash2
 import Link from 'next/link';
 import { CreateFunnelModal } from '@/components/CreateFunnelModal';
 import { funnelService } from '@/services/funnelService';
 import { useRouter } from 'next/navigation';
+import { deleteFunnel } from '@/actions/funnel-actions'; // Added Delete Action
+import { toast } from 'sonner'; // Added Toast
 
 export default function FunnelsPage() {
     const [funnels, setFunnels] = useState<any[]>([]);
@@ -13,28 +15,29 @@ export default function FunnelsPage() {
     const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
     const router = useRouter();
 
+    const loadFunnels = async () => {
+        try {
+            const data = await funnelService.getFunnels();
+            console.log("Loaded Funnels:", data);
+            // Enrich with Mock Stats if needed
+            const enriched = data.map(f => ({
+                ...f,
+                stats: {
+                    views: Math.floor(Math.random() * 5000),
+                    leads: Math.floor(Math.random() * 500),
+                    conversion: (Math.random() * 20).toFixed(1),
+                    history: Array.from({ length: 7 }).map(() => ({ value: Math.floor(Math.random() * 100) }))
+                }
+            }));
+            setFunnels(enriched);
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     React.useEffect(() => {
-        const loadFunnels = async () => {
-            try {
-                const data = await funnelService.getFunnels();
-                console.log("Loaded Funnels:", data);
-                // Enrich with Mock Stats if needed
-                const enriched = data.map(f => ({
-                    ...f,
-                    stats: {
-                        views: Math.floor(Math.random() * 5000),
-                        leads: Math.floor(Math.random() * 500),
-                        conversion: (Math.random() * 20).toFixed(1),
-                        history: Array.from({ length: 7 }).map(() => ({ value: Math.floor(Math.random() * 100) }))
-                    }
-                }));
-                setFunnels(enriched);
-            } catch (error) {
-                console.error(error);
-            } finally {
-                setLoading(false);
-            }
-        };
         loadFunnels();
     }, []);
 
@@ -51,12 +54,30 @@ export default function FunnelsPage() {
             router.push(`/funnels/${newFunnel.id}/editor`);
         } catch (error) {
             console.error("Failed to create funnel", error);
+            toast.error("فشل إنشاء القمع");
         }
     };
 
     // Helper to navigate to funnel dashboard
     const handleRowClick = (funnelId: string) => {
-        router.push(`/funnels/${funnelId}`);
+        router.push(`/funnels/${funnelId}/editor`); // Changed to go to Editor directly for convenience
+    };
+
+    // --- NEW DELETE FUNCTION ---
+    const handleDelete = async (e: React.MouseEvent, id: string) => {
+        e.stopPropagation();
+        setOpenDropdownId(null);
+
+        if (confirm('⚠️ هل أنت متأكد من حذف هذا القمع؟\nسيتم حذف جميع الصفحات المرتبطة به.')) {
+            try {
+                await deleteFunnel(id);
+                toast.success('تم حذف القمع بنجاح');
+                loadFunnels(); // Reload list
+            } catch (error) {
+                console.error(error);
+                toast.error('فشل في حذف القمع');
+            }
+        }
     };
 
     return (
@@ -85,7 +106,7 @@ export default function FunnelsPage() {
             </div>
 
             {/* Funnels List Table */}
-            <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-visible">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-visible min-h-[300px]">
                 <table className="w-full text-right border-collapse">
                     <thead className="bg-slate-50 text-slate-500 text-xs font-bold">
                         <tr>
@@ -107,7 +128,7 @@ export default function FunnelsPage() {
                                 <td className="p-4 relative">
                                     <div className="flex items-center gap-3">
                                         <div className="w-10 h-10 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center font-bold text-sm uppercase group-hover:bg-brand-600 group-hover:text-white transition-colors">
-                                            {funnel.name.substring(0, 2)}
+                                            {funnel.name ? funnel.name.substring(0, 2) : 'FU'}
                                         </div>
                                         <div>
                                             <p className="font-bold text-slate-800 text-sm">{funnel.name}</p>
@@ -116,7 +137,7 @@ export default function FunnelsPage() {
                                     </div>
                                 </td>
                                 <td className="p-4 text-center">
-                                    {funnel.status === 'active' &&
+                                    {funnel.status === 'active' ? (
                                         <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-green-50 text-green-600 rounded-full text-xs font-bold border border-green-100">
                                             <span className="relative flex h-2 w-2">
                                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
@@ -124,21 +145,23 @@ export default function FunnelsPage() {
                                             </span>
                                             <span>نشط</span>
                                         </div>
-                                    }
-                                    {funnel.status === 'draft' && <span className="px-3 py-1 bg-slate-100 text-slate-500 rounded-full text-xs font-bold border border-slate-200">مسودة</span>}
-                                    {funnel.status === 'inactive' && <span className="px-3 py-1 bg-red-50 text-red-500 rounded-full text-xs font-bold border border-red-100">غير نشط</span>}
+                                    ) : (
+                                        <span className="px-3 py-1 bg-slate-100 text-slate-500 rounded-full text-xs font-bold border border-slate-200">مسودة</span>
+                                    )}
                                 </td>
-                                <td className="p-4 text-center text-sm text-slate-600">{funnel.steps} خطوات</td>
+                                <td className="p-4 text-center text-sm text-slate-600">{funnel.stepsCount || 0} خطوات</td>
                                 <td className="p-4 text-center relative">
-                                    <p className="font-bold text-slate-800 text-sm">{funnel.revenue}</p>
-                                    <p className="text-xs text-slate-400">{funnel.orders} طلب</p>
+                                    <p className="font-bold text-slate-800 text-sm">{funnel.revenue || 0}</p>
+                                    <p className="text-xs text-slate-400">0 طلب</p>
                                 </td>
-                                <td className="p-4 text-center text-sm text-slate-500">{funnel.date}</td>
+                                <td className="p-4 text-center text-sm text-slate-500">
+                                    {funnel.createdAt ? new Date(funnel.createdAt).toLocaleDateString() : '-'}
+                                </td>
                                 <td className="p-4 text-left relative">
                                     <button
-                                        onClick={(e) => { 
-                                            e.stopPropagation(); // Stop click from triggering row navigation
-                                            setOpenDropdownId(openDropdownId === funnel.id ? null : funnel.id); 
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setOpenDropdownId(openDropdownId === funnel.id ? null : funnel.id);
                                         }}
                                         className="text-slate-400 hover:text-slate-600 p-2 rounded-full hover:bg-slate-100 transition-colors"
                                     >
@@ -151,15 +174,28 @@ export default function FunnelsPage() {
                                                 e.stopPropagation();
                                                 setOpenDropdownId(null);
                                             }} />
-                                            <div className="absolute top-10 left-4 w-40 bg-white rounded-xl shadow-xl border border-slate-100 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-                                                <Link
-                                                    href={`/funnels/${funnel.id}/settings`}
-                                                    onClick={(e) => e.stopPropagation()}
-                                                    className="flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-purple-50 hover:text-purple-600 transition-colors"
+                                            <div className="absolute top-10 left-4 w-48 bg-white rounded-xl shadow-xl border border-slate-100 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                                                {/* Edit Button */}
+                                                <button
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        router.push(`/funnels/${funnel.id}/editor`);
+                                                    }}
+                                                    className="w-full flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-purple-50 hover:text-purple-600 transition-colors text-right"
                                                 >
                                                     <Settings size={16} />
-                                                    الإعدادات
-                                                </Link>
+                                                    إعدادات القمع
+                                                </button>
+
+                                                {/* DELETE BUTTON ADDED HERE */}
+                                                <div className="h-px bg-slate-50 my-1"></div>
+                                                <button
+                                                    onClick={(e) => handleDelete(e, funnel.id)}
+                                                    className="w-full flex items-center gap-2 px-4 py-3 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors text-right"
+                                                >
+                                                    <Trash2 size={16} />
+                                                    حذف القمع
+                                                </button>
                                             </div>
                                         </>
                                     )}
