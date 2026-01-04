@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Play } from 'lucide-react';
+import { Play, Video } from 'lucide-react';
 
 // ------------------------------------------------------------------
 // HELPERS
@@ -355,9 +355,9 @@ export const StableVideoEmbed = React.memo(({
             }}
         >
             {/* Player Container */}
-            {platform !== 'html5' ? (
+            {platform !== 'html5' && videoUrl ? (
                 <div ref={containerRef} className={`w-full h-full ${showOverlay ? 'opacity-0' : 'opacity-100'}`} />
-            ) : videoUrl ? (
+            ) : videoUrl && platform === 'html5' ? (
                 <video
                     src={videoUrl}
                     className="w-full h-full object-cover"
@@ -366,11 +366,10 @@ export const StableVideoEmbed = React.memo(({
                     playsInline
                 />
             ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gray-900 text-gray-500">
-                    <div className="text-center p-4">
-                        <Play size={32} className="mx-auto mb-2 opacity-50" />
-                        <span className="text-xs">No video source</span>
-                    </div>
+                <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-slate-400 border-2 border-dashed border-slate-300 rounded-lg">
+                    <Video size={48} className="mb-2 opacity-50" />
+                    <span className="text-sm font-medium">No Video Source</span>
+                    <span className="text-xs text-slate-400 mt-1">Add a URL in the sidebar</span>
                 </div>
             )}
 

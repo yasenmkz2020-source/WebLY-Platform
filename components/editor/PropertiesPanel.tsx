@@ -86,6 +86,17 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
         const styles = block.style || {};
         const updateStyles = (newStyles: any) => onUpdate({ style: { ...styles, ...newStyles } });
 
+        const handleContentChange = (key: string, value: any) => {
+            // Deep merge content to prevent overwriting other fields (like style, src, etc.)
+            const currentContent = typeof block.content === 'object' ? block.content : {};
+            onUpdate({
+                content: {
+                    ...currentContent,
+                    [key]: value
+                }
+            });
+        };
+
         switch (normalizedType) {
             // 🔊 AUDIO SETTINGS
             case 'audio':
@@ -101,7 +112,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                             <textarea
                                 placeholder='https://example.com/audio.mp3'
                                 value={audioSrc}
-                                onChange={(e) => updateElement(block.id, { content: { ...(typeof block.content === 'object' ? block.content : {}), src: e.target.value } })}
+                                onChange={(e) => handleContentChange('src', e.target.value)}
                                 className='w-full border rounded p-2 text-xs bg-slate-50 focus:bg-white transition dir-ltr font-mono'
                                 rows={2}
                             />
@@ -161,7 +172,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                             <div className="mb-3">
                                 <select
                                     value={block.content?.platform || 'facebook'}
-                                    onChange={(e) => updateElement(block.id, { content: { ...block.content, platform: e.target.value } })}
+                                    onChange={(e) => handleContentChange('platform', e.target.value)}
                                     className='w-full border rounded p-2 text-xs mb-3 bg-white focus:ring-1 focus:ring-purple-500'
                                 >
                                     <option value='facebook'>Facebook</option>
@@ -175,7 +186,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
 
                                 <label className='text-[10px] uppercase font-bold text-slate-500 mb-1 block'>Button Label</label>
                                 <input type='text' value={block.content?.label || 'Share'}
-                                    onChange={(e) => updateElement(block.id, { content: { ...block.content, label: e.target.value } })}
+                                    onChange={(e) => handleContentChange('label', e.target.value)}
                                     className='w-full border rounded p-2 text-xs'
                                     placeholder='e.g. Share on X'
                                 />
@@ -216,7 +227,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                                 <label className='text-[10px] uppercase font-bold text-slate-500 mb-1 block'>Icon Name</label>
                                 <IconPicker
                                     value={block.content?.icon || 'Star'}
-                                    onChange={(val: string) => updateElement(block.id, { content: { ...block.content, icon: val } })}
+                                    onChange={(val: string) => handleContentChange('icon', val)}
                                 />
                             </div>
 
@@ -402,11 +413,8 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                             </label>
                             <textarea
                                 // 🟢 FIX: Force content to be a string. If it's an object, use empty string.
-                                value={typeof block.content === 'string' ? block.content : ''}
-                                onChange={(e) => {
-                                    // 🟢 FIX: Direct update for text elements
-                                    updateElement(block.id, { content: e.target.value });
-                                }}
+                                value={(block.content as any)?.text || (block.content as any)?.innerText || typeof block.content === 'string' ? block.content : ''}
+                                onChange={(e) => handleContentChange('text', e.target.value)}
                                 className='w-full border rounded p-2 text-sm min-h-[120px] focus:ring-2 focus:ring-purple-500 outline-none transition'
                                 placeholder="Type your text here..."
                             />

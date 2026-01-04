@@ -1,7 +1,8 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 
-export const CountdownElement = ({ content, style }: any) => {
+export const CountdownElement = ({ block }: { block: any }) => {
+    const { content, style } = block;
     const targetDate = content?.date ? new Date(content.date).getTime() : new Date().setHours(new Date().getHours() + 24);
     const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
 

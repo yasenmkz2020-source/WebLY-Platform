@@ -1,6 +1,7 @@
-import React from 'react';
+import { FunnelBlock } from '../../types';
 
-export const FaqElement = ({ content, style }: any) => {
+export const FaqElement = ({ block }: { block: FunnelBlock }) => {
+    const { content, style } = block;
     const items = Array.isArray(content) ? content : [
         { q: 'هل هذا المنتج مشمول بالضمان؟', a: 'نعم، نوفر ضمان استرجاع كامل المبلغ خلال 30 يوماً.' },
         { q: 'كيف يمكنني التواصل معكم؟', a: 'يمكنك التواصل عبر البريد الإلكتروني أو واتساب.' }

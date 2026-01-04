@@ -151,10 +151,10 @@ export const BlockRenderer = ({
             case 'row-3':
                 return <RowElement {...commonProps} />;
 
-            case 'countdown': return <CountdownElement {...contentProps} />;
-            case 'faq': return <FaqElement {...contentProps} />;
-            case 'content-box': return <ContentBoxElement {...contentProps} />;
-            case 'html': return <HtmlElement {...contentProps} />;
+            case 'countdown': return <CountdownElement block={block} />;
+            case 'faq': return <FaqElement block={block} />;
+            case 'content-box': return <ContentBoxElement block={block} />;
+            case 'html': return <HtmlElement block={block} />;
 
             case 'divider': return <DividerElement {...commonProps} />;
             case 'social': return <SocialShareElement {...commonProps} />;

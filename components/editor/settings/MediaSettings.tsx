@@ -10,7 +10,7 @@ interface SettingProps {
 
 export const MediaSettings: React.FC<SettingProps> = ({ block, updateBlock }) => {
     const isVideo = block.type === 'video';
-    const content = block.content || {};
+    const content = (block.content as any) || {};
     const style = block.style || {};
 
     return (
@@ -27,8 +27,8 @@ export const MediaSettings: React.FC<SettingProps> = ({ block, updateBlock }) =>
                         <input
                             type="text"
                             dir="ltr"
-                            value={isVideo ? (content.videoUrl || '') : (content.url || '')}
-                            onChange={(e) => updateBlock(isVideo ? 'content.videoUrl' : 'content.url', e.target.value)}
+                            value={isVideo ? (content.src || content.videoUrl || content.url || '') : (content.url || '')}
+                            onChange={(e) => updateBlock(isVideo ? 'content.src' : 'content.url', e.target.value)}
                             className="flex-1 text-sm p-2 border rounded text-left"
                             placeholder="https://..."
                         />

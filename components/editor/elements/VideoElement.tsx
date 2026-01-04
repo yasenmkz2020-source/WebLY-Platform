@@ -7,22 +7,39 @@ interface VideoElementProps {
     isPreviewMode: boolean;
 }
 
+// Helper to convert diverse video URLs into embed-friendly formats (if needed by iframe)
+// although StableVideoEmbed handles this, sanitizing here ensures consistency.
+const getEmbedUrl = (url: string) => {
+    if (!url) return "";
+    // Handle standard YouTube 'watch?v='
+    if (url.includes("youtube.com/watch")) {
+        const videoId = url.split("v=")[1]?.split("&")[0];
+        return `https://www.youtube.com/embed/${videoId}`;
+    }
+    // Handle 'youtu.be/' shortlinks
+    if (url.includes("youtu.be/")) {
+        const videoId = url.split("youtu.be/")[1]?.split("?")[0];
+        return `https://www.youtube.com/embed/${videoId}`;
+    }
+    return url;
+};
+
 export const VideoElement: React.FC<VideoElementProps> = ({ block, isPreviewMode }) => {
     return (
         <div className={`relative text-${block.style?.align || 'center'}`} style={{ ...block.style } as any}>
             <StableVideoEmbed
-                videoUrl={block.content?.videoUrl || block.content?.url || ''}
-                videoType={block.content?.videoType || 'auto'}
+                videoUrl={getEmbedUrl((block.content as any)?.src || (block.content as any)?.videoUrl || (block.content as any)?.url || '')}
+                videoType={(block.content as any)?.videoType || 'auto'}
                 autoplay={block.style?.autoplay || false}
                 showControls={block.style?.showControls !== false}
                 width={parseInt(block.style?.width as string) || 100}
-                customThumbnail={block.content?.customThumbnail}
+                customThumbnail={(block.content as any)?.customThumbnail}
                 playButtonStyle={block.style?.playButtonStyle}
                 playButtonColor={block.style?.playButtonColor}
                 playButtonBgColor={block.style?.playButtonBgColor}
                 playButtonSize={block.style?.playButtonSize ? parseInt(block.style?.playButtonSize as string) : undefined}
                 // Advanced Features
-                timestampCta={block.content?.timestampCta}
+                timestampCta={(block.content as any)?.timestampCta}
                 showEndScreen={block.action?.showEndScreen}
                 endScreenTitle={block.action?.endScreenTitle}
                 endScreenButtonText={block.action?.endScreenButtonText}

@@ -7,7 +7,7 @@ interface TextElementProps {
 
 export const TextElement: React.FC<TextElementProps> = ({ block }) => {
     const styles = block.style || {};
-    const content = block.content || {};
+    const content = (block.content as any) || {};
 
     const containerStyle = {
         ...styles,
@@ -30,19 +30,19 @@ export const TextElement: React.FC<TextElementProps> = ({ block }) => {
         <div className="w-full relative" style={containerStyle}>
             {block.type === 'headline' && (
                 <h1 className="text-4xl font-bold leading-tight" style={textStyle}>
-                    {content.text || 'عنوان رئيسي'}
+                    {content.text || content.innerText || 'عنوان رئيسي'}
                 </h1>
             )}
 
             {block.type === 'subheadline' && (
                 <h2 className="text-2xl font-semibold leading-snug" style={textStyle}>
-                    {content.text || 'عنوان فرعي'}
+                    {content.text || content.innerText || 'عنوان فرعي'}
                 </h2>
             )}
 
             {(block.type === 'paragraph' || block.type === 'text') && (
                 <p className="text-base leading-relaxed whitespace-pre-wrap" style={textStyle}>
-                    {content.text || 'أضف النص الخاص بك هنا. انقر للتحرير.'}
+                    {content.text || content.innerText || 'أضف النص الخاص بك هنا. انقر للتحرير.'}
                 </p>
             )}
 
