@@ -292,6 +292,8 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
 
                 // 6. NORMALIZE & REPAIR DATA
                 let finalContent = [];
+                // API might return { content: { elements: [...] } } OR { content: [...] } OR { content_elements: [...] }
+                // Based on createFunnel, it creates content as { version: "1", elements: [...] }
                 let rawContent = data.content_elements || data.content;
 
                 // Handle stringified JSON (common DB issue)
@@ -304,13 +306,27 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                     }
                 }
 
+                // DRILL DOWN: If rawContent is an object with 'elements', retrieve that.
+                if (rawContent && !Array.isArray(rawContent) && rawContent.elements) {
+                    rawContent = rawContent.elements;
+                }
+
                 // Check if content is valid array
-                // Check if content is valid array (even if empty)
                 if (Array.isArray(rawContent)) {
                     finalContent = rawContent;
                 } else {
-                    console.warn('⚠️ Data invalid, defaulting to empty canvas.');
-                    finalContent = [];
+                    console.warn('⚠️ Data invalid (expected array or {elements: []}), defaulting to simple text block.');
+                    console.warn('Received:', rawContent);
+
+                    // Fallback to a visible element so user knows it loaded but empty
+                    finalContent = [
+                        {
+                            id: "fallback-text",
+                            type: "text",
+                            content: { text: "⚠️ content did not load correctly. Verify DB structure." },
+                            style: { padding: "20px", textAlign: "center", color: "red" }
+                        }
+                    ];
                 }
 
                 setElements(finalContent);

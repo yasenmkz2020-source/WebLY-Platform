@@ -63,6 +63,8 @@ export async function createFunnel(input: {
             // Determine content based on template
             let contentToSave = DEFAULT_FUNNEL_CONTENT;
 
+            console.log(`[CreateFunnel] Processing Page ${orderIndex}. Template ID: ${input.templateId}`);
+
             if (input.templateId === 'course-funnel-01' || (input.initialPages && input.initialPages.length >= 3)) {
                 if (orderIndex === 0) contentToSave = COURSE_TEMPLATE_DATA.salesPage as any;
                 else if (orderIndex === 1) contentToSave = COURSE_TEMPLATE_DATA.checkoutPage as any;
