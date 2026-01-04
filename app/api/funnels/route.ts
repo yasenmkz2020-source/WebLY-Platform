@@ -64,7 +64,7 @@ export async function POST(request: Request) {
 
     // 2. Parse Body
     const body = await request.json();
-    const { name, domain, initialPages } = body; // accept initialPages from frontend
+    const { name, domain, initialPages, templateId } = body; // accept initialPages from frontend
 
     if (!name) return NextResponse.json({ error: 'Missing Funnel Name' }, { status: 400 });
 
@@ -74,8 +74,8 @@ export async function POST(request: Request) {
       .insert({
         name,
         // Auto-generate domain/slug if missing
-        domain: domain || name.toLowerCase().replace(/\s+/g, '-') + '.webly.ly',
-        slug: name.toLowerCase().replace(/\s+/g, '-'),
+        domain: domain || `${name.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-')}-${Date.now().toString(36)}.webly.ly`,
+        slug: `${name.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-')}-${Date.now().toString(36)}`,
         user_id: user.id,
         status: 'active',
         steps_count: initialPages?.length || 1, // Default to 1 if empty
@@ -99,12 +99,10 @@ export async function POST(request: Request) {
       // Determine content based on template
       let content = DEFAULT_CONTENT;
 
-      // If using 'course-funnel-01' (implied by this logic for now, or you can check body.templateId)
-      // This simple logic assumes the order: Sales (0), Checkout (1), Thank You (2) matches the template data
-      if (initialPages && initialPages.length >= 3) {
+      if (templateId === 'course-funnel-01' || (initialPages && initialPages.length >= 3)) {
         if (index === 0) content = COURSE_TEMPLATE_DATA.salesPage as any;
-        if (index === 1) content = COURSE_TEMPLATE_DATA.checkoutPage as any;
-        if (index === 2) content = COURSE_TEMPLATE_DATA.thankYouPage as any;
+        else if (index === 1) content = COURSE_TEMPLATE_DATA.checkoutPage as any;
+        else if (index === 2) content = COURSE_TEMPLATE_DATA.thankYouPage as any;
       }
 
       return {

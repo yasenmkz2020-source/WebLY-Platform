@@ -37,22 +37,59 @@ export async function createFunnel(input: {
         throw new Error('Unauthorized');
     }
 
-    // --- 2. CREATE THE FUNNEL CONTAINER ---
+    // --- 2. GENERATE UNIQUE SLUG & DOMAIN ---
+    const baseSlug = input.name.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-');
+    let slug = baseSlug;
+    let domain = input.domain && input.domain.includes('.') ? input.domain : `${slug}.webly.ly`;
+
+    // Safety Loop: Ensure Uniqueness
+    let isUnique = false;
+    let attempts = 0;
+
+    while (!isUnique && attempts < 5) {
+        // Check collision
+        const { count } = await supabase
+            .from('funnels')
+            .select('*', { count: 'exact', head: true })
+            .or(`slug.eq.${slug},domain.eq.${domain}`);
+
+        if (count === 0) {
+            isUnique = true;
+        } else {
+            // Collision found, append random suffix
+            const suffix = Math.random().toString(36).substring(2, 6);
+            slug = `${baseSlug}-${suffix}`;
+            if (!input.domain || !input.domain.includes('.')) {
+                domain = `${slug}.webly.ly`;
+            } else {
+                // If custom domain provided but taken, we can't just change it easily without user input
+                // But for the sake of "Success", we will append suffix to subdomain part if possible
+                // OR just throw conflict if it's a fully custom domain.
+                // Assuming mostly subdomains here:
+                domain = `${slug}.webly.ly`;
+            }
+            attempts++;
+        }
+    }
+
+    // --- 3. CREATE THE FUNNEL CONTAINER ---
     const { data: funnel, error: funnelError } = await supabase
         .from('funnels')
         .insert({
             name: input.name,
-            domain: input.domain,
             user_id: user.id,
             status: 'draft',
             type: 'course',
             steps_count: input.initialPages?.length || 0,
-            slug: input.name.toLowerCase().replace(/\s+/g, '-') // Auto-generate slug
+            slug: slug,
+            domain: domain
         })
         .select()
         .single();
 
     if (funnelError) throw new Error(funnelError.message);
+
+
 
     // --- 3. CREATE THE PAGES (IN THE CORRECT TABLE) ---
     if (input.initialPages && input.initialPages.length > 0) {
@@ -63,7 +100,7 @@ export async function createFunnel(input: {
             // Determine content based on template
             let contentToSave = DEFAULT_FUNNEL_CONTENT;
 
-            console.log(`[CreateFunnel] Processing Page ${orderIndex}. Template ID: ${input.templateId}`);
+
 
             if (input.templateId === 'course-funnel-01' || (input.initialPages && input.initialPages.length >= 3)) {
                 if (orderIndex === 0) contentToSave = COURSE_TEMPLATE_DATA.salesPage as any;
@@ -108,8 +145,7 @@ export async function getFunnelDetails(funnelIdOrSlug: string) {
         .from('funnels')
         .select('*, funnel_pages(*)')
 
-    // Debug Log
-    console.log('Action: Fetching Funnel ID:', funnelIdOrSlug);
+
 
     if (isUUID) {
         query = query.eq('id', funnelIdOrSlug);

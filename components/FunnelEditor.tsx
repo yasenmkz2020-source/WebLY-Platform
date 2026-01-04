@@ -131,25 +131,48 @@ const findElementRecursive = (nodes: any[], id: string): any | undefined => {
 };
 
 const updateElementRecursive = (items: FunnelBlock[], id: string, updates: Partial<FunnelBlock>): FunnelBlock[] => {
+    // 1. Safety Guard: If items is not an array, return it as is (prevents crash)
+    if (!Array.isArray(items)) return items;
+
     return items.map(item => {
-        if (item.id === id) return { ...item, ...updates };
-        if (Array.isArray(item.content)) {
-            return { ...item, content: updateElementRecursive(item.content, id, updates) };
+        // 2. Match Found: Update this element
+        if (item.id === id) {
+            // Merge existing properties with updates safely
+            return { ...item, ...updates };
         }
-        if (item.content && typeof item.content === 'object' && !Array.isArray(item.content)) {
+
+        // 3. Recursive Step A: Content is an Array (Container/Section)
+        if (Array.isArray(item.content)) {
+            return {
+                ...item,
+                content: updateElementRecursive(item.content, id, updates)
+            };
+        }
+
+        // 4. Recursive Step B: Content is an Object (Multi-column Row)
+        // We strictly check if the values inside the object are Arrays before recursing.
+        // This prevents trying to map over "text content" or "video settings" objects.
+        if (item.content && typeof item.content === 'object') {
             const newContent: any = { ...item.content };
             let hasChange = false;
-            for (const colKey in item.content) {
-                if (Array.isArray(item.content[colKey])) {
-                    const newCol = updateElementRecursive(item.content[colKey], id, updates);
-                    if (newCol !== item.content[colKey]) {
-                        newContent[colKey] = newCol;
+
+            Object.keys(newContent).forEach(key => {
+                const childValue = newContent[key];
+                if (Array.isArray(childValue)) {
+                    const updatedChild = updateElementRecursive(childValue, id, updates);
+                    if (updatedChild !== childValue) {
+                        newContent[key] = updatedChild;
                         hasChange = true;
                     }
                 }
+            });
+
+            if (hasChange) {
+                return { ...item, content: newContent };
             }
-            if (hasChange) return { ...item, content: newContent };
         }
+
+        // 5. No match, return original
         return item;
     });
 };
@@ -272,13 +295,11 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
 
                 // 4. Find Target Page
                 const pages = funnelData.pages || [];
-                console.log('Available Pages:', pages);
                 let targetPage = pages.find((p: any) => p.slug === stepParam || p.id === stepParam);
 
                 // Fallback to first page
                 if (!targetPage && pages.length > 0) {
                     targetPage = pages[0];
-                    console.log('⚠️ Falling back to first page:', targetPage.name);
                 }
 
                 if (!targetPage) throw new Error('No page found to edit.');
@@ -287,8 +308,6 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                 const res = await fetch(`/api/pages/${targetPage.id}`);
                 if (!res.ok) throw new Error('Failed to fetch page data');
                 const data = await res.json();
-
-                console.log('📡 DB Data:', data.content_elements);
 
                 // 6. NORMALIZE & REPAIR DATA
                 let finalContent = [];

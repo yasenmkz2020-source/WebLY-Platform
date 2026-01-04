@@ -8,10 +8,7 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
   const idOrSlug = params.id;
   const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug || '');
 
-  // Debug Log
-  console.log('API GET /api/funnels/[id]');
-  console.log(`- Raw ID/Slug: "${idOrSlug}"`);
-  console.log(`- Is UUID: ${isUUID}`);
+
 
   // Build the query
   let query = supabase
@@ -37,7 +34,7 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
   if (error || !data) {
     // Fallback: If querying by slug failed, maybe try subDomainName?
     // Or just return 404
-    console.error("Funnel not found for:", idOrSlug);
+
     return NextResponse.json({
       error: error?.message || 'Funnel not found',
     }, { status: 404 });

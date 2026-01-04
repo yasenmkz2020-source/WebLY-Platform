@@ -24,10 +24,8 @@ export default function EditorPage() {
         const load = async () => {
             try {
                 const id = params.id as string;
-                console.log("Attempting to fetch funnel with ID:", id);
 
                 const data = await funnelService.getFullFunnel(id);
-                console.log("✅ Data Received:", data);
 
                 if (!data) {
                     throw new Error("Funnel data came back NULL");

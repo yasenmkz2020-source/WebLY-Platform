@@ -14,7 +14,7 @@ export async function GET(
   );
 
   try {
-    console.log("📄 Fetching Page ID (Admin):", id);
+
 
     const { data: page, error } = await supabaseAdmin
       .from('funnel_pages') // I will corrected this to 'funnel_pages' as it matches the rest of the app. Querying 'pages' is likely wrong.

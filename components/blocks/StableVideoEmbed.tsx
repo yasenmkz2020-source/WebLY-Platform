@@ -357,7 +357,7 @@ export const StableVideoEmbed = React.memo(({
             {/* Player Container */}
             {platform !== 'html5' ? (
                 <div ref={containerRef} className={`w-full h-full ${showOverlay ? 'opacity-0' : 'opacity-100'}`} />
-            ) : (
+            ) : videoUrl ? (
                 <video
                     src={videoUrl}
                     className="w-full h-full object-cover"
@@ -365,6 +365,13 @@ export const StableVideoEmbed = React.memo(({
                     autoPlay={autoplay || isPlaying}
                     playsInline
                 />
+            ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gray-900 text-gray-500">
+                    <div className="text-center p-4">
+                        <Play size={32} className="mx-auto mb-2 opacity-50" />
+                        <span className="text-xs">No video source</span>
+                    </div>
+                </div>
             )}
 
             {/* Thumbnail Overlay */}
