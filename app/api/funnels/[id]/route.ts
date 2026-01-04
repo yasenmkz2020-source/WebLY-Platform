@@ -2,34 +2,42 @@ import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
 // GET: Fetch Funnel
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+export async function GET(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const supabase = await createClient();
   const idOrSlug = params.id;
-  const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
+  const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug || '');
 
   // Debug Log
-  console.log('Fetching Funnel ID:', idOrSlug);
+  console.log('API GET /api/funnels/[id]');
+  console.log(`- Raw ID/Slug: "${idOrSlug}"`);
+  console.log(`- Is UUID: ${isUUID}`);
 
   // Build the query
   let query = supabase
     .from('funnels')
     .select('*, funnel_pages(*)');
 
-  // Conditional Logic: UUID -> ID, otherwise -> Subdomain
+  // Conditional Logic
   if (isUUID) {
-    console.log('Detected UUID, querying by ID');
     query = query.eq('id', idOrSlug);
   } else {
-    console.log('Detected Slug/Subdomain, querying by subDomainName');
-    // Fallback to subDomainName as requested
-    query = query.eq('subDomainName', idOrSlug);
+    // Note: User suspected column is 'subDomainName', but 'slug' is used in createFunnel.
+    // We will try 'slug' as it is standard in this codebase.
+    // If this fails, we can switch to subDomainName.
+    query = query.eq('slug', idOrSlug);
   }
 
   const { data, error } = await query.single();
 
+  if (error) {
+    console.error("Supabase Query Error:", error);
+  }
+
   if (error || !data) {
-    console.error("Fetch Error:", error);
-    // Graceful fallback including returning a 404
+    // Fallback: If querying by slug failed, maybe try subDomainName?
+    // Or just return 404
+    console.error("Funnel not found for:", idOrSlug);
     return NextResponse.json({
       error: error?.message || 'Funnel not found',
     }, { status: 404 });
@@ -44,7 +52,8 @@ export async function GET(request: Request, { params }: { params: { id: string }
 }
 
 // DELETE: Remove Funnel & Associations
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const supabase = await createClient();
   const id = params.id; // We typically need the ID for deletions safely
 
