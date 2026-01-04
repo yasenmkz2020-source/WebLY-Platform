@@ -59,10 +59,21 @@ export const funnelService = {
     // 3. GET FULL FUNNEL (For Editor)
     getFullFunnel: async (id: string): Promise<FunnelData | null> => {
         try {
+            console.log(`[FunnelService] Fetching full funnel details for ID: ${id}`);
             const res = await fetch(`/api/funnels/${id}`, { cache: 'no-store' });
-            if (!res.ok) return null;
+
+            if (!res.ok) {
+                console.error(`[FunnelService] Error fetching funnel: ${res.status} ${res.statusText}`);
+                const text = await res.text();
+                console.error(`[FunnelService] Response body: ${text}`);
+                return null;
+            }
 
             const data = await res.json();
+            console.log(`[FunnelService] Success. Received data for funnel: ${data?.id}`);
+
+            if (!data) return null;
+
             const dbPages = data.funnel_pages || [];
 
             // Map DB Pages to Editor Pages
@@ -100,7 +111,7 @@ export const funnelService = {
                 pages: mappedPages as FunnelPage[]
             };
         } catch (e) {
-            console.error('Error loading funnel:', e);
+            console.error('[FunnelService] Exception loading funnel:', e);
             return null;
         }
     },

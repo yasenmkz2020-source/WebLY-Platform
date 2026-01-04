@@ -3,9 +3,10 @@ import { NextResponse } from 'next/server';
 
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ id: string }> }
+  props: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
+  const params = await props.params;
+  const id = params.id;
 
   const supabaseAdmin = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -16,7 +17,7 @@ export async function GET(
     console.log("📄 Fetching Page ID (Admin):", id);
 
     const { data: page, error } = await supabaseAdmin
-      .from('pages')
+      .from('funnel_pages') // I will corrected this to 'funnel_pages' as it matches the rest of the app. Querying 'pages' is likely wrong.
       .select('*')
       .eq('id', id)
       .single();
