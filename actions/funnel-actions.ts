@@ -69,6 +69,11 @@ export async function createFunnel(input: {
                 else if (orderIndex === 2) contentToSave = COURSE_TEMPLATE_DATA.thankYouPage as any;
             }
 
+            // Ensure content is valid JSON structure
+            if (!contentToSave || !contentToSave.elements) {
+                contentToSave = DEFAULT_FUNNEL_CONTENT;
+            }
+
             const { error: pageError } = await supabase
                 .from('funnel_pages') // <--- FIXED: WRITING TO CORRECT TABLE
                 .insert({
