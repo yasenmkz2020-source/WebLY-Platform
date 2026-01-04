@@ -7,16 +7,22 @@ export async function GET(request: Request, { params }: { params: { id: string }
   const idOrSlug = params.id;
   const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
 
+  // Debug Log
+  console.log('Fetching Funnel ID:', idOrSlug);
+
   // Build the query
   let query = supabase
     .from('funnels')
     .select('*, funnel_pages(*)');
 
-  // Conditional Logic: UUID -> ID, otherwise -> Slug
+  // Conditional Logic: UUID -> ID, otherwise -> Subdomain
   if (isUUID) {
+    console.log('Detected UUID, querying by ID');
     query = query.eq('id', idOrSlug);
   } else {
-    query = query.eq('slug', idOrSlug);
+    console.log('Detected Slug/Subdomain, querying by subDomainName');
+    // Fallback to subDomainName as requested
+    query = query.eq('subDomainName', idOrSlug);
   }
 
   const { data, error } = await query.single();

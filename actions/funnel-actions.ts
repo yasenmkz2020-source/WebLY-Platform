@@ -101,10 +101,14 @@ export async function getFunnelDetails(funnelIdOrSlug: string) {
         .from('funnels')
         .select('*, funnel_pages(*)')
 
+    // Debug Log
+    console.log('Action: Fetching Funnel ID:', funnelIdOrSlug);
+
     if (isUUID) {
         query = query.eq('id', funnelIdOrSlug);
     } else {
-        query = query.eq('slug', funnelIdOrSlug);
+        // Fallback to subDomainName as requested by user
+        query = query.eq('subDomainName', funnelIdOrSlug);
     }
 
     // Some older schemas might use 'subDomainName' if 'slug' fails. 
