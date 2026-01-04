@@ -13,6 +13,77 @@ import { TypographyControl } from './settings/TypographyControl';
 import { ActionControl } from './settings/ActionControl';
 import { IconPicker } from './settings/IconPicker';
 
+// 🟢 BUFFERED INPUT COMPONENT (Fixes Locked Inputs)
+const BufferedTextArea = ({ value, onCommit, id, placeholder, className, rows }: { value: string, onCommit: (val: string) => void, id: string, placeholder?: string, className?: string, rows?: number }) => {
+    const [localValue, setLocalValue] = React.useState(value);
+
+    // Sync when the selected element changes
+    React.useEffect(() => {
+        setLocalValue(value);
+    }, [id, value]);
+
+    const handleBlur = () => {
+        if (localValue !== value) {
+            onCommit(localValue);
+        }
+    };
+
+    return (
+        <textarea
+            value={localValue}
+            onChange={(e) => setLocalValue(e.target.value)}
+            onBlur={handleBlur}
+            className={className || 'w-full border rounded p-2 text-sm min-h-[120px] focus:ring-2 focus:ring-purple-500 outline-none transition'}
+            placeholder={placeholder}
+            rows={rows}
+        />
+    );
+};
+
+const BufferedInput = ({ value, onCommit, id, placeholder, className, type = 'text', checked }: { value?: string, onCommit: (val: any) => void, id: string, placeholder?: string, className?: string, type?: string, checked?: boolean }) => {
+    const [localValue, setLocalValue] = React.useState(value || '');
+    const [localChecked, setLocalChecked] = React.useState(checked || false);
+
+    React.useEffect(() => {
+        setLocalValue(value || '');
+        setLocalChecked(checked || false);
+    }, [id, value, checked]);
+
+    const handleBlur = () => {
+        if (type === 'checkbox') {
+            if (localChecked !== checked) onCommit(localChecked);
+        } else {
+            if (localValue !== value) onCommit(localValue);
+        }
+    };
+
+    const handleChange = (e: any) => {
+        if (type === 'checkbox') {
+            setLocalChecked(e.target.checked);
+            // Checkboxes usually need instant feedback, but let's buffer them too if requested, 
+            // though usually 'locked' refers to text typing. 
+            // Actually, for checkboxes, instant commit is usually fine/better unless checking triggers heavy re-renders. 
+            // I'll commit immediately for checkboxes for now to standard UX, but support buffering if needed.
+            // Wait, for this task, 'locked' is about typing. I'll focus on text inputs.
+            onCommit(e.target.checked);
+        } else {
+            setLocalValue(e.target.value);
+        }
+    };
+
+    return (
+        <input
+            type={type}
+            checked={type === 'checkbox' ? localChecked : undefined}
+            value={type !== 'checkbox' ? localValue : undefined}
+            onChange={handleChange}
+            onBlur={type !== 'checkbox' ? handleBlur : undefined}
+            className={className}
+            placeholder={placeholder}
+        />
+    );
+};
+
 interface PropertiesPanelProps {
     element: FunnelBlock | FunnelRow | FunnelSection;
     elementType: 'block' | 'row' | 'section';
@@ -109,10 +180,11 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                                 <Music size={16} className='text-purple-600' /> ملف الصوت (Audio Source)
                             </h4>
                             <label className='text-[10px] uppercase font-bold text-slate-500 mb-2 block'>Audio URL</label>
-                            <textarea
+                            <BufferedTextArea
+                                id={block.id}
                                 placeholder='https://example.com/audio.mp3'
                                 value={audioSrc}
-                                onChange={(e) => handleContentChange('src', e.target.value)}
+                                onCommit={(val) => handleContentChange('src', val)}
                                 className='w-full border rounded p-2 text-xs bg-slate-50 focus:bg-white transition dir-ltr font-mono'
                                 rows={2}
                             />
@@ -185,8 +257,10 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                                 </select>
 
                                 <label className='text-[10px] uppercase font-bold text-slate-500 mb-1 block'>Button Label</label>
-                                <input type='text' value={block.content?.label || 'Share'}
-                                    onChange={(e) => handleContentChange('label', e.target.value)}
+                                <BufferedInput
+                                    id={block.id}
+                                    value={block.content?.label || 'Share'}
+                                    onCommit={(val) => handleContentChange('label', val)}
                                     className='w-full border rounded p-2 text-xs'
                                     placeholder='e.g. Share on X'
                                 />
@@ -411,11 +485,10 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                             <label className='text-[10px] uppercase font-bold text-slate-500 mb-2 block'>
                                 المحتوى (Content)
                             </label>
-                            <textarea
-                                // 🟢 FIX: Force content to be a string. If it's an object, use empty string.
+                            <BufferedTextArea
+                                id={block.id}
                                 value={(block.content as any)?.text || (block.content as any)?.innerText || typeof block.content === 'string' ? block.content : ''}
-                                onChange={(e) => handleContentChange('text', e.target.value)}
-                                className='w-full border rounded p-2 text-sm min-h-[120px] focus:ring-2 focus:ring-purple-500 outline-none transition'
+                                onCommit={(val) => handleContentChange('text', val)}
                                 placeholder="Type your text here..."
                             />
                         </div>
@@ -437,12 +510,11 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                         {/* 🟢 NEW: Button Label Input */}
                         <div className='border-b border-slate-100 pb-5'>
                             <h4 className='font-bold text-sm mb-4 text-slate-800'>نص الزر (Button Label)</h4>
-                            <input
-                                type='text'
-                                // 🟢 FIX: Access content.text safely
+                            <BufferedInput
+                                id={block.id}
                                 value={block.content?.text || 'Click Me'}
-                                onChange={(e) => updateElement(block.id, {
-                                    content: { ...block.content, text: e.target.value }
+                                onCommit={(val) => updateElement(block.id, {
+                                    content: { ...block.content, text: val }
                                 })}
                                 className='w-full border rounded p-2 text-sm font-bold focus:ring-2 focus:ring-purple-500 outline-none'
                                 placeholder="e.g. Subscribe Now"
@@ -514,10 +586,10 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                             {/* Placeholder */}
                             <div className='mb-3'>
                                 <label className='text-[10px] font-bold text-slate-500 mb-1 block'>Placeholder Text</label>
-                                <input
-                                    type='text'
+                                <BufferedInput
+                                    id={block.id}
                                     value={block.content?.placeholder || ''}
-                                    onChange={(e) => updateElement(block.id, { content: { ...block.content, placeholder: e.target.value } })}
+                                    onCommit={(val) => updateElement(block.id, { content: { ...block.content, placeholder: val } })}
                                     className='w-full border rounded p-2 text-xs'
                                     placeholder='e.g. Enter your email...'
                                 />
@@ -584,10 +656,11 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                             <h4 className='font-bold text-sm mb-4 text-slate-800 flex items-center gap-2'>
                                 <Clock size={16} className='text-purple-600' /> تاريخ الانتهاء (End Date)
                             </h4>
-                            <input
+                            <BufferedInput
+                                id={block.id}
                                 type='datetime-local'
                                 value={(block.content as any)?.date || ''}
-                                onChange={(e) => updateElement(block.id, { content: { ...(block.content as any), date: e.target.value } })}
+                                onCommit={(val) => updateElement(block.id, { content: { ...(block.content as any), date: val } })}
                                 className='w-full border rounded p-2 text-xs bg-slate-50 focus:bg-white transition dir-ltr'
                             />
                             <p className='text-[10px] text-slate-400 mt-2'>The timer will count down to this date.</p>
@@ -617,18 +690,19 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                     <div className='flex flex-col gap-3 px-1 pb-10'>
                         <div>
                             <label className='font-bold text-xs text-slate-500 block mb-1'>العنوان (Title)</label>
-                            <input
-                                type='text'
+                            <BufferedInput
+                                id={block.id}
                                 value={(block.content as any)?.title || ''}
-                                onChange={(e) => updateElement(block.id, { content: { ...(block.content as any), title: e.target.value } })}
+                                onCommit={(val) => updateElement(block.id, { content: { ...(block.content as any), title: val } })}
                                 className='border p-2 rounded bg-white w-full text-slate-900 border-slate-200 text-sm'
                             />
                         </div>
                         <div>
                             <label className='font-bold text-xs text-slate-500 block mb-1'>النص (Text)</label>
-                            <textarea
+                            <BufferedTextArea
+                                id={block.id}
                                 value={(block.content as any)?.text || ''}
-                                onChange={(e) => updateElement(block.id, { content: { ...(block.content as any), text: e.target.value } })}
+                                onCommit={(val) => updateElement(block.id, { content: { ...(block.content as any), text: val } })}
                                 className='border p-2 rounded bg-white w-full h-24 text-slate-900 border-slate-200 text-sm'
                             />
                         </div>
@@ -644,9 +718,10 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                     <div className='flex flex-col gap-3 px-1 pb-10'>
                         <div>
                             <label className='font-bold text-xs text-slate-500 block mb-1'>كود HTML (Code)</label>
-                            <textarea
+                            <BufferedTextArea
+                                id={block.id}
                                 value={typeof block.content === 'string' ? block.content : ''}
-                                onChange={(e) => updateElement(block.id, { content: e.target.value })}
+                                onCommit={(val) => updateElement(block.id, { content: val })}
                                 className='border p-2 rounded bg-slate-900 text-green-400 font-mono w-full h-48 text-xs'
                                 placeholder='<div>...</div>'
                             />
@@ -672,8 +747,18 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                         {items.map((item: any, i: number) => (
                             <div key={i} className="flex flex-col gap-2 p-3 border rounded bg-slate-50 relative group">
                                 <button onClick={() => removeFaq(i)} className="absolute top-2 left-2 text-slate-400 hover:text-red-500"><Trash2 size={14} /></button>
-                                <input value={item.q} onChange={(e) => updateFaq(i, 'q', e.target.value)} className="border p-1.5 rounded text-sm w-full font-bold" />
-                                <textarea value={item.a} onChange={(e) => updateFaq(i, 'a', e.target.value)} className="border p-1.5 rounded text-sm w-full h-16" />
+                                <BufferedInput
+                                    id={`${block.id}-q-${i}`}
+                                    value={item.q}
+                                    onCommit={(val) => updateFaq(i, 'q', val)}
+                                    className="border p-1.5 rounded text-sm w-full font-bold"
+                                />
+                                <BufferedTextArea
+                                    id={`${block.id}-a-${i}`}
+                                    value={item.a}
+                                    onCommit={(val) => updateFaq(i, 'a', val)}
+                                    className="border p-1.5 rounded text-sm w-full h-16"
+                                />
                             </div>
                         ))}
                         <button onClick={addFaq} className="w-full py-2 bg-purple-100 text-purple-700 font-bold rounded text-sm">+ سؤال جديد</button>

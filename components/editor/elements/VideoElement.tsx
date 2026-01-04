@@ -9,18 +9,32 @@ interface VideoElementProps {
 
 // Helper to convert diverse video URLs into embed-friendly formats (if needed by iframe)
 // although StableVideoEmbed handles this, sanitizing here ensures consistency.
-const getEmbedUrl = (url: string) => {
+const getEmbedLink = (url: string) => {
     if (!url) return "";
-    // Handle standard YouTube 'watch?v='
+
+    // YouTube Standard
     if (url.includes("youtube.com/watch")) {
+        // Handle cases like watch?v=ID&feature=share
         const videoId = url.split("v=")[1]?.split("&")[0];
         return `https://www.youtube.com/embed/${videoId}`;
     }
-    // Handle 'youtu.be/' shortlinks
+
+    // YouTube Short
     if (url.includes("youtu.be/")) {
         const videoId = url.split("youtu.be/")[1]?.split("?")[0];
         return `https://www.youtube.com/embed/${videoId}`;
     }
+
+    // Vimeo
+    if (url.includes("vimeo.com/")) {
+        // Handles vimeo.com/123456
+        const videoId = url.split("vimeo.com/")[1]?.split("/")[0]; // split / just in case of extra path params
+        // Only return if we found an ID, otherwise return original (might be already embed or invalid)
+        if (videoId && /^\d+$/.test(videoId)) {
+            return `https://player.vimeo.com/video/${videoId}`;
+        }
+    }
+
     return url;
 };
 
@@ -28,7 +42,7 @@ export const VideoElement: React.FC<VideoElementProps> = ({ block, isPreviewMode
     return (
         <div className={`relative text-${block.style?.align || 'center'}`} style={{ ...block.style } as any}>
             <StableVideoEmbed
-                videoUrl={getEmbedUrl((block.content as any)?.src || (block.content as any)?.videoUrl || (block.content as any)?.url || '')}
+                videoUrl={getEmbedLink((block.content as any)?.src || (block.content as any)?.videoUrl || (block.content as any)?.url || '')}
                 videoType={(block.content as any)?.videoType || 'auto'}
                 autoplay={block.style?.autoplay || false}
                 showControls={block.style?.showControls !== false}

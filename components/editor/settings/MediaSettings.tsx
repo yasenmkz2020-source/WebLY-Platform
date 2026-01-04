@@ -3,6 +3,32 @@ import { Image as ImageIcon, Video, Upload, MonitorPlay } from 'lucide-react';
 import { FunnelBlock } from '../../../types';
 // CommonSettings is removed from here to prevent duplication
 
+const BufferedInput = ({ value, onCommit, id, placeholder, className, dir }: { value: string, onCommit: (val: string) => void, id: string, placeholder?: string, className?: string, dir?: string }) => {
+    const [localValue, setLocalValue] = React.useState(value);
+
+    React.useEffect(() => {
+        setLocalValue(value);
+    }, [id, value]);
+
+    const handleBlur = () => {
+        if (localValue !== value) {
+            onCommit(localValue);
+        }
+    };
+
+    return (
+        <input
+            type="text"
+            dir={dir}
+            value={localValue}
+            onChange={(e) => setLocalValue(e.target.value)}
+            onBlur={handleBlur}
+            className={className}
+            placeholder={placeholder}
+        />
+    );
+};
+
 interface SettingProps {
     block: FunnelBlock;
     updateBlock: (path: string | object, value?: any) => void;
@@ -24,11 +50,11 @@ export const MediaSettings: React.FC<SettingProps> = ({ block, updateBlock }) =>
                         {isVideo ? 'رابط الفيديو (YouTube/Vimeo)' : 'رابط الصورة'}
                     </label>
                     <div className="flex gap-2">
-                        <input
-                            type="text"
+                        <BufferedInput
+                            id={block.id}
                             dir="ltr"
                             value={isVideo ? (content.src || content.videoUrl || content.url || '') : (content.url || '')}
-                            onChange={(e) => updateBlock(isVideo ? 'content.src' : 'content.url', e.target.value)}
+                            onCommit={(val) => updateBlock(isVideo ? 'content.src' : 'content.url', val)}
                             className="flex-1 text-sm p-2 border rounded text-left"
                             placeholder="https://..."
                         />
