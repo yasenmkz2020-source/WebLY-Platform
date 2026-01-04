@@ -20,7 +20,7 @@ const BufferedTextArea = ({ value, onCommit, id, placeholder, className, rows }:
     // Sync when the selected element changes
     React.useEffect(() => {
         setLocalValue(value);
-    }, [id, value]);
+    }, [id]); // Only reset when element ID changes (prevents fighting with slow updates)
 
     const handleBlur = () => {
         if (localValue !== value) {
@@ -47,7 +47,7 @@ const BufferedInput = ({ value, onCommit, id, placeholder, className, type = 'te
     React.useEffect(() => {
         setLocalValue(value || '');
         setLocalChecked(checked || false);
-    }, [id, value, checked]);
+    }, [id]);
 
     const handleBlur = () => {
         if (type === 'checkbox') {
@@ -487,7 +487,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
                             </label>
                             <BufferedTextArea
                                 id={block.id}
-                                value={(block.content as any)?.text || (block.content as any)?.innerText || typeof block.content === 'string' ? block.content : ''}
+                                value={typeof block.content === 'string' ? block.content : ((block.content as any)?.text || (block.content as any)?.innerText || '')}
                                 onCommit={(val) => handleContentChange('text', val)}
                                 placeholder="Type your text here..."
                             />

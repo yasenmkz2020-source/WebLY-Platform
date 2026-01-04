@@ -22,6 +22,7 @@ import { SocialShareElement } from './elements/SocialShareElement';
 import { IconElement } from './elements/IconElement';
 import { FormInputElement } from './elements/FormInputElement';
 import { FunnelBlock } from '../../types';
+import { CheckoutFormElement } from './elements/CheckoutFormElement';
 import { FloatingToolbar } from './FloatingToolbar';
 import { CheckCircle2 } from 'lucide-react';
 
@@ -126,6 +127,9 @@ export const BlockRenderer = ({
 
             case 'button':
                 return <ButtonElement block={block} />;
+
+            case 'checkout-form':
+                return <CheckoutFormElement block={block} />;
 
             case 'form':
             case 'form-container':

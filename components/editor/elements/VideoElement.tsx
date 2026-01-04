@@ -1,63 +1,78 @@
 import React from 'react';
 import { FunnelBlock } from '../../types';
-import { StableVideoEmbed } from '../../blocks/StableVideoEmbed';
+
+// Helper to convert raw URLs to Embed Friendly URLs
+const getEmbedUrl = (url: string) => {
+    if (!url) return "";
+
+    try {
+        let videoId = "";
+
+        // Handle YouTube Shorts/Share (youtu.be/)
+        if (url.includes("youtu.be/")) {
+            videoId = url.split("youtu.be/")[1]?.split("?")[0];
+        }
+        // Handle standard YouTube (watch?v=) - Strict & split
+        else if (url.includes("youtube.com/watch")) {
+            videoId = url.split("v=")[1]?.split("&")[0];
+        }
+
+        // Handle Vimeo
+        else if (url.includes("vimeo.com/")) {
+            videoId = url.split("vimeo.com/")[1]?.split("/")[0];
+            // Additional check for query params in vimeo if any (usually not but safe to split ?)
+            videoId = videoId?.split("?")[0];
+
+            if (videoId && /^\d+$/.test(videoId)) {
+                return `https://player.vimeo.com/video/${videoId}`;
+            }
+            // If vimeo logic fails match, return empty or original? 
+            // User logic returns formatted vimeo here.
+        }
+
+        if (videoId) return `https://www.youtube.com/embed/${videoId}`;
+
+        return url;
+    } catch (e) {
+        return "";
+    }
+};
 
 interface VideoElementProps {
     block: FunnelBlock;
     isPreviewMode: boolean;
 }
 
-// Helper to convert diverse video URLs into embed-friendly formats (if needed by iframe)
-// although StableVideoEmbed handles this, sanitizing here ensures consistency.
-const getEmbedLink = (url: string) => {
-    if (!url) return "";
-
-    // YouTube Standard
-    if (url.includes("youtube.com/watch")) {
-        // Handle cases like watch?v=ID&feature=share
-        const videoId = url.split("v=")[1]?.split("&")[0];
-        return `https://www.youtube.com/embed/${videoId}`;
-    }
-
-    // YouTube Short
-    if (url.includes("youtu.be/")) {
-        const videoId = url.split("youtu.be/")[1]?.split("?")[0];
-        return `https://www.youtube.com/embed/${videoId}`;
-    }
-
-    // Vimeo
-    if (url.includes("vimeo.com/")) {
-        // Handles vimeo.com/123456
-        const videoId = url.split("vimeo.com/")[1]?.split("/")[0]; // split / just in case of extra path params
-        // Only return if we found an ID, otherwise return original (might be already embed or invalid)
-        if (videoId && /^\d+$/.test(videoId)) {
-            return `https://player.vimeo.com/video/${videoId}`;
-        }
-    }
-
-    return url;
-};
-
 export const VideoElement: React.FC<VideoElementProps> = ({ block, isPreviewMode }) => {
+    // Safe access to nested content
+    const content = (block.content as any) || {};
+    const rawSrc = content.src || content.videoUrl || content.url || "";
+    const embedSrc = getEmbedUrl(rawSrc);
+
+    // If no URL is provided, show the placeholder
+    if (!embedSrc) {
+        return (
+            <div className={`relative w-full min-h-[300px] bg-slate-900 flex items-center justify-center text-slate-500 border-2 border-dashed border-slate-700 rounded-lg`} style={{ ...block.style } as any}>
+                <div className="flex flex-col items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                    <span className="mt-2 text-sm">No video source</span>
+                </div>
+            </div>
+        );
+    }
+
+    // Render the working iframe
     return (
-        <div className={`relative text-${block.style?.align || 'center'}`} style={{ ...block.style } as any}>
-            <StableVideoEmbed
-                videoUrl={getEmbedLink((block.content as any)?.src || (block.content as any)?.videoUrl || (block.content as any)?.url || '')}
-                videoType={(block.content as any)?.videoType || 'auto'}
-                autoplay={block.style?.autoplay || false}
-                showControls={block.style?.showControls !== false}
-                width={parseInt(block.style?.width as string) || 100}
-                customThumbnail={(block.content as any)?.customThumbnail}
-                playButtonStyle={block.style?.playButtonStyle}
-                playButtonColor={block.style?.playButtonColor}
-                playButtonBgColor={block.style?.playButtonBgColor}
-                playButtonSize={block.style?.playButtonSize ? parseInt(block.style?.playButtonSize as string) : undefined}
-                // Advanced Features
-                timestampCta={(block.content as any)?.timestampCta}
-                showEndScreen={block.action?.showEndScreen}
-                endScreenTitle={block.action?.endScreenTitle}
-                endScreenButtonText={block.action?.endScreenButtonText}
-                endScreenRedirectUrl={block.action?.endScreenRedirectUrl}
+        <div className={`relative w-full aspect-video rounded-lg overflow-hidden shadow-lg bg-black`} style={{ ...block.style } as any}>
+            <iframe
+                width="100%"
+                height="100%"
+                src={embedSrc}
+                title="Video player"
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="absolute top-0 left-0 w-full h-full"
             />
             {/* Overlay for Edit Mode to prevent interaction and allow selection */}
             {!isPreviewMode && (
