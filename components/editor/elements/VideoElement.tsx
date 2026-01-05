@@ -56,6 +56,7 @@ export const VideoElement: React.FC<VideoElementProps> = ({ block, isPreviewMode
                 <div className="flex flex-col items-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
                     <span className="mt-2 text-sm">No video source</span>
+                    <div className="mt-2 text-[10px] text-red-500 bg-white p-1 rounded font-mono">DEBUG SRC: {rawSrc}</div>
                 </div>
             </div>
         );
@@ -64,6 +65,7 @@ export const VideoElement: React.FC<VideoElementProps> = ({ block, isPreviewMode
     // Render the working iframe
     return (
         <div className={`relative w-full aspect-video rounded-lg overflow-hidden shadow-lg bg-black`} style={{ ...block.style } as any}>
+            <div className="absolute top-0 left-0 z-50 text-[10px] text-red-500 bg-white p-1 font-mono">DEBUG SRC: {rawSrc}</div>
             <iframe
                 width="100%"
                 height="100%"

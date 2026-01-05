@@ -16,6 +16,12 @@ const BufferedInput = ({ value, onCommit, id, placeholder, className, dir }: { v
         }
     };
 
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+            e.currentTarget.blur(); // Triggers blur which triggers save
+        }
+    };
+
     return (
         <input
             type="text"
@@ -23,6 +29,7 @@ const BufferedInput = ({ value, onCommit, id, placeholder, className, dir }: { v
             value={localValue}
             onChange={(e) => setLocalValue(e.target.value)}
             onBlur={handleBlur}
+            onKeyDown={handleKeyDown}
             className={className}
             placeholder={placeholder}
         />
