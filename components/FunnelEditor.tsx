@@ -265,14 +265,62 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
     const [activeDragType, setActiveDragType] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
     const [isDebug, setIsDebug] = useState(false);
+    const [activePage, setActivePage] = useState<any>(null);
+    const [funnelPages, setFunnelPages] = useState<any[]>(funnel?.pages || []);
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
     );
 
     // --- DATA LOADING ---
+    const fetchPageContent = async (pageId: string) => {
+        setIsLoading(true);
+        try {
+            const res = await fetch(`/api/pages/${pageId}`);
+            if (!res.ok) throw new Error('Failed to fetch page data');
+            const data = await res.json();
+
+            // 6. NORMALIZE & REPAIR DATA
+            let finalContent = [];
+            let rawContent = data.content_elements || data.content;
+
+            if (typeof rawContent === 'string') {
+                try {
+                    rawContent = JSON.parse(rawContent);
+                } catch (e) {
+                    console.error('JSON Parse Failed, resetting content.');
+                    rawContent = null;
+                }
+            }
+
+            if (rawContent && !Array.isArray(rawContent) && rawContent.elements) {
+                rawContent = rawContent.elements;
+            }
+
+            if (Array.isArray(rawContent)) {
+                finalContent = rawContent;
+            } else {
+                finalContent = [
+                    {
+                        id: "fallback-text",
+                        type: "text",
+                        content: { text: "⚠️ content did not load correctly. Verify DB structure." },
+                        style: { padding: "20px", textAlign: "center", color: "red" }
+                    }
+                ];
+            }
+
+            setElements(finalContent);
+        } catch (err) {
+            console.error('❌ Load Error:', err);
+            toast.error('Could not load page content');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const loadContent = async () => {
+        const init = async () => {
             try {
                 // 1. Get Funnel ID
                 const pathSegments = window.location.pathname.split('/');
@@ -285,7 +333,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                 const params = new URLSearchParams(window.location.search);
                 const stepParam = params.get('step');
 
-                // 3. Fetch Funnel Manifest (Use Prop if available)
+                // 3. Fetch Funnel Manifest
                 let funnelData = funnel;
                 if (!funnelData) {
                     const funnelRes = await fetch(`/api/funnels/${funnelId}`);
@@ -293,73 +341,58 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                     funnelData = await funnelRes.json();
                 }
 
+                // Update local pages state
+                if (funnelData.pages) {
+                    setFunnelPages(funnelData.pages);
+                }
+
                 // 4. Find Target Page
                 const pages = funnelData.pages || [];
                 let targetPage = pages.find((p: any) => p.slug === stepParam || p.id === stepParam);
 
-                // Fallback to first page
+                // Fallback to first page (SORTED)
                 if (!targetPage && pages.length > 0) {
-                    targetPage = pages[0];
+                    // Sort by order ascending
+                    const sortedPages = [...pages].sort((a: any, b: any) => (a.order || 0) - (b.order || 0));
+                    targetPage = sortedPages[0];
                 }
 
                 if (!targetPage) throw new Error('No page found to edit.');
 
+                setActivePage(targetPage);
+
                 // 5. Fetch Actual Page Content
-                const res = await fetch(`/api/pages/${targetPage.id}`);
-                if (!res.ok) throw new Error('Failed to fetch page data');
-                const data = await res.json();
-
-                // 6. NORMALIZE & REPAIR DATA
-                let finalContent = [];
-                // API might return { content: { elements: [...] } } OR { content: [...] } OR { content_elements: [...] }
-                // Based on createFunnel, it creates content as { version: "1", elements: [...] }
-                let rawContent = data.content_elements || data.content;
-
-                // Handle stringified JSON (common DB issue)
-                if (typeof rawContent === 'string') {
-                    try {
-                        rawContent = JSON.parse(rawContent);
-                    } catch (e) {
-                        console.error('JSON Parse Failed, resetting content.');
-                        rawContent = null;
-                    }
-                }
-
-                // DRILL DOWN: If rawContent is an object with 'elements', retrieve that.
-                if (rawContent && !Array.isArray(rawContent) && rawContent.elements) {
-                    rawContent = rawContent.elements;
-                }
-
-                // Check if content is valid array
-                if (Array.isArray(rawContent)) {
-                    finalContent = rawContent;
-                } else {
-                    console.warn('⚠️ Data invalid (expected array or {elements: []}), defaulting to simple text block.');
-                    console.warn('Received:', rawContent);
-
-                    // Fallback to a visible element so user knows it loaded but empty
-                    finalContent = [
-                        {
-                            id: "fallback-text",
-                            type: "text",
-                            content: { text: "⚠️ content did not load correctly. Verify DB structure." },
-                            style: { padding: "20px", textAlign: "center", color: "red" }
-                        }
-                    ];
-                }
-
-                setElements(data.content?.elements || data.content || []);
+                await fetchPageContent(targetPage.id);
 
             } catch (err) {
-                console.error('❌ Load Error:', err);
-                alert('Could not load page. See console.');
-            } finally {
-                setIsLoading(false);
+                console.error('❌ Init Error:', err);
+                // alert('Could not load page. See console.');
             }
         };
 
-        loadContent();
+        init();
     }, []);
+
+    const handlePageChange = async (pageId: string) => {
+        const page = funnelPages.find(p => p.id === pageId);
+        if (!page) return;
+
+        // 1. Save current work? (Optional, maybe prompt user or auto-save)
+        // For now, we switch immediately as requested.
+
+        // 2. Set Active
+        setActivePage(page);
+
+        // 3. Update URL (Shallow)
+        const params = new URLSearchParams(window.location.search);
+        if (page.slug) params.set('step', page.slug);
+        else params.set('step', page.id);
+
+        window.history.pushState({}, '', `${window.location.pathname}?${params.toString()}`);
+
+        // 4. Fetch
+        await fetchPageContent(page.id);
+    };
 
     // Keyboard Shortcuts
     useEffect(() => {
@@ -594,6 +627,9 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                     canRedo={canRedo}
                     viewMode={viewMode}
                     onChangeView={setViewMode}
+                    funnelPages={funnelPages}
+                    activePage={activePage}
+                    onChangePage={handlePageChange}
                 />
 
                 <div className="flex-1 flex overflow-hidden">
