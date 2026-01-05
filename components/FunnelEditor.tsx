@@ -348,7 +348,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                     ];
                 }
 
-                setElements(finalContent);
+                setElements(data.content?.elements || data.content || []);
 
             } catch (err) {
                 console.error('❌ Load Error:', err);
@@ -438,9 +438,27 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         };
         console.log('🛠️ Created Item:', newItem);
 
+        const safeAdd = (prev: any, itemToAdd: FunnelBlock) => {
+            // 1. If prev is null/undefined, start empty
+            if (!prev) return [itemToAdd];
+
+            // 2. If prev is already an array, use it
+            if (Array.isArray(prev)) return [...prev, itemToAdd];
+
+            // 3. If prev is a wrapper object (legacy fix), extract the array
+            // @ts-ignore
+            if (prev.elements && Array.isArray(prev.elements)) {
+                // @ts-ignore
+                return [...prev.elements, itemToAdd];
+            }
+
+            // 4. Fallback
+            return [itemToAdd];
+        };
+
         if (over.id === 'editor-canvas') {
             if (newItem.type === 'section') {
-                setElements((prev) => [...prev, newItem]);
+                setElements((prev) => safeAdd(prev, newItem));
             } else if (newItem.type.startsWith('row')) {
                 const autoSection: FunnelBlock = {
                     id: `sec_${Date.now()}`,
@@ -448,7 +466,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                     content: [newItem],
                     style: { padding: '20px', backgroundColor: '#ffffff' }
                 };
-                setElements((prev) => [...prev, autoSection]);
+                setElements((prev) => safeAdd(prev, autoSection));
             } else {
                 // Auto-wrap elements
                 const autoRow: FunnelBlock = {
@@ -463,10 +481,17 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                     content: [autoRow],
                     style: { padding: '20px', backgroundColor: '#ffffff' }
                 };
-                setElements((prev) => [...prev, autoSection]);
+                setElements((prev) => safeAdd(prev, autoSection));
             }
         } else {
-            setElements((prev) => addElementToDeepTree(prev, over.id as string, newItem));
+            setElements((prev) => {
+                let safePrev: FunnelBlock[] = [];
+                if (Array.isArray(prev)) safePrev = prev;
+                // @ts-ignore
+                else if (prev && prev.elements && Array.isArray(prev.elements)) safePrev = prev.elements;
+
+                return addElementToDeepTree(safePrev, over.id as string, newItem);
+            });
         }
 
         setTimeout(() => setSelectedElementId(newItem.id), 50);
