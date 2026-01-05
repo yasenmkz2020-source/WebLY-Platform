@@ -130,58 +130,95 @@ const findElementRecursive = (nodes: any[], id: string): any | undefined => {
     return undefined;
 };
 
-const updateElementRecursive = (items: FunnelBlock[], id: string, updates: Partial<FunnelBlock>): FunnelBlock[] => {
-    // 1. Safety Guard: If items is not an array, return it as is (prevents crash)
-    if (!Array.isArray(items)) return items;
+// Replace the existing updateElementRecursive function
+const updateElementRecursive = (source: any, id: string, updates: any): any => {
+    // 1. Sanitize Input
+    if (!source) return source;
 
-    return items.map(item => {
-        // 2. Match Found: Update this element
-        if (item.id === id) {
-            // Merge existing properties with updates safely
-            return { ...item, ...updates };
-        }
+    // 2. Extract Array: Handle { elements: [...] } wrapper vs plain [...]
+    let targetList = source;
+    if (!Array.isArray(source) && source.elements && Array.isArray(source.elements)) {
+        targetList = source.elements;
+    }
 
-        // 3. Recursive Step A: Content is an Array (Container/Section)
-        if (Array.isArray(item.content)) {
+    // 3. If still not an array (e.g., a single object leaf), return as-is
+    if (!Array.isArray(targetList)) return source;
+
+    // 4. Perform Update
+    const newArray = targetList.map((element: any) => {
+        // A. Match Found? Merge data
+        if (String(element.id) === String(id)) {
+            console.log(`✅ MATCH! Updated ${element.id}`);
             return {
-                ...item,
-                content: updateElementRecursive(item.content, id, updates)
+                ...element,
+                ...updates,
+                content: {
+                    ...(typeof element.content === 'object' ? element.content : {}),
+                    ...(updates.content || {})
+                },
+                style: {
+                    ...(element.style || {}),
+                    ...(updates.style || {})
+                }
             };
         }
 
-        // 4. Recursive Step B: Content is an Object (Multi-column Row)
-        // We strictly check if the values inside the object are Arrays before recursing.
-        // This prevents trying to map over "text content" or "video settings" objects.
-        if (item.content && typeof item.content === 'object') {
-            const newContent: any = { ...item.content };
-            let hasChange = false;
+        // B. Has Children Array? Recurse
+        if (element.content && Array.isArray(element.content)) {
+            // We recursively call using the content array.
+            // Note: The recursive result must be assigned back to content.
+            return {
+                ...element,
+                content: updateElementRecursive(element.content, id, updates),
+            };
+        }
 
+        // C. Has Children Object (Rows)? Recurse keys
+        if (element.content && typeof element.content === 'object') {
+            const newContent: any = { ...element.content };
+            let hasChange = false;
             Object.keys(newContent).forEach(key => {
-                const childValue = newContent[key];
-                if (Array.isArray(childValue)) {
-                    const updatedChild = updateElementRecursive(childValue, id, updates);
-                    if (updatedChild !== childValue) {
-                        newContent[key] = updatedChild;
+                const val = newContent[key];
+                if (Array.isArray(val)) {
+                    const updatedVal = updateElementRecursive(val, id, updates);
+                    if (updatedVal !== val) {
+                        newContent[key] = updatedVal;
                         hasChange = true;
                     }
                 }
             });
-
-            if (hasChange) {
-                return { ...item, content: newContent };
-            }
+            if (hasChange) return { ...element, content: newContent };
         }
 
-        // 5. No match, return original
-        return item;
+        // D. Return unchanged
+        return element;
     });
+
+    // 5. Preserve Wrapper Structure if needed
+    if (!Array.isArray(source) && source.elements) {
+        return { ...source, elements: newArray };
+    }
+    return newArray;
 };
 
-const deleteElementRecursive = (items: FunnelBlock[], id: string): FunnelBlock[] => {
-    return items.filter(item => item.id !== id).map(item => {
+const deleteElementRecursive = (elements: any, id: string): FunnelBlock[] => {
+    // 1. Handle Wrapper Object Case
+    let targetArray = elements;
+    if (!Array.isArray(elements) && elements?.elements && Array.isArray(elements.elements)) {
+        console.log("⚠️ Detected Wrapper Object in Delete. Extracting array...");
+        targetArray = elements.elements;
+    }
+
+    // 2. Safety Check
+    if (!targetArray || !Array.isArray(targetArray)) return [];
+
+    return targetArray.filter((item: any) => item.id !== id).map((item: any) => {
+        // Recursive deletion in Array content
         if (Array.isArray(item.content)) {
             return { ...item, content: deleteElementRecursive(item.content, id) };
         }
+
+        // Recursive deletion in Object content (Rows)
         if (item.content && typeof item.content === 'object' && !Array.isArray(item.content)) {
             const newContent: any = { ...item.content };
             for (const colKey in newContent) {
@@ -645,7 +682,12 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                                     setElements(prev => deleteElementRecursive(prev, id));
                                     if (selectedElementId === id) setSelectedElementId(null);
                                 }}
-                                onUpdateElement={(id: string, updates: Partial<FunnelBlock>) => setElements(prev => updateElementRecursive(prev, id, updates))}
+                                onUpdateElement={(id: string, updates: Partial<FunnelBlock>) => {
+                                    // Direct State Access (Bypassing functional update)
+                                    if (!elements) return;
+                                    const newData = updateElementRecursive(elements, id, updates);
+                                    setElements(newData);
+                                }}
                                 onDuplicateElement={(id: string) => setElements(prev => duplicateElementRecursive(prev, id))}
                             />
                         </div>
@@ -655,7 +697,13 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                             <PropertiesPanel
                                 element={selectedElement}
                                 elementType={selectedElement.type as any}
-                                onUpdate={(updates: any) => setElements(prev => updateElementRecursive(prev, selectedElementId!, updates))}
+                                onUpdate={(updates: any) => {
+                                    // Direct State Access (Bypassing functional update)
+                                    if (!elements) return;
+                                    if (!selectedElementId) return;
+                                    const newData = updateElementRecursive(elements, selectedElementId, updates);
+                                    setElements(newData);
+                                }}
                                 onClose={() => setSelectedElementId(null)}
                                 onDelete={() => {
                                     setElements(prev => deleteElementRecursive(prev, selectedElementId!));

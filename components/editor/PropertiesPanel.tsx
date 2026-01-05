@@ -102,7 +102,9 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ element, eleme
 
     const handleUpdate = (path: string | object, value?: any) => {
         if (typeof path === 'object') {
-            onUpdate(path);
+            const payload = path;
+            console.log("Sending Update Payload:", payload);
+            onUpdate(payload);
         } else {
             if (path.includes('.')) {
                 const [parent, key] = path.split('.');
