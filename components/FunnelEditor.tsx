@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Toaster, toast } from 'sonner';
 import { DndContext, useSensor, useSensors, PointerSensor, DragOverlay, DragEndEvent, DragStartEvent, pointerWithin } from '@dnd-kit/core';
+import { useRouter } from 'next/navigation';
 import Sidebar from './editor/Sidebar';
 import { EditorCanvas } from './editor/EditorCanvas';
 import { PropertiesPanel } from './editor/PropertiesPanel';
@@ -297,6 +298,8 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         canRedo
     } = useHistory<FunnelBlock[]>([]);
 
+    const router = useRouter(); // Initialize Router
+
     const [isLoading, setIsLoading] = useState(true);
     const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
     const [activeDragType, setActiveDragType] = useState<string | null>(null);
@@ -577,9 +580,17 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
 
     // --- SAVE FUNCTION ---
     const savePage = React.useCallback(async () => {
+        // 1. debug: What are we actually saving?
+        console.log("💾 ATTEMPTING SAVE. Current Elements Count:", elements.length);
+        console.log("💾 Payload Preview:", elements); // Helps decode wrapper issues
+
+        if (elements.length === 0) {
+            console.warn("⚠️ WARNING: Saving an empty canvas!");
+        }
+
         setIsSaving(true);
         try {
-            // 1. Attempt to find the Page ID from multiple sources
+            // 2. Resolve Page ID (Robust Lookup)
             let pageId = activePage?.id;
 
             // Fallback A: Check URL params if activePage is lost
@@ -598,16 +609,17 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
 
             if (!pageId) {
                 console.error("❌ CRITICAL: Cannot resolve Page ID. Save aborted.");
-                throw new Error("Cannot resolve Page ID to save to.");
+                toast.error("Cannot save: Page ID missing.");
+                return;
             }
 
-            // 2. Prepare Payload
+            // 3. Prepare Payload
             const payload = {
                 id: pageId,
                 content_elements: elements,
             };
 
-            // 3. Send
+            // 4. Send Request (Server Action or API)
             const response = await fetch('/api/pages/save', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -623,13 +635,16 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                     position: 'top-center',
                     style: { background: '#10B981', color: '#fff', fontSize: '16px' }
                 });
-
                 console.log('✅ Save Success');
+
+                // 5. CRITICAL: Force Router Refresh to clear cache
+                router.refresh();
+
             } else {
                 throw new Error('Server returned non-JSON error.');
             }
         } catch (error: any) {
-            console.error('Save Error:', error);
+            console.error('Save failed:', error);
             toast.error(`Error Saving: ${error.message}`, {
                 position: 'top-center',
                 style: { background: '#EF4444', color: '#fff' }
@@ -637,7 +652,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         } finally {
             setIsSaving(false);
         }
-    }, [elements, activePage, funnelPages]);
+    }, [elements, activePage, funnelPages, router]);
 
     const selectedElement = findElementRecursive(elements, selectedElementId || '');
 
