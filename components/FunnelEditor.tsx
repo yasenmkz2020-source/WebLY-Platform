@@ -479,94 +479,66 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
 
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
-        console.log('🏁 Drag End:', { activeId: active.id, overId: over?.id, activeData: active.data.current });
 
-        if (!over || !over.id) {
-            console.log('🚫 Drop outside target.');
-            setActiveDragType(null);
+        // 1. Validation: Did we drop somewhere valid?
+        if (!over || !active.data?.current) {
+            console.log("❌ Dropped on nothing. Aborting.");
             return;
         }
 
-        setActiveDragType(null);
+        const type = active.data.current.type;
+        console.log(`⬇️ Dropping ${type} onto ${over.id}`);
 
-        // REORDER EXISTING
-        if (active.data.current?.isExisting) {
-            console.log('🔄 Reordering existing item...');
-            const { nodes: cleanedTree, item } = findAndRemoveItem(elements, active.id as string);
-            if (!item) return;
+        // 2. Create the New Element
+        const newElement: FunnelBlock = {
+            id: `el_${Date.now()}_${Math.floor(Math.random() * 1000)}`, // Truly unique ID
+            type: type,
+            content: type === 'video'
+                ? { src: '' }
+                : (type === 'text' || type === 'headline' || type === 'subheadline') ? { innerText: 'Text' } : getInitialContent(type),
+            style: {},
+            // elements: [] // FunnelBlock type might not support this, removing to be safe or spread if needed. content usually holds children.
+        };
 
-            if (over.id === 'editor-canvas') {
-                // Wrap rows in section if dropped on root
-                if (item.type.startsWith('row')) {
+        // 3. Update State (APPEND ONLY)
+        setElements((prev) => {
+            // A. Sanitize: Ensure we have an array to work with
+            let currentList: any[] = [];
+            if (Array.isArray(prev)) {
+                currentList = prev;
+            } else if (prev && (prev as any).elements && Array.isArray((prev as any).elements)) {
+                currentList = (prev as any).elements;
+            }
+
+            // B. Check Drop Target
+            // If dropping on the main canvas OR the "Start Building" placeholder
+            const isRootDrop = over.id === 'funnel-editor-canvas' ||
+                over.id === 'container' ||
+                String(over.id).includes('placeholder');
+
+            if (isRootDrop) {
+                console.log("✅ Appending to ROOT list.");
+
+                // Auto-wrap logic for root drops
+                if (newElement.type === 'section') {
+                    return [...currentList, newElement]; // Append Section
+                }
+
+                if (newElement.type.startsWith('row')) {
                     const autoSection: FunnelBlock = {
                         id: `sec_${Date.now()}`,
                         type: 'section',
-                        content: [item],
+                        content: [newElement],
                         style: { padding: '20px', backgroundColor: '#ffffff' }
                     };
-                    setElements([...cleanedTree, autoSection]);
-                } else {
-                    setElements([...cleanedTree, item]);
+                    return [...currentList, autoSection]; // Append Wrapped Row
                 }
-            } else {
-                setElements(addElementToDeepTree(cleanedTree, over.id as string, item));
-            }
-            setTimeout(() => setSelectedElementId(item.id), 50);
-            return;
-        }
 
-        // ADD NEW ITEM
-        const type = active.data.current?.type;
-        console.log('✨ Dropping NEW Item Type:', type);
-
-        if (!type) {
-            console.error('❌ No type found in active.data.current');
-            return;
-        }
-
-        const newItem: FunnelBlock = {
-            id: type === 'section' ? `sec_${Date.now()}` : type.startsWith('row') ? `row_${Date.now()}` : `el_${Date.now()}`,
-            type: type as any,
-            content: getInitialContent(type),
-            style: type === 'section' ? { padding: '20px', backgroundColor: '#ffffff' } : {}
-        };
-        console.log('🛠️ Created Item:', newItem);
-
-        const safeAdd = (prev: any, itemToAdd: FunnelBlock) => {
-            // 1. If prev is null/undefined, start empty
-            if (!prev) return [itemToAdd];
-
-            // 2. If prev is already an array, use it
-            if (Array.isArray(prev)) return [...prev, itemToAdd];
-
-            // 3. If prev is a wrapper object (legacy fix), extract the array
-            // @ts-ignore
-            if (prev.elements && Array.isArray(prev.elements)) {
-                // @ts-ignore
-                return [...prev.elements, itemToAdd];
-            }
-
-            // 4. Fallback
-            return [itemToAdd];
-        };
-
-        if (over.id === 'editor-canvas') {
-            if (newItem.type === 'section') {
-                setElements((prev) => safeAdd(prev, newItem));
-            } else if (newItem.type.startsWith('row')) {
-                const autoSection: FunnelBlock = {
-                    id: `sec_${Date.now()}`,
-                    type: 'section',
-                    content: [newItem],
-                    style: { padding: '20px', backgroundColor: '#ffffff' }
-                };
-                setElements((prev) => safeAdd(prev, autoSection));
-            } else {
-                // Auto-wrap elements
+                // Auto-wrap loose elements
                 const autoRow: FunnelBlock = {
                     id: `row_${Date.now()}`,
                     type: 'row-1',
-                    content: { col1: [newItem] },
+                    content: { col1: [newElement] },
                     style: { padding: '10px' }
                 };
                 const autoSection: FunnelBlock = {
@@ -575,20 +547,20 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                     content: [autoRow],
                     style: { padding: '20px', backgroundColor: '#ffffff' }
                 };
-                setElements((prev) => safeAdd(prev, autoSection));
+                return [...currentList, autoSection]; // Append Wrapped Element
             }
-        } else {
-            setElements((prev) => {
-                let safePrev: FunnelBlock[] = [];
-                if (Array.isArray(prev)) safePrev = prev;
-                // @ts-ignore
-                else if (prev && prev.elements && Array.isArray(prev.elements)) safePrev = prev.elements;
 
-                return addElementToDeepTree(safePrev, over.id as string, newItem);
-            });
-        }
+            // C. Recursive Add (Dropping inside a container/column)
+            // Reuse existing helper "addElementToDeepTree" which is already robust or define new one if needed.
+            // User provided "addToContainer" concept, but we have "addElementToDeepTree". Let's use user's logic or our robust one.
+            // Our existing "addElementToDeepTree" handles rows/cols logic specifically (targetId-col1 etc).
+            // Let's stick to "addElementToDeepTree" as it knows about 'content.col1' etc.
 
-        setTimeout(() => setSelectedElementId(newItem.id), 50);
+            console.log("✅ Appending to CONTAINER:", over.id);
+            return addElementToDeepTree(currentList, String(over.id), newElement);
+        });
+
+        setTimeout(() => setSelectedElementId(newElement.id), 50);
     };
 
     const [isSaving, setIsSaving] = useState(false);

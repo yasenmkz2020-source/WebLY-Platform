@@ -17,7 +17,7 @@ interface EditorCanvasProps {
 export const EditorCanvas = ({ elements, onSelectElement, selectedId, onDeleteElement, onUpdateElement, onDuplicateElement, viewMode }: EditorCanvasProps) => {
     const safeElements = elements || [];
     const { setNodeRef, isOver } = useDroppable({
-        id: 'editor-canvas',
+        id: 'funnel-editor-canvas',
     });
 
     return (
