@@ -312,42 +312,48 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
     // --- DATA LOADING ---
     const fetchPageContent = async (pageId: string) => {
         setIsLoading(true);
+        console.log("📥 Loading Page Content for:", pageId);
         try {
             const res = await fetch(`/api/pages/${pageId}`);
             if (!res.ok) throw new Error('Failed to fetch page data');
             const data = await res.json();
 
             // 6. NORMALIZE & REPAIR DATA
-            let finalContent = [];
             let rawContent = data.content_elements || data.content;
 
+            // 1. Attempt Parse
+            let parsed = rawContent;
             if (typeof rawContent === 'string') {
                 try {
-                    rawContent = JSON.parse(rawContent);
+                    parsed = JSON.parse(rawContent);
                 } catch (e) {
                     console.error('JSON Parse Failed, resetting content.');
-                    rawContent = null;
+                    parsed = null;
                 }
             }
 
-            if (rawContent && !Array.isArray(rawContent) && rawContent.elements) {
-                rawContent = rawContent.elements;
-            }
-
-            if (Array.isArray(rawContent)) {
-                finalContent = rawContent;
+            // 2. Normalize Data (Handle Wrappers vs Arrays)
+            let finalContent = [];
+            if (Array.isArray(parsed)) {
+                finalContent = parsed;
+            } else if (parsed && parsed.elements && Array.isArray(parsed.elements)) {
+                finalContent = parsed.elements; // Extract from wrapper
             } else {
+                // Fallback if empty or invalid
                 finalContent = [
                     {
                         id: "fallback-text",
                         type: "text",
-                        content: { text: "⚠️ content did not load correctly. Verify DB structure." },
-                        style: { padding: "20px", textAlign: "center", color: "red" }
+                        content: { text: "⚠️ New Page (Empty)" },
+                        style: { padding: "20px", textAlign: "center", color: "#666" }
                     }
                 ];
             }
 
+            // 3. Set State
+            console.log("✅ Content Loaded:", finalContent.length, "items");
             setElements(finalContent);
+
         } catch (err) {
             console.error('❌ Load Error:', err);
             toast.error('Could not load page content');
@@ -570,7 +576,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
     const [isSaving, setIsSaving] = useState(false);
 
     // --- SAVE FUNCTION ---
-    const savePage = async () => {
+    const savePage = React.useCallback(async () => {
         setIsSaving(true);
         try {
             // 1. Attempt to find the Page ID from multiple sources
@@ -580,7 +586,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
             if (!pageId) {
                 const params = new URLSearchParams(window.location.search);
                 const stepParam = params.get('step');
-                const found = funnelPages.find(p => p.slug === stepParam || p.id === stepParam);
+                const found = funnelPages.find((p: any) => p.slug === stepParam || p.id === stepParam);
                 if (found) pageId = found.id;
             }
 
@@ -631,7 +637,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         } finally {
             setIsSaving(false);
         }
-    };
+    }, [elements, activePage, funnelPages]);
 
     const selectedElement = findElementRecursive(elements, selectedElementId || '');
 
