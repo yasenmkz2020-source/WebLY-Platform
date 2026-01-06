@@ -85,7 +85,7 @@ export const MediaSettings: React.FC<SettingProps> = ({ block, updateBlock }) =>
                                 onBlur={(e) => {
                                     if (isVideo) {
                                         const val = e.target.value;
-                                        console.log("🔥 SAVING VIDEO URL:", val);
+                                        // console.log("🔥 SAVING VIDEO URL:", val);
                                         updateBlock('content.src', val);
                                     } else {
                                         // Image Logic (legacy buffered input logic inline if needed, or just commit)
