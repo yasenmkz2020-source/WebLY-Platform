@@ -412,7 +412,17 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
 
                 setActivePage(targetPage);
 
-                // 5. Fetch Actual Page Content
+                // --- HYDRATION STRATEGY ---
+                // 1. Load from Props (Fast, but maybe stale)
+                // If funnel.pages already has content (mapped in funnelService), use it immediately.
+                if (targetPage.sections && Array.isArray(targetPage.sections) && targetPage.sections.length > 0) {
+                    console.log("⚡ Hydrating from Props (Optimistic):", targetPage.sections.length, "items");
+                    setElements(targetPage.sections);
+                    setIsLoading(false); // Show immediately
+                }
+
+                // 2. THEN, force a fresh fetch from the DB (The Fix)
+                // This ensures we get the latest saved state even if props are stale.
                 await fetchPageContent(targetPage.id);
 
             } catch (err) {
