@@ -315,11 +315,16 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
     // --- DATA LOADING ---
     const fetchPageContent = async (pageId: string) => {
         setIsLoading(true);
-        console.log("📥 Loading Page Content for:", pageId);
+        // Debug Log: What exactly did the server send us?
+        console.log("🚀 EDITOR MOUNT/UPDATE 🚀");
+        console.log("📥 Loading Page ID:", pageId);
+
         try {
-            const res = await fetch(`/api/pages/${pageId}`);
+            const res = await fetch(`/api/pages/${pageId}?t=${Date.now()}`, { cache: 'no-store' });
             if (!res.ok) throw new Error('Failed to fetch page data');
             const data = await res.json();
+
+            console.log("📥 Loaded Content Raw:", data.content_elements || data.content);
 
             // 6. NORMALIZE & REPAIR DATA
             let rawContent = data.content_elements || data.content;
@@ -354,7 +359,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
             }
 
             // 3. Set State
-            console.log("✅ Content Loaded:", finalContent.length, "items");
+            console.log("✅ Parsed Elements Count:", finalContent.length);
             setElements(finalContent);
 
         } catch (err) {
@@ -612,6 +617,9 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                 toast.error("Cannot save: Page ID missing.");
                 return;
             }
+
+            console.log("💾 SAVING TO ID:", pageId);
+            console.log("💾 LOADED ID WAS:", activePage?.id);
 
             // 3. Prepare Payload
             const payload = {

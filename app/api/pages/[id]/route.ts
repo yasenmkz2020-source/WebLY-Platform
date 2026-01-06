@@ -1,12 +1,18 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
+import { unstable_noStore as noStore } from 'next/cache';
+
+export const dynamic = 'force-dynamic';
+
 
 export async function GET(
   request: Request,
   props: { params: Promise<{ id: string }> }
 ) {
+  noStore();
   const params = await props.params;
   const id = params.id;
+
 
   const supabaseAdmin = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
