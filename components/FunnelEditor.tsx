@@ -573,31 +573,31 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
     const savePage = async () => {
         setIsSaving(true);
         try {
-            // Robust ID Extraction
-            const pathSegments = window.location.pathname.split('/');
-            const editorIndex = pathSegments.indexOf('editor');
+            // 1. Attempt to find the Page ID from multiple sources
+            let pageId = activePage?.id;
 
-            // We need the Page ID. But the URL likely has the Funnel ID.
-            // So we must rely on the 'step' param to find the Page ID again, OR
-            // if you already have the page ID stored in state, use that.
-            // For now, let's fetch the mapping again to be safe.
+            // Fallback A: Check URL params if activePage is lost
+            if (!pageId) {
+                const params = new URLSearchParams(window.location.search);
+                const stepParam = params.get('step');
+                const found = funnelPages.find(p => p.slug === stepParam || p.id === stepParam);
+                if (found) pageId = found.id;
+            }
 
-            const funnelId = editorIndex > -1 ? pathSegments[editorIndex - 1] : pathSegments[pathSegments.length - 2];
-            const params = new URLSearchParams(window.location.search);
-            const stepParam = params.get('step');
+            // Fallback B: Default to the first page in the funnel (Safe fallback)
+            if (!pageId && funnelPages && funnelPages.length > 0) {
+                console.warn("⚠️ Active Page ID missing. Defaulting to first page.");
+                pageId = funnelPages[0].id;
+            }
 
-            // 1. Resolve Page ID
-            // (We do this lookup again to ensure we save to the correct ID)
-            const funnelRes = await fetch(`/api/funnels/${funnelId}`);
-            const funnelData = await funnelRes.json();
-            const pages = funnelData.pages || [];
-            const targetPage = pages.find((p: any) => p.slug === stepParam || p.id === stepParam) || pages[0];
-
-            if (!targetPage) throw new Error('Cannot resolve Page ID to save to.');
+            if (!pageId) {
+                console.error("❌ CRITICAL: Cannot resolve Page ID. Save aborted.");
+                throw new Error("Cannot resolve Page ID to save to.");
+            }
 
             // 2. Prepare Payload
             const payload = {
-                id: targetPage.id, // Use the real Page ID
+                id: pageId,
                 content_elements: elements,
             };
 
