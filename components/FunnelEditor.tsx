@@ -477,63 +477,54 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
         setActiveDragType(currentData?.type || null);
     };
 
-    const handleDragEnd = (event: DragEndEvent) => {
+    const handleDragEnd = React.useCallback((event: DragEndEvent) => {
         const { active, over } = event;
 
-        // 1. Validation: Did we drop somewhere valid?
-        if (!over || !active.data?.current) {
-            console.log("❌ Dropped on nothing. Aborting.");
-            return;
-        }
+        // 1. Validation
+        if (!over || !active.data?.current) return;
 
         const type = active.data.current.type;
         console.log(`⬇️ Dropping ${type} onto ${over.id}`);
 
-        // 2. Create the New Element
+        // 2. Create New Element
         const newElement: FunnelBlock = {
-            id: `el_${Date.now()}_${Math.floor(Math.random() * 1000)}`, // Truly unique ID
+            id: `el_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
             type: type,
-            content: type === 'video'
-                ? { src: '' }
-                : (type === 'text' || type === 'headline' || type === 'subheadline') ? { innerText: 'Text' } : getInitialContent(type),
+            content: type === 'video' ? { src: '' } : (type === 'text' || type === 'headline' || type === 'subheadline') ? { innerText: 'Text' } : getInitialContent(type),
             style: {},
-            // elements: [] // FunnelBlock type might not support this, removing to be safe or spread if needed. content usually holds children.
+            // elements: []
         };
 
-        // 3. Update State (APPEND ONLY)
-        setElements((prev) => {
-            // A. Sanitize: Ensure we have an array to work with
-            let currentList: any[] = [];
-            if (Array.isArray(prev)) {
-                currentList = prev;
-            } else if (prev && (prev as any).elements && Array.isArray((prev as any).elements)) {
-                currentList = (prev as any).elements;
+        // 3. USE DIRECT STATE (Bypass 'prev')
+        // We use the 'elements' variable from the component scope to guarantee freshness
+        // @ts-ignore
+        let currentList = Array.isArray(elements) ? elements : (elements?.elements || []);
+
+        // Clone to avoid mutation
+        let nextState = [...currentList];
+
+        // 4. Determine Drop Logic
+        // Treat 'container', 'funnel-editor-canvas', or any 'placeholder' as a Root Drop
+        const isRootDrop = over.id === 'funnel-editor-canvas' ||
+            over.id === 'container' ||
+            String(over.id).includes('placeholder');
+
+        if (isRootDrop) {
+            console.log("✅ Appending to ROOT (Direct State)");
+            // Auto-wrap logic for root drops
+            if (newElement.type === 'section') {
+                nextState = [...nextState, newElement]; // Append Section
             }
-
-            // B. Check Drop Target
-            // If dropping on the main canvas OR the "Start Building" placeholder
-            const isRootDrop = over.id === 'funnel-editor-canvas' ||
-                over.id === 'container' ||
-                String(over.id).includes('placeholder');
-
-            if (isRootDrop) {
-                console.log("✅ Appending to ROOT list.");
-
-                // Auto-wrap logic for root drops
-                if (newElement.type === 'section') {
-                    return [...currentList, newElement]; // Append Section
-                }
-
-                if (newElement.type.startsWith('row')) {
-                    const autoSection: FunnelBlock = {
-                        id: `sec_${Date.now()}`,
-                        type: 'section',
-                        content: [newElement],
-                        style: { padding: '20px', backgroundColor: '#ffffff' }
-                    };
-                    return [...currentList, autoSection]; // Append Wrapped Row
-                }
-
+            else if (newElement.type.startsWith('row')) {
+                const autoSection: FunnelBlock = {
+                    id: `sec_${Date.now()}`,
+                    type: 'section',
+                    content: [newElement],
+                    style: { padding: '20px', backgroundColor: '#ffffff' }
+                };
+                nextState = [...nextState, autoSection]; // Append Wrapped Row
+            }
+            else {
                 // Auto-wrap loose elements
                 const autoRow: FunnelBlock = {
                     id: `row_${Date.now()}`,
@@ -547,21 +538,19 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                     content: [autoRow],
                     style: { padding: '20px', backgroundColor: '#ffffff' }
                 };
-                return [...currentList, autoSection]; // Append Wrapped Element
+                nextState = [...nextState, autoSection]; // Append Wrapped Element
             }
+        } else {
+            // Recursive Add to specific container
+            console.log(`✅ Appending to CONTAINER ${over.id} (Direct State)`);
+            nextState = addElementToDeepTree(nextState, String(over.id), newElement);
+        }
 
-            // C. Recursive Add (Dropping inside a container/column)
-            // Reuse existing helper "addElementToDeepTree" which is already robust or define new one if needed.
-            // User provided "addToContainer" concept, but we have "addElementToDeepTree". Let's use user's logic or our robust one.
-            // Our existing "addElementToDeepTree" handles rows/cols logic specifically (targetId-col1 etc).
-            // Let's stick to "addElementToDeepTree" as it knows about 'content.col1' etc.
-
-            console.log("✅ Appending to CONTAINER:", over.id);
-            return addElementToDeepTree(currentList, String(over.id), newElement);
-        });
-
+        // 5. Set State Directly
+        setElements(nextState);
         setTimeout(() => setSelectedElementId(newElement.id), 50);
-    };
+
+    }, [elements, setElements]);
 
     const [isSaving, setIsSaving] = useState(false);
 
