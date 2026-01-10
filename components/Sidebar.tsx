@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import { LayoutGrid, Layers, GitBranch, Zap, ShoppingBag, DollarSign, Users, Settings, LogOut, ChevronRight, Globe, Sparkles, ShieldCheck } from 'lucide-react';
+import { LayoutGrid, Layers, GitBranch, Zap, ShoppingBag, DollarSign, Users, Settings, LogOut, ChevronRight, Globe, Sparkles, ShieldCheck, LayoutTemplate } from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
 
 const navItems = [
@@ -75,7 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }, [subscription_tier, userEmail]);
 
     const admins = ['yasinzlitni@gmail.com', 'admin@webly.ly', 'plan_business@webly.com'];
-    const isAdmin = admins.includes(currentEmail);
+    const isAdmin = userEmail === "yasinzlitni@gmail.com" || admins.includes(currentEmail);
 
     return (
         <>
@@ -104,7 +104,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         </Link>
                     )}
 
-                    {navItems.map((item) => {
+                    {/* Dynamic Nav Items */}
+                    {[...navItems, ...(isAdmin ? [{ icon: LayoutTemplate, label: 'Templates (Admin)', href: '/templates' }] : [])].map((item) => {
                         const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
                         return (
                             <Link

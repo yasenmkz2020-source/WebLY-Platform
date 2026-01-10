@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 // import Image from 'next/image'; // <--- Commented out to use standard img tag
 import { usePathname, useRouter } from 'next/navigation';
-import { Bell, ChevronDown, Mail, CreditCard, Settings, HelpCircle, LogOut, Crown, Globe, ShieldCheck, User, List } from 'lucide-react';
+import { Bell, ChevronDown, Mail, CreditCard, Settings, HelpCircle, LogOut, Crown, Globe, ShieldCheck, User, List, LayoutTemplate } from 'lucide-react';
 import { createBrowserClient } from '@supabase/ssr';
 
 // Define menu structure
@@ -83,6 +83,17 @@ export const TopNavigation = () => {
             ]
         },
     ];
+
+    // Inject Admin Templates
+    if (profile.email && ADMINS.includes(profile.email)) {
+        menuItems.push({
+            label: 'القوالب',
+            href: '/templates',
+            subItems: [
+                { label: 'قوالب النظام', href: '/templates', icon: LayoutTemplate },
+            ]
+        });
+    }
 
     const handleLogout = async () => {
         const supabase = createBrowserClient(

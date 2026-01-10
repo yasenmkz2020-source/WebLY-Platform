@@ -164,6 +164,25 @@ export const BlockRenderer = ({
             case 'social': return <SocialShareElement {...commonProps} />;
             case 'icon': return <IconElement {...commonProps} />;
 
+            case 'column':
+                return (
+                    <div
+                        style={{ ...block.style, flex: 1, minWidth: '50px', minHeight: '50px' }}
+                        className="flex-1 flex flex-col p-2 relative outline-none"
+                    >
+                        {Array.isArray(block.content) && block.content.map((child: any) => (
+                            <BlockRenderer
+                                key={child.id}
+                                {...commonProps}
+                                block={child}
+                            />
+                        ))}
+                        {(!block.content || block.content.length === 0) && (
+                            <div className="p-4 text-center text-xs text-gray-300 border border-dashed rounded bg-slate-50">Empty Column</div>
+                        )}
+                    </div>
+                );
+
             case 'input':
             case 'form-input':
                 return <FormInputElement {...commonProps} />;
