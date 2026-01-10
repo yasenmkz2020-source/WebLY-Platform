@@ -20,19 +20,20 @@ const BufferedTextArea = ({ value, onCommit, id, placeholder, className, rows }:
     // Sync when the selected element changes
     React.useEffect(() => {
         setLocalValue(value);
-    }, [id]); // Only reset when element ID changes (prevents fighting with slow updates)
+    }, [id]);
 
-    const handleBlur = () => {
-        if (localValue !== value) {
-            onCommit(localValue);
-        }
+    // REAL-TIME UPDATE LOGIC
+    const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        const newVal = e.target.value;
+        setLocalValue(newVal);
+        onCommit(newVal); // Trigger update immediately on every keystroke
     };
 
     return (
         <textarea
             value={localValue}
-            onChange={(e) => setLocalValue(e.target.value)}
-            onBlur={handleBlur}
+            onChange={handleChange}
+            // onBlur removed as onChange handles it
             className={className || 'w-full border rounded p-2 text-sm min-h-[120px] focus:ring-2 focus:ring-purple-500 outline-none transition'}
             placeholder={placeholder}
             rows={rows}

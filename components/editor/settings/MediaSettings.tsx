@@ -74,24 +74,18 @@ export const MediaSettings: React.FC<SettingProps> = ({ block, updateBlock }) =>
                                 className="flex-1 text-sm p-2 border rounded text-left"
                                 value={isVideo ? (localVideoState || '') : (content.url || '')}
                                 onChange={(e) => {
-                                    // 1. Instant typing (visual only)
-                                    if (isVideo) setLocalVideoState(e.target.value);
-                                    else updateBlock('content.url', e.target.value); // Images didn't have issue, but could buffer too if needed. leaving image as is if it used BufferedInput before? No, let's stick to user request mainly for video.
-                                    // Actually, for image let's use the same robust logic or just update immediately if not buffered. 
-                                    // To keep it simple and follow user request EXACTLY for Video:
-                                    // "Search for the section labeled 'Video Link' and replace the <Input> component"
-                                    // Since logic branches, I will implement split logic.
-                                }}
-                                onBlur={(e) => {
+                                    const val = e.target.value;
+                                    // 1. Update Local UI
+                                    if (isVideo) setLocalVideoState(val);
+
+                                    // 2. REAL-TIME CANVAS UPDATE
                                     if (isVideo) {
-                                        const val = e.target.value;
-                                        // console.log("🔥 SAVING VIDEO URL:", val);
                                         updateBlock('content.src', val);
                                     } else {
-                                        // Image Logic (legacy buffered input logic inline if needed, or just commit)
-                                        updateBlock('content.url', e.target.value);
+                                        updateBlock('content.url', val);
                                     }
                                 }}
+                                // onBlur removed for real-time video updates
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
                                         e.currentTarget.blur();
