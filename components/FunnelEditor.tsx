@@ -315,7 +315,6 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
     // --- DATA LOADING ---
     const fetchPageContent = async (pageId: string) => {
         setIsLoading(true);
-        // Debug Log: What exactly did the server send us?
         console.log("🚀 EDITOR MOUNT/UPDATE 🚀");
         console.log("📥 Loading Page ID:", pageId);
 
@@ -324,43 +323,71 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
             if (!res.ok) throw new Error('Failed to fetch page data');
             const data = await res.json();
 
-            console.log("📥 Loaded Content Raw:", data.content_elements || data.content);
-
             // 6. NORMALIZE & REPAIR DATA
+            // Use Bulletproof Parser Logic Here
             let rawContent = data.content_elements || data.content;
+            console.log("📥 Raw Content Type:", typeof rawContent);
+            console.log("📥 Raw Content Preview:", typeof rawContent === 'string' ? rawContent.substring(0, 50) : rawContent);
 
-            // 1. Attempt Parse
-            let parsed = rawContent;
-            if (typeof rawContent === 'string') {
+            let parsedData = rawContent;
+
+            // Level 1 Parse: If string, parse it
+            if (typeof parsedData === 'string') {
                 try {
-                    parsed = JSON.parse(rawContent);
+                    parsedData = JSON.parse(parsedData);
                 } catch (e) {
-                    console.error('JSON Parse Failed, resetting content.');
-                    parsed = null;
+                    console.error("JSON Parse 1 Failed:", e);
                 }
             }
 
-            // 2. Normalize Data (Handle Wrappers vs Arrays)
-            let finalContent = [];
-            if (Array.isArray(parsed)) {
-                finalContent = parsed;
-            } else if (parsed && parsed.elements && Array.isArray(parsed.elements)) {
-                finalContent = parsed.elements; // Extract from wrapper
-            } else {
-                // Fallback if empty or invalid
-                finalContent = [
-                    {
-                        id: "fallback-text",
-                        type: "text",
-                        content: { text: "⚠️ New Page (Empty)" },
-                        style: { padding: "20px", textAlign: "center", color: "#666" }
-                    }
-                ];
+            // Level 2 Parse: If it's STILL a string (Double Serialization Bug), parse again
+            if (typeof parsedData === 'string') {
+                console.warn("⚠️ Detected Double-Serialized JSON. Parsing again...");
+                try {
+                    parsedData = JSON.parse(parsedData);
+                } catch (e) {
+                    console.error("JSON Parse 2 Failed:", e);
+                }
             }
 
-            // 3. Set State
-            console.log("✅ Parsed Elements Count:", finalContent.length);
-            setElements(finalContent);
+            // 3. Extract the Array (Handle Wrappers)
+            let finalElements = [];
+
+            if (Array.isArray(parsedData)) {
+                // Case A: It's a plain array
+                finalElements = parsedData;
+            } else if (parsedData && Array.isArray(parsedData.elements)) {
+                // Case B: It's a wrapper object { elements: [...] }
+                console.log("📦 Detected Wrapper Object. Extracting elements...");
+                finalElements = parsedData.elements;
+            } else if (parsedData && parsedData.content && Array.isArray(parsedData.content)) {
+                // Case C: Nested content wrapper
+                finalElements = parsedData.content;
+            }
+
+            // 4. Update State
+            if (finalElements.length > 0) {
+                console.log(`✅ SUCCESS: Restoring ${finalElements.length} elements to canvas.`);
+                setElements(finalElements);
+            } else {
+                console.warn("⚠️ Parsed data is empty or invalid structure. Initializing Defaults.");
+                // Fallback if empty
+                setElements([
+                    {
+                        id: "fallback-hero",
+                        type: "section",
+                        style: { padding: "40px", backgroundColor: "#f8fafc", textAlign: "center" },
+                        content: [
+                            {
+                                id: "fallback-hero-text",
+                                type: "headline",
+                                content: { text: "Start Building Your Funnel" },
+                                style: { fontSize: "32px", fontWeight: "bold", color: "#1e293b" }
+                            }
+                        ]
+                    }
+                ]);
+            }
 
         } catch (err) {
             console.error('❌ Load Error:', err);
@@ -372,6 +399,7 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
 
     useEffect(() => {
         const init = async () => {
+            // ... Logic restored ...
             try {
                 // 1. Get Funnel ID
                 const pathSegments = window.location.pathname.split('/');
@@ -393,46 +421,29 @@ export const FunnelEditor = ({ funnel, onBack, onSave, onPublish }: any) => {
                 }
 
                 // Update local pages state
-                if (funnelData.pages) {
-                    setFunnelPages(funnelData.pages);
-                }
+                if (funnelData.pages) setFunnelPages(funnelData.pages);
 
                 // 4. Find Target Page
                 const pages = funnelData.pages || [];
                 let targetPage = pages.find((p: any) => p.slug === stepParam || p.id === stepParam);
-
-                // Fallback to first page (SORTED)
                 if (!targetPage && pages.length > 0) {
-                    // Sort by order ascending
                     const sortedPages = [...pages].sort((a: any, b: any) => (a.order || 0) - (b.order || 0));
                     targetPage = sortedPages[0];
                 }
 
                 if (!targetPage) throw new Error('No page found to edit.');
-
                 setActivePage(targetPage);
 
-                // --- HYDRATION STRATEGY ---
-                // 1. Load from Props (Fast, but maybe stale)
-                // If funnel.pages already has content (mapped in funnelService), use it immediately.
-                if (targetPage.sections && Array.isArray(targetPage.sections) && targetPage.sections.length > 0) {
-                    console.log("⚡ Hydrating from Props (Optimistic):", targetPage.sections.length, "items");
-                    setElements(targetPage.sections);
-                    setIsLoading(false); // Show immediately
-                }
-
-                // 2. THEN, force a fresh fetch from the DB (The Fix)
-                // This ensures we get the latest saved state even if props are stale.
+                // 5. Fetch Actual Page Content using Broken-Proof Loader
                 await fetchPageContent(targetPage.id);
 
             } catch (err) {
                 console.error('❌ Init Error:', err);
-                // alert('Could not load page. See console.');
             }
         };
-
         init();
     }, []);
+
 
     const handlePageChange = async (pageId: string) => {
         const page = funnelPages.find(p => p.id === pageId);
