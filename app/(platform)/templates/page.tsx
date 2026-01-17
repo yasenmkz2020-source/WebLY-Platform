@@ -28,8 +28,8 @@ export default async function TemplatesPage() {
 
             {templates.length === 0 && (
                 <div className="text-red-500 font-bold border-2 border-red-200 p-4 rounded bg-red-50">
-                    ⚠ Connected to DB, but table is empty. 
-            (Go to Supabase > Table Editor to verify rows exist)
+                    ⚠ Connected to DB, but table is empty.
+                    (Go to Supabase &gt; Table Editor to verify rows exist)
                 </div>
             )}
         </div>
