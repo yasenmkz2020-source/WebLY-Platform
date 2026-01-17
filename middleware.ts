@@ -64,7 +64,13 @@ export default async function middleware(request: NextRequest) {
         (user as any)?.user_metadata?.email?.toLowerCase() === 'yasinzlitni@gmail.com';
 
     if (isAdmin) {
-        return response;
+        return NextResponse.next();
+    }
+
+    // 🚿 UNIVERSAL BILLING REDIRECT KILLER (AS REQUESTED)
+    // If the path is /billing?expired=true, we stop the redirect loop here.
+    if (url.pathname === '/billing' && url.searchParams.get('expired') === 'true') {
+        return NextResponse.next();
     }
 
     // Define protected and auth routes

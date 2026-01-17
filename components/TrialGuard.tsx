@@ -9,20 +9,16 @@ export const TrialGuard = ({ user }: { user: any }) => {
     const pathname = usePathname();
 
     useEffect(() => {
-        // 🛡️ ADMIN BYPASS
-        const isAdmin =
-            user?.email?.toLowerCase() === 'yasinzlitni@gmail.com' ||
-            user?.emailAddresses?.[0]?.emailAddress?.toLowerCase() === 'yasinzlitni@gmail.com' ||
-            user?.user_metadata?.email?.toLowerCase() === 'yasinzlitni@gmail.com';
+        // 🚿 NUCLEAR BYPASS: Client-side redirects disabled for development
+        return;
 
-        if (isAdmin) return;
-
+        /* 
         if (isTrialExpired(user)) {
-            // Allow access to billing and maybe upgrade pages
             if (!pathname?.includes('/billing') && !pathname?.includes('/upgrade')) {
                 router.push('/billing?expired=true');
             }
         }
+        */
     }, [user, pathname, router]);
 
     return null;
