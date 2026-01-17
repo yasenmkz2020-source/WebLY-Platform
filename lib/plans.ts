@@ -1,6 +1,10 @@
 
-export const isTrialExpired = (user: { plan?: string; created_at?: string | Date } | null) => {
+export const isTrialExpired = (user: { plan?: string; created_at?: string | Date; email?: string } | null) => {
     if (!user) return false; // Or true implicitly? Usually false to avoid blocking unknown state unless strict.
+
+    // 🛡️ ADMIN BYPASS
+    if (user.email === 'yasinzlitni@gmail.com') return false;
+
     if (user.plan !== 'trial') return false; // Pro/Enterprise
     if (!user.created_at) return false; // Cannot determine
 

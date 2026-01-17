@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
-export default async function proxy(request: NextRequest) {
+export default async function middleware(request: NextRequest) {
     // 1. Initialize Response (required for cookie handling)
     let response = NextResponse.next({
         request: {
@@ -53,10 +53,14 @@ export default async function proxy(request: NextRequest) {
         }
     );
 
-    // Check secure session
     const {
         data: { user },
     } = await supabase.auth.getUser();
+
+    // 🛡️ EMERGENCY ADMIN BYPASS (The Bypass MUST come before any redirect logic)
+    if (user?.email === 'yasinzlitni@gmail.com') {
+        return response;
+    }
 
     // Define protected and auth routes
     const isProtectedRoute = url.pathname.startsWith('/dashboard') || url.pathname.startsWith('/settings') || url.pathname.startsWith('/account');
@@ -68,6 +72,7 @@ export default async function proxy(request: NextRequest) {
         loginUrl.searchParams.set('redirect_to', url.pathname); // Friendly redirect
         return NextResponse.redirect(loginUrl);
     }
+
 
     // Rule B: Redirect Logged-in Users away from Login/Register
     if (isAuthRoute && user) {

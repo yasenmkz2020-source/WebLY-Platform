@@ -20,7 +20,8 @@ export default async function PlatformLayout({ children }: { children: React.Rea
 
     const userData = {
         plan: profile?.plan || 'trial',
-        created_at: profile?.created_at || user.created_at
+        created_at: profile?.created_at || user.created_at,
+        email: user.email
     };
 
     return (
