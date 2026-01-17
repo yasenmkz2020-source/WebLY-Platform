@@ -58,7 +58,7 @@ export default async function middleware(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     // 🛡️ EMERGENCY ADMIN BYPASS (The Bypass MUST come before any redirect logic)
-    if (user?.email === 'yasinzlitni@gmail.com') {
+    if (user?.email?.toLowerCase() === 'yasinzlitni@gmail.com') {
         return response;
     }
 

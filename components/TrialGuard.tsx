@@ -10,7 +10,7 @@ export const TrialGuard = ({ user }: { user: any }) => {
 
     useEffect(() => {
         // 🛡️ ADMIN BYPASS
-        if (user?.email === 'yasinzlitni@gmail.com') return;
+        if (user?.email?.toLowerCase() === 'yasinzlitni@gmail.com') return;
 
         if (isTrialExpired(user)) {
             // Allow access to billing and maybe upgrade pages

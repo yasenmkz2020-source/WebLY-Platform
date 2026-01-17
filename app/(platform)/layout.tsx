@@ -21,14 +21,17 @@ export default async function PlatformLayout({ children }: { children: React.Rea
     const userData = {
         plan: profile?.plan || 'trial',
         created_at: profile?.created_at || user.created_at,
-        email: user.email
+        email: user.email?.toLowerCase()
     };
+
+    // 🛡️ SERVER-SIDE ADMIN BYPASS: If Admin, skip additional checks
+    const isAdmin = user.email?.toLowerCase() === 'yasinzlitni@gmail.com';
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans rtl flex flex-col" dir="rtl">
-            <TrialGuard user={userData} />
+            {!isAdmin && <TrialGuard user={userData} />}
 
-            <TrialStatus />
+            {!isAdmin && <TrialStatus />}
             <TopNavigation />
 
             <main className="flex-1 w-full max-w-7xl mx-auto p-6 md:p-8 mt-[140px] pb-20">
