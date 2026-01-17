@@ -3,7 +3,12 @@ export const isTrialExpired = (user: { plan?: string; created_at?: string | Date
     if (!user) return false; // Or true implicitly? Usually false to avoid blocking unknown state unless strict.
 
     // 🛡️ ADMIN BYPASS
-    if (user.email?.toLowerCase() === 'yasinzlitni@gmail.com') return false;
+    const email =
+        user?.email ||
+        (user as any)?.emailAddresses?.[0]?.emailAddress ||
+        (user as any)?.user_metadata?.email;
+
+    if (email?.toLowerCase() === 'yasinzlitni@gmail.com') return false;
 
     if (user.plan !== 'trial') return false; // Pro/Enterprise
     if (!user.created_at) return false; // Cannot determine

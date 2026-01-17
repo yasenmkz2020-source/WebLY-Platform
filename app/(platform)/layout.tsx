@@ -25,7 +25,12 @@ export default async function PlatformLayout({ children }: { children: React.Rea
     };
 
     // 🛡️ SERVER-SIDE ADMIN BYPASS: If Admin, skip additional checks
-    const isAdmin = user.email?.toLowerCase() === 'yasinzlitni@gmail.com';
+    const adminEmail =
+        user?.email ||
+        (user as any)?.emailAddresses?.[0]?.emailAddress ||
+        (user as any)?.user_metadata?.email;
+
+    const isAdmin = adminEmail?.toLowerCase() === 'yasinzlitni@gmail.com';
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans rtl flex flex-col" dir="rtl">
