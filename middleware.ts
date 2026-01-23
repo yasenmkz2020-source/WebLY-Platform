@@ -67,6 +67,30 @@ export default async function middleware(request: NextRequest) {
         return NextResponse.next();
     }
 
+    // 🚧 MAINTENANCE MODE GATEKEEPER
+    // Check if maintenance mode is active and redirect non-admin users
+    const isMaintenancePage = url.pathname === '/maintenance';
+    const isAdminRoute = url.pathname.startsWith('/admin');
+
+    // Don't check maintenance mode for the maintenance page itself or admin routes
+    if (!isMaintenancePage && !isAdminRoute) {
+        try {
+            const { data: maintenanceData } = await supabase
+                .from('system_settings')
+                .select('value')
+                .eq('key', 'maintenance_mode')
+                .single();
+
+            // If maintenance mode is ON and user is NOT admin, redirect to maintenance page
+            if (maintenanceData?.value === true) {
+                return NextResponse.redirect(new URL('/maintenance', request.url));
+            }
+        } catch (error) {
+            // If table doesn't exist or query fails, allow access (fail open)
+            console.error('Maintenance mode check failed:', error);
+        }
+    }
+
     // 🚿 UNIVERSAL BILLING REDIRECT KILLER (AS REQUESTED)
     // If the path is /billing?expired=true, we stop the redirect loop here.
     if (url.pathname === '/billing' && url.searchParams.get('expired') === 'true') {
