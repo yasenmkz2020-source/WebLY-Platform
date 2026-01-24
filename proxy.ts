@@ -3,8 +3,8 @@ import type { NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
 export async function proxy(request: NextRequest) {
-    // 1. Debug Log (as requested)
-    console.log("!!! PROXY TRIGGERED !!!", request.nextUrl.pathname);
+    // 1. Immediate Log
+    console.log("!!! GATEKEEPER ACTIVE !!!", request.nextUrl.pathname);
 
     // 2. Initialize Response
     let response = NextResponse.next({
@@ -41,11 +41,13 @@ export async function proxy(request: NextRequest) {
     const hostname = request.headers.get('host')!;
     const isDev = hostname.includes('localhost');
     const rootDomain = isDev ? 'localhost:3000' : 'webly.ly';
-    const isMainDomain = hostname === rootDomain || hostname === `www.${rootDomain}`;
+    
+    // IP Bypass Logic
+    const isIp = /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname);
+    const isMainDomain = hostname === rootDomain || hostname === `www.${rootDomain}` || isIp;
 
-    // 4. MAINTENANCE MODE LOGIC
+    // 4. MAINTENANCE MODE LOGIC (FIRST PRIORITY)
     try {
-        // Query DB explicitly with cache-busting
         const { data: settings } = await supabase
             .from('system_settings')
             .select('value')
@@ -53,7 +55,7 @@ export async function proxy(request: NextRequest) {
             .neq('key', `cache_bust_${Date.now()}`) 
             .single();
 
-        console.log(`[Proxy] Path: ${url.pathname} | Maintenance: ${settings?.value}`);
+        console.log(`[Proxy] Host: ${hostname} | Path: ${url.pathname} | Maintenance: ${settings?.value}`);
 
         if (settings?.value === true) {
             // Get user for bypass check
@@ -63,14 +65,13 @@ export async function proxy(request: NextRequest) {
                 userEmail === 'yasinzlitni@gmail.com' || 
                 (user as any)?.emailAddresses?.[0]?.emailAddress?.toLowerCase() === 'yasinzlitni@gmail.com';
 
-            // Define Exemptions
+            // Exemptions
             const isMaintenancePage = url.pathname === '/maintenance';
             const isAdminRoute = url.pathname.startsWith('/admin');
             const isStaticAsset = /\.(png|jpg|jpeg|gif|svg|ico|css|js|woff|woff2|ttf|eot)$/i.test(url.pathname);
             const isNextInternal = url.pathname.startsWith('/_next');
             const isApi = url.pathname.startsWith('/api');
 
-            // The Lockout Rule
             if (!isAdmin && !isMaintenancePage && !isAdminRoute && !isStaticAsset && !isNextInternal && !isApi) {
                 console.log(`[Proxy] Blocking ${userEmail || 'Guest'} -> Redirecting to /maintenance`);
                 return NextResponse.redirect(new URL('/maintenance', request.url));
