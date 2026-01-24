@@ -42,43 +42,56 @@ export async function proxy(request: NextRequest) {
     const isDev = hostname.includes('localhost');
     const rootDomain = isDev ? 'localhost:3000' : 'webly.ly';
     
-    // IP Bypass Logic
+    // IP Handling: Treat specific IP or any IP as main domain to prevent "Site not found"
     const isIp = /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname);
     const isMainDomain = hostname === rootDomain || hostname === `www.${rootDomain}` || isIp;
 
-    // 4. MAINTENANCE MODE LOGIC (FIRST PRIORITY)
-    try {
-        const { data: settings } = await supabase
-            .from('system_settings')
-            .select('value')
-            .eq('key', 'maintenance_mode')
-            .neq('key', `cache_bust_${Date.now()}`) 
-            .single();
+    // Define Bypass/Exemption Flags Early
+    const isStaticAsset = /\.(png|jpg|jpeg|gif|svg|ico|css|js|woff|woff2|ttf|eot)$/i.test(url.pathname);
+    const isNextInternal = url.pathname.startsWith('/_next');
+    const isApi = url.pathname.startsWith('/api');
+    const isMaintenancePage = url.pathname === '/maintenance';
+    // Auth Bypass: Critical for Admin Login during Maintenance
+    const isAuthRoute = url.pathname.startsWith('/login') || url.pathname.startsWith('/register') || url.pathname.startsWith('/auth'); 
+    const isAdminRoute = url.pathname.startsWith('/admin');
 
-        console.log(`[Proxy] Host: ${hostname} | Path: ${url.pathname} | Maintenance: ${settings?.value}`);
+    // 4. MAINTENANCE MODE LOGIC
+    // We only skip the check for assets/api to save DB calls, but technically we could check and just not redirect.
+    // For safety and performance, we'll run the check for page visits.
+    if (!isStaticAsset && !isNextInternal && !isApi) {
+        try {
+            const { data: settings } = await supabase
+                .from('system_settings')
+                .select('value')
+                .eq('key', 'maintenance_mode')
+                .neq('key', `cache_bust_${Date.now()}`) 
+                .single();
 
-        if (settings?.value === true) {
-            // Get user for bypass check
-            const { data: { user } } = await supabase.auth.getUser();
-            const userEmail = user?.email?.toLowerCase();
-            const isAdmin = 
-                userEmail === 'yasinzlitni@gmail.com' || 
-                (user as any)?.emailAddresses?.[0]?.emailAddress?.toLowerCase() === 'yasinzlitni@gmail.com';
+            console.log(`[Proxy] Host: ${hostname} | Path: ${url.pathname} | Maintenance: ${settings?.value}`);
 
-            // Exemptions
-            const isMaintenancePage = url.pathname === '/maintenance';
-            const isAdminRoute = url.pathname.startsWith('/admin');
-            const isStaticAsset = /\.(png|jpg|jpeg|gif|svg|ico|css|js|woff|woff2|ttf|eot)$/i.test(url.pathname);
-            const isNextInternal = url.pathname.startsWith('/_next');
-            const isApi = url.pathname.startsWith('/api');
+            if (settings?.value === true) {
+                // If exempt route, allow through immediately (Auth, Maintenance Page)
+                if (isAuthRoute || isMaintenancePage || isAdminRoute) {
+                    console.log(`[Proxy] Allowing exempt route: ${url.pathname}`);
+                } else {
+                    // Check User Session for Admin Bypass
+                    const { data: { user } } = await supabase.auth.getUser();
+                    const userEmail = user?.email?.toLowerCase();
+                    const isAdmin = 
+                        userEmail === 'yasinzlitni@gmail.com' || 
+                        (user as any)?.emailAddresses?.[0]?.emailAddress?.toLowerCase() === 'yasinzlitni@gmail.com';
 
-            if (!isAdmin && !isMaintenancePage && !isAdminRoute && !isStaticAsset && !isNextInternal && !isApi) {
-                console.log(`[Proxy] Blocking ${userEmail || 'Guest'} -> Redirecting to /maintenance`);
-                return NextResponse.redirect(new URL('/maintenance', request.url));
+                    if (!isAdmin) {
+                        console.log(`[Proxy] Blocking ${userEmail || 'Guest'} -> Redirecting to /maintenance`);
+                        return NextResponse.redirect(new URL('/maintenance', request.url));
+                    } else {
+                        console.log(`[Proxy] Admin Bypass for: ${userEmail}`);
+                    }
+                }
             }
+        } catch (error) {
+            console.error('[Proxy] Maintenance Check Error:', error);
         }
-    } catch (error) {
-        console.error('[Proxy] Maintenance Check Error:', error);
     }
 
     // 5. SUBDOMAIN LOGIC
@@ -87,6 +100,7 @@ export async function proxy(request: NextRequest) {
     }
 
     // 6. PROTECTED ROUTES LOGIC
+    // Only run if we haven't already redirected or if we are on main domain/allowed
     const { data: { user } } = await supabase.auth.getUser();
     
     // Billing Redirect Loop Killer
@@ -95,8 +109,8 @@ export async function proxy(request: NextRequest) {
     }
 
     const isProtectedRoute = url.pathname.startsWith('/dashboard') || url.pathname.startsWith('/settings') || url.pathname.startsWith('/account');
-    const isAuthRoute = url.pathname.startsWith('/login') || url.pathname.startsWith('/register');
-
+    
+    // Re-check isAuthRoute for redirecting logged-in users
     if (isProtectedRoute && !user) {
         const loginUrl = new URL('/login', request.url);
         loginUrl.searchParams.set('redirect_to', url.pathname);
