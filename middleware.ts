@@ -1,32 +1,16 @@
-
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
 export default async function middleware(request: NextRequest) {
-    // 1. Initialize Response (required for cookie handling)
+    // 1. Initialize Response
     let response = NextResponse.next({
         request: {
             headers: request.headers,
         },
     });
 
-    const url = request.nextUrl;
-    let hostname = request.headers.get('host')!;
-    const isDev = hostname.includes('localhost');
-    const rootDomain = isDev ? 'localhost:3000' : 'webly.ly';
-    const isMainDomain = hostname === rootDomain || hostname === `www.${rootDomain}`;
-
-    // 2. TENANT / SUBDOMAIN LOGIC (Public)
-    // If it's a subdomain (e.g. demo.webly.ly), rewrite to /sites/[hostname]
-    // We do this BEFORE auth to ensure funnels are public.
-    if (!isMainDomain) {
-        return NextResponse.rewrite(new URL(`/sites/${hostname}${url.pathname}`, request.url));
-    }
-
-    // 3. AUTHENTICATION (Main Domain Only)
-
-    // Create Supabase Client for Middleware
+    // 2. Setup Supabase Client
     const supabase = createServerClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -38,102 +22,91 @@ export default async function middleware(request: NextRequest) {
                 setAll(cookiesToSet) {
                     cookiesToSet.forEach(({ name, value, options }) => {
                         request.cookies.set(name, value);
-                        response.cookies.set(name, value, options);
                     });
-
-                    // Update response if cookies changed
                     response = NextResponse.next({
                         request,
                     });
-                    cookiesToSet.forEach(({ name, value, options }) =>
-                        response.cookies.set(name, value, options)
-                    );
+                    cookiesToSet.forEach(({ name, value, options }) => {
+                        response.cookies.set(name, value, options);
+                    });
                 },
             },
         }
     );
 
-    // 🚧 MAINTENANCE MODE CHECK (Prioritized)
+    const url = request.nextUrl;
+    const hostname = request.headers.get('host')!;
+    const isDev = hostname.includes('localhost');
+    const rootDomain = isDev ? 'localhost:3000' : 'webly.ly';
+    const isMainDomain = hostname === rootDomain || hostname === `www.${rootDomain}`;
+
+    // 3. MAINTENANCE MODE LOGIC
     try {
-        // Query system_settings for maintenance_mode (uncached if possible by nature of middleware)
+        // Query DB explicitly
         const { data: settings } = await supabase
             .from('system_settings')
             .select('value')
             .eq('key', 'maintenance_mode')
             .single();
 
-        // If maintenance mode is strictly true, we might need to lockout
+        console.log('Maintenance Status:', settings?.value);
+
         if (settings?.value === true) {
-            // Check exceptions:
+            // Get user for bypass check
+            const { data: { user } } = await supabase.auth.getUser();
+            const userEmail = user?.email?.toLowerCase();
+            const isAdmin = 
+                userEmail === 'yasinzlitni@gmail.com' || 
+                (user as any)?.emailAddresses?.[0]?.emailAddress?.toLowerCase() === 'yasinzlitni@gmail.com';
+
+            console.log('Maintenance User Check:', userEmail, 'Is Admin:', isAdmin);
+
+            // Define Exemptions
             const isMaintenancePage = url.pathname === '/maintenance';
             const isAdminRoute = url.pathname.startsWith('/admin');
             const isStaticAsset = /\.(png|jpg|jpeg|gif|svg|ico|css|js|woff|woff2|ttf|eot)$/i.test(url.pathname);
             const isNextInternal = url.pathname.startsWith('/_next');
             const isApi = url.pathname.startsWith('/api');
 
-            if (!isMaintenancePage && !isAdminRoute && !isStaticAsset && !isNextInternal && !isApi) {
-                // Fetch user ONLY if we need to check for admin bypass
-                const {
-                    data: { user },
-                } = await supabase.auth.getUser();
-
-                // 🛡️ EMERGENCY ADMIN BYPASS
-                const isAdmin =
-                    user?.email?.toLowerCase() === 'yasinzlitni@gmail.com' ||
-                    (user as any)?.emailAddresses?.[0]?.emailAddress?.toLowerCase() === 'yasinzlitni@gmail.com' ||
-                    (user as any)?.user_metadata?.email?.toLowerCase() === 'yasinzlitni@gmail.com';
-
-                if (!isAdmin) {
-                    return NextResponse.redirect(new URL('/maintenance', request.url));
-                }
+            // The Lockout Rule
+            if (!isAdmin && !isMaintenancePage && !isAdminRoute && !isStaticAsset && !isNextInternal && !isApi) {
+                console.log('Blocking user -> Redirecting to /maintenance');
+                return NextResponse.redirect(new URL('/maintenance', request.url));
             }
         }
     } catch (error) {
-        console.error('Maintenance check failed:', error);
+        console.error('Maintenance Middleware Error:', error);
     }
 
-    const {
-        data: { user },
-    } = await supabase.auth.getUser();
-
-    // 🛡️ EMERGENCY ADMIN BYPASS (The Bypass MUST come before any redirect logic)
-    const isAdmin =
-        user?.email?.toLowerCase() === 'yasinzlitni@gmail.com' ||
-        (user as any)?.emailAddresses?.[0]?.emailAddress?.toLowerCase() === 'yasinzlitni@gmail.com' ||
-        (user as any)?.user_metadata?.email?.toLowerCase() === 'yasinzlitni@gmail.com';
-
-    if (isAdmin) {
-        return NextResponse.next();
+    // 4. SUBDOMAIN LOGIC (Preserved)
+    if (!isMainDomain) {
+        return NextResponse.rewrite(new URL(`/sites/${hostname}${url.pathname}`, request.url));
     }
 
-    // 🚿 UNIVERSAL BILLING REDIRECT KILLER (AS REQUESTED)
-    // If the path is /billing?expired=true, we stop the redirect loop here.
+    // 5. PROTECTED ROUTES LOGIC (Preserved)
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    // Billing Redirect Loop Killer
     if (url.pathname === '/billing' && url.searchParams.get('expired') === 'true') {
         return NextResponse.next();
     }
 
-    // Define protected and auth routes
     const isProtectedRoute = url.pathname.startsWith('/dashboard') || url.pathname.startsWith('/settings') || url.pathname.startsWith('/account');
     const isAuthRoute = url.pathname.startsWith('/login') || url.pathname.startsWith('/register');
 
-    // Rule A: Protect Dashboard/Settings
     if (isProtectedRoute && !user) {
         const loginUrl = new URL('/login', request.url);
-        loginUrl.searchParams.set('redirect_to', url.pathname); // Friendly redirect
+        loginUrl.searchParams.set('redirect_to', url.pathname);
         return NextResponse.redirect(loginUrl);
     }
 
-
-    // Rule B: Redirect Logged-in Users away from Login/Register
     if (isAuthRoute && user) {
         return NextResponse.redirect(new URL('/dashboard', request.url));
     }
 
-    // Return the response (which might have updated cookies)
     return response;
 }
 
 export const config = {
-    // Matcher excluding static assets and APIs
     matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
 };
