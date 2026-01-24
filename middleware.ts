@@ -40,16 +40,17 @@ export default async function middleware(request: NextRequest) {
     const rootDomain = isDev ? 'localhost:3000' : 'webly.ly';
     const isMainDomain = hostname === rootDomain || hostname === `www.${rootDomain}`;
 
-    // 3. MAINTENANCE MODE LOGIC
+    // 3. MAINTENANCE MODE LOGIC (At the very top)
     try {
-        // Query DB explicitly
+        // Query DB explicitly with a cache-busting filter to ensure freshness
         const { data: settings } = await supabase
             .from('system_settings')
             .select('value')
             .eq('key', 'maintenance_mode')
+            .neq('key', `cache_bust_${Date.now()}`) 
             .single();
 
-        console.log('Maintenance Status:', settings?.value);
+        console.log(`[Middleware] Path: ${url.pathname} | Maintenance: ${settings?.value}`);
 
         if (settings?.value === true) {
             // Get user for bypass check
@@ -58,8 +59,6 @@ export default async function middleware(request: NextRequest) {
             const isAdmin = 
                 userEmail === 'yasinzlitni@gmail.com' || 
                 (user as any)?.emailAddresses?.[0]?.emailAddress?.toLowerCase() === 'yasinzlitni@gmail.com';
-
-            console.log('Maintenance User Check:', userEmail, 'Is Admin:', isAdmin);
 
             // Define Exemptions
             const isMaintenancePage = url.pathname === '/maintenance';
@@ -70,20 +69,20 @@ export default async function middleware(request: NextRequest) {
 
             // The Lockout Rule
             if (!isAdmin && !isMaintenancePage && !isAdminRoute && !isStaticAsset && !isNextInternal && !isApi) {
-                console.log('Blocking user -> Redirecting to /maintenance');
+                console.log(`[Middleware] Blocking ${userEmail || 'Guest'} -> Redirecting to /maintenance`);
                 return NextResponse.redirect(new URL('/maintenance', request.url));
             }
         }
     } catch (error) {
-        console.error('Maintenance Middleware Error:', error);
+        console.error('[Middleware] Maintenance Check Error:', error);
     }
 
-    // 4. SUBDOMAIN LOGIC (Preserved)
+    // 4. SUBDOMAIN LOGIC
     if (!isMainDomain) {
         return NextResponse.rewrite(new URL(`/sites/${hostname}${url.pathname}`, request.url));
     }
 
-    // 5. PROTECTED ROUTES LOGIC (Preserved)
+    // 5. PROTECTED ROUTES LOGIC
     const { data: { user } } = await supabase.auth.getUser();
     
     // Billing Redirect Loop Killer
@@ -108,5 +107,7 @@ export default async function middleware(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+    matcher: [
+        '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    ],
 };
