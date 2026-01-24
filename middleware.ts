@@ -71,27 +71,34 @@ export default async function middleware(request: NextRequest) {
     // Check if maintenance mode is active and redirect non-admin users
     const isMaintenancePage = url.pathname === '/maintenance';
     const isAdminRoute = url.pathname.startsWith('/admin');
+    // Enhanced checks to exclude static assets, Next.js internals, and API routes
     const isStaticAsset = /\.(png|jpg|jpeg|gif|svg|ico|css|js|woff|woff2|ttf|eot)$/i.test(url.pathname);
+    const isNextInternal = url.pathname.startsWith('/_next');
+    const isApi = url.pathname.startsWith('/api');
 
-    // Don't check maintenance mode for the maintenance page itself, admin routes, or static assets
-    if (!isMaintenancePage && !isAdminRoute && !isStaticAsset) {
+    // Don't check maintenance mode for exempt paths
+    if (!isMaintenancePage && !isAdminRoute && !isStaticAsset && !isNextInternal && !isApi) {
         try {
-            const { data: maintenanceData } = await supabase
+            const { data: maintenanceData, error } = await supabase
                 .from('system_settings')
                 .select('value')
                 .eq('key', 'maintenance_mode')
                 .single();
 
-            // If maintenance mode is ON and user is NOT admin, redirect to maintenance page
-            // Handle both boolean true and string 'true' for robustness
+            if (error && error.code !== 'PGRST116') { // Ignore "Row not found" error
+                 console.error('Error fetching maintenance mode:', error);
+            }
+
+            // Check if maintenance mode is enabled
+            // Handle boolean true and string 'true' for robustness
             const isMaintenanceModeOn = maintenanceData?.value === true || maintenanceData?.value === 'true';
 
             if (isMaintenanceModeOn) {
                 return NextResponse.redirect(new URL('/maintenance', request.url));
             }
         } catch (error) {
-            // If table doesn't exist or query fails, allow access (fail open)
-            console.error('Maintenance mode check failed:', error);
+            // Fail open: If check fails, allow access
+            console.error('Maintenance mode logic failed:', error);
         }
     }
 
