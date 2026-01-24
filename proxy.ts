@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
 export async function proxy(request: NextRequest) {
+    // 1. Log for debugging
     console.log(">> PROXY LIVE:", request.nextUrl.pathname);
 
     let response = NextResponse.next({
@@ -11,6 +12,7 @@ export async function proxy(request: NextRequest) {
         },
     });
 
+    // 2. Setup Supabase Client
     const supabase = createServerClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -37,24 +39,21 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl;
     let hostname = request.headers.get('host')!;
 
-    // IP Fix: Treat 102.203.200.95 as webly.ly
-    if (hostname === '102.203.200.95') {
-        hostname = 'webly.ly';
-    }
-
-    const isDev = hostname.includes('localhost');
-    const rootDomain = isDev ? 'localhost:3000' : 'webly.ly';
-    const isMainDomain = hostname === rootDomain || hostname === `www.${rootDomain}`;
-
-    // Maintenance Bypass Checks
+    // 3. Early Exit / Bypass for Static Assets & Auth
     const isStaticAsset = /\.(png|jpg|jpeg|gif|svg|ico|css|js|woff|woff2|ttf|eot)$/i.test(url.pathname);
     const isNextInternal = url.pathname.startsWith('/_next');
+    const isApi = url.pathname.startsWith('/api');
     const isAuthRoute = url.pathname.startsWith('/login') || url.pathname.startsWith('/register') || url.pathname.startsWith('/auth');
     const isMaintenancePage = url.pathname === '/maintenance';
     const isAdminRoute = url.pathname.startsWith('/admin');
 
-    // Maintenance Check
-    if (!isStaticAsset && !isNextInternal && !isAuthRoute && !isMaintenancePage && !isAdminRoute) {
+    // If it's a static asset or auth route, we can skip maintenance checks logic entirely for performance,
+    // BUT we still need to handle domain logic if it's NOT a static asset/auth route that is global.
+    // However, for safety, auth routes should bypass maintenance lock.
+
+    // 4. Maintenance Check (Top Priority)
+    // Only skip if it's an exempt path
+    if (!isStaticAsset && !isNextInternal && !isApi && !isAuthRoute && !isMaintenancePage && !isAdminRoute) {
         try {
             const { data: settings } = await supabase
                 .from('system_settings')
@@ -63,6 +62,7 @@ export async function proxy(request: NextRequest) {
                 .single();
 
             if (settings?.value === true) {
+                // Check if user is admin
                 const { data: { user } } = await supabase.auth.getUser();
                 const userEmail = user?.email?.toLowerCase();
                 const isAdmin = 
@@ -79,12 +79,21 @@ export async function proxy(request: NextRequest) {
         }
     }
 
-    // Subdomain Logic
+    // 5. IP Handling & Subdomain Logic (Only runs if passed maintenance check)
+    // IP Fix: Treat 102.203.200.95 as webly.ly
+    if (hostname === '102.203.200.95') {
+        hostname = 'webly.ly';
+    }
+
+    const isDev = hostname.includes('localhost');
+    const rootDomain = isDev ? 'localhost:3000' : 'webly.ly';
+    const isMainDomain = hostname === rootDomain || hostname === `www.${rootDomain}`;
+
     if (!isMainDomain) {
         return NextResponse.rewrite(new URL(`/sites/${hostname}${url.pathname}`, request.url));
     }
 
-    // Protected Routes Logic
+    // 6. Protected Routes Logic
     const { data: { user } } = await supabase.auth.getUser();
     
     // Billing Redirect Loop Killer
