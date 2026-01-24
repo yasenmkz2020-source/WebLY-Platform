@@ -71,7 +71,6 @@ export default async function middleware(request: NextRequest) {
     // Check if maintenance mode is active and redirect non-admin users
     const isMaintenancePage = url.pathname === '/maintenance';
     const isAdminRoute = url.pathname.startsWith('/admin');
-    // Enhanced checks to exclude static assets, Next.js internals, and API routes
     const isStaticAsset = /\.(png|jpg|jpeg|gif|svg|ico|css|js|woff|woff2|ttf|eot)$/i.test(url.pathname);
     const isNextInternal = url.pathname.startsWith('/_next');
     const isApi = url.pathname.startsWith('/api');
@@ -79,26 +78,19 @@ export default async function middleware(request: NextRequest) {
     // Don't check maintenance mode for exempt paths
     if (!isMaintenancePage && !isAdminRoute && !isStaticAsset && !isNextInternal && !isApi) {
         try {
-            const { data: maintenanceData, error } = await supabase
+            // Database Check: Query system_settings for maintenance_mode
+            const { data } = await supabase
                 .from('system_settings')
                 .select('value')
                 .eq('key', 'maintenance_mode')
                 .single();
 
-            if (error && error.code !== 'PGRST116') { // Ignore "Row not found" error
-                 console.error('Error fetching maintenance mode:', error);
-            }
-
-            // Check if maintenance mode is enabled
-            // Handle boolean true and string 'true' for robustness
-            const isMaintenanceModeOn = maintenanceData?.value === true || maintenanceData?.value === 'true';
-
-            if (isMaintenanceModeOn) {
+            // The Lock: If value is strictly true, redirect to maintenance page
+            if (data?.value === true) {
                 return NextResponse.redirect(new URL('/maintenance', request.url));
             }
         } catch (error) {
-            // Fail open: If check fails, allow access
-            console.error('Maintenance mode logic failed:', error);
+            console.error('Maintenance check failed:', error);
         }
     }
 
