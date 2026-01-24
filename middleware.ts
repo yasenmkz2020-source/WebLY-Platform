@@ -71,9 +71,10 @@ export default async function middleware(request: NextRequest) {
     // Check if maintenance mode is active and redirect non-admin users
     const isMaintenancePage = url.pathname === '/maintenance';
     const isAdminRoute = url.pathname.startsWith('/admin');
+    const isStaticAsset = /\.(png|jpg|jpeg|gif|svg|ico|css|js|woff|woff2|ttf|eot)$/i.test(url.pathname);
 
-    // Don't check maintenance mode for the maintenance page itself or admin routes
-    if (!isMaintenancePage && !isAdminRoute) {
+    // Don't check maintenance mode for the maintenance page itself, admin routes, or static assets
+    if (!isMaintenancePage && !isAdminRoute && !isStaticAsset) {
         try {
             const { data: maintenanceData } = await supabase
                 .from('system_settings')
@@ -82,7 +83,10 @@ export default async function middleware(request: NextRequest) {
                 .single();
 
             // If maintenance mode is ON and user is NOT admin, redirect to maintenance page
-            if (maintenanceData?.value === true) {
+            // Handle both boolean true and string 'true' for robustness
+            const isMaintenanceModeOn = maintenanceData?.value === true || maintenanceData?.value === 'true';
+
+            if (isMaintenanceModeOn) {
                 return NextResponse.redirect(new URL('/maintenance', request.url));
             }
         } catch (error) {
