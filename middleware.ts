@@ -3,19 +3,12 @@ import type { NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
 export default async function middleware(request: NextRequest) {
+    // THIS LOG MUST APPEAR IN PM2 LOGS
+    console.log("!!! MIDDLEWARE TRIGGERED !!! Path:", request.nextUrl.pathname);
+
     const url = request.nextUrl;
-    
-    // 1. EMERGENCY LOG - If you see this in PM2 logs, the middleware IS RUNNING
-    console.log(`[Gatekeeper] Hit path: ${url.pathname}`);
+    let response = NextResponse.next({ request: { headers: request.headers } });
 
-    // 2. Initialize Response
-    let response = NextResponse.next({
-        request: {
-            headers: request.headers,
-        },
-    });
-
-    // 3. Setup Supabase SSR Client
     const supabase = createServerClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -31,7 +24,6 @@ export default async function middleware(request: NextRequest) {
         }
     );
 
-    // 4. THE MAINTENANCE CHECK
     try {
         const { data: settings } = await supabase
             .from('system_settings')
@@ -39,42 +31,22 @@ export default async function middleware(request: NextRequest) {
             .eq('key', 'maintenance_mode')
             .single();
 
-        const isMaintenanceOn = settings?.value === true;
-        console.log(`[Gatekeeper] Maintenance Mode: ${isMaintenanceOn}`);
-
-        if (isMaintenanceOn) {
-            // Get user for bypass
+        if (settings?.value === true) {
             const { data: { user } } = await supabase.auth.getUser();
             const userEmail = user?.email?.toLowerCase();
-            
             const isAdmin = userEmail === 'yasinzlitni@gmail.com';
-            const isMaintenancePage = url.pathname === '/maintenance';
-            const isAdminRoute = url.pathname.startsWith('/admin');
-            const isStatic = /\.(png|jpg|jpeg|gif|svg|ico|css|js)$/i.test(url.pathname) || url.pathname.startsWith('/_next');
-
-            if (!isAdmin && !isMaintenancePage && !isAdminRoute && !isStatic) {
-                console.log(`[Gatekeeper] Blocking user. Redirecting to /maintenance`);
+            
+            if (!isAdmin && url.pathname !== '/maintenance' && !url.pathname.startsWith('/admin') && !url.pathname.startsWith('/_next')) {
                 return NextResponse.redirect(new URL('/maintenance', request.url));
             }
         }
     } catch (e) {
-        console.error('[Gatekeeper] Error during check:', e);
-    }
-
-    // 5. Subdomain and Domain logic
-    const hostname = request.headers.get('host') || '';
-    if (hostname !== 'webly.ly' && hostname !== 'www.webly.ly' && !hostname.includes('localhost')) {
-        return NextResponse.rewrite(new URL(`/sites/${hostname}${url.pathname}`, request.url));
+        console.error("Middleware Error:", e);
     }
 
     return response;
 }
 
 export const config = {
-    matcher: [
-        /*
-         * Catch all paths except API and static assets
-         */
-        '/((?!api|_next/static|_next/image|favicon.ico).*)',
-    ],
+    matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
 };
