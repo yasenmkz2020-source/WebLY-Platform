@@ -53,6 +53,45 @@ export default async function middleware(request: NextRequest) {
         }
     );
 
+    // 🚧 MAINTENANCE MODE CHECK (Prioritized)
+    try {
+        // Query system_settings for maintenance_mode (uncached if possible by nature of middleware)
+        const { data: settings } = await supabase
+            .from('system_settings')
+            .select('value')
+            .eq('key', 'maintenance_mode')
+            .single();
+
+        // If maintenance mode is strictly true, we might need to lockout
+        if (settings?.value === true) {
+            // Check exceptions:
+            const isMaintenancePage = url.pathname === '/maintenance';
+            const isAdminRoute = url.pathname.startsWith('/admin');
+            const isStaticAsset = /\.(png|jpg|jpeg|gif|svg|ico|css|js|woff|woff2|ttf|eot)$/i.test(url.pathname);
+            const isNextInternal = url.pathname.startsWith('/_next');
+            const isApi = url.pathname.startsWith('/api');
+
+            if (!isMaintenancePage && !isAdminRoute && !isStaticAsset && !isNextInternal && !isApi) {
+                // Fetch user ONLY if we need to check for admin bypass
+                const {
+                    data: { user },
+                } = await supabase.auth.getUser();
+
+                // 🛡️ EMERGENCY ADMIN BYPASS
+                const isAdmin =
+                    user?.email?.toLowerCase() === 'yasinzlitni@gmail.com' ||
+                    (user as any)?.emailAddresses?.[0]?.emailAddress?.toLowerCase() === 'yasinzlitni@gmail.com' ||
+                    (user as any)?.user_metadata?.email?.toLowerCase() === 'yasinzlitni@gmail.com';
+
+                if (!isAdmin) {
+                    return NextResponse.redirect(new URL('/maintenance', request.url));
+                }
+            }
+        }
+    } catch (error) {
+        console.error('Maintenance check failed:', error);
+    }
+
     const {
         data: { user },
     } = await supabase.auth.getUser();
@@ -65,33 +104,6 @@ export default async function middleware(request: NextRequest) {
 
     if (isAdmin) {
         return NextResponse.next();
-    }
-
-    // 🚧 MAINTENANCE MODE GATEKEEPER
-    // Check if maintenance mode is active and redirect non-admin users
-    const isMaintenancePage = url.pathname === '/maintenance';
-    const isAdminRoute = url.pathname.startsWith('/admin');
-    const isStaticAsset = /\.(png|jpg|jpeg|gif|svg|ico|css|js|woff|woff2|ttf|eot)$/i.test(url.pathname);
-    const isNextInternal = url.pathname.startsWith('/_next');
-    const isApi = url.pathname.startsWith('/api');
-
-    // Don't check maintenance mode for exempt paths
-    if (!isMaintenancePage && !isAdminRoute && !isStaticAsset && !isNextInternal && !isApi) {
-        try {
-            // Database Check: Query system_settings for maintenance_mode
-            const { data } = await supabase
-                .from('system_settings')
-                .select('value')
-                .eq('key', 'maintenance_mode')
-                .single();
-
-            // The Lock: If value is strictly true, redirect to maintenance page
-            if (data?.value === true) {
-                return NextResponse.redirect(new URL('/maintenance', request.url));
-            }
-        } catch (error) {
-            console.error('Maintenance check failed:', error);
-        }
     }
 
     // 🚿 UNIVERSAL BILLING REDIRECT KILLER (AS REQUESTED)
